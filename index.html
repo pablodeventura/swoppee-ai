@@ -159,7 +159,16 @@ function speak(text){
   if (tts) { tts.speak(text, {language: 'it', rate: 0.85}).catch(() => browserSpeak(text)); return; }
   browserSpeak(text);
 }
-function browserSpeak(text){ try { const u = new SpeechSynthesisUtterance(text); u.lang = 'it-IT'; u.rate = .85; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch(e){} }
+/* voice source (Q15): device voice for now; a recorded-audio source can replace browserSpeak later */
+function italianVoice(){
+  try { const vs = speechSynthesis.getVoices().filter(v => /^it/i.test(v.lang));
+    const pref = ['Alice', 'Federica', 'Google italiano', 'Elsa', 'Luca', 'Paola'];
+    for (const n of pref) { const v = vs.find(x => x.name.indexOf(n) >= 0); if (v) return v; }
+    return vs[0] || null; } catch(e){ return null; }
+}
+function canSpeak(){ return !!tts || (typeof speechSynthesis !== 'undefined' && !!italianVoice()); }
+try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => {}; } catch(e){}
+function browserSpeak(text){ try { const u = new SpeechSynthesisUtterance(text); u.lang = 'it-IT'; const v = italianVoice(); if (v) u.voice = v; u.rate = .85; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch(e){} }
 
 /* ---------- marking (placeholder rules, Q4) ---------- */
 function norm(s){
@@ -314,11 +323,22 @@ function drill(id, queue, total){
     if (!queue.length) return finishPractice(id, total, mistakes);
     ask(id, l.sentences[queue[0]], (total - queue.length) / total, 'Practice', right => {
       const i = queue.shift();
-      if (right) { firstTry++; step(); }
+      if (right) { firstTry++; repeatAloud(id, l.sentences[i], step); }
       else { mistakes++; retype(id, l.sentences[i], () => { queue.push(i); step(); }); }
     });
   };
   step();
+}
+
+function repeatAloud(id, s, done){
+  const voice = canSpeak();
+  app.innerHTML = '<div class="top"><span class="pill">Say it out loud</span><button class="ghost" id="back">Stop</button></div>' +
+    '<div class="panel"><span class="small">' + esc(s.en) + '</span><div class="it" style="margin:10px 0 16px">' + esc(s.it) + '</div>' +
+    (voice ? '<div class="row"><button class="say" id="say">Listen</button></div><p class="sub">Listen, then say it out loud, just like the voice.</p>' : '<p class="sub">Read it out loud, nice and clear.</p>') +
+    '<div class="row" style="margin-top:14px"><button class="go" id="ok">I said it!</button></div></div>';
+  $('#back').onclick = () => menu(id);
+  if (voice) { $('#say').onclick = () => speak(s.it); speak(s.it); }
+  $('#ok').onclick = () => { try { speechSynthesis.cancel(); } catch(e){} done(); };
 }
 
 function ask(id, s, frac, kind, cb, examMode){
