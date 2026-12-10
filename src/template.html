@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Una frase al giorno</title>
+<meta name="claude:search" content="A playful family app for learning Italian one sentence a day. Each learner sees an English sentence, types it in Italian, and retypes it three times when wrong. Weekly and monthly exams with an 80 percent pass mark decide whether to move on. Bright Italian green, white and red, with a star reward for each day of practice.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cheerful, encouraging, a game for kids that a grown-up also enjoys.
+   IDEA: the Shenker paper sheet folded in two, English on one side, Italian on the other, turned into a game card.
+   PICTURE: the big sentence card with the typing line, a gold stella that fills as days are done.
+   COLOUR and TYPE: Italian flag green #009246 and red #ce2b37 on warm white, gold star #ffc72c; Fredoka titles, Nunito body.
+   LAYOUT: one centered column, max 720px, huge tap targets, stacks naturally on phones. */
+:root{color-scheme:light dark;
+--bg:light-dark(#fffaf0,#14201a);--card:light-dark(#ffffff,#1e2d25);--ink:light-dark(#1d2a22,#f3efe4);--soft:light-dark(#5c6b62,#b9c3bc);
+--green:light-dark(#009246,#3cc47c);--red:light-dark(#ce2b37,#ff6b74);--gold:#ffc72c;--line:light-dark(#e7e0cf,#33463b);--wash:light-dark(#eaf6ee,#203a2b);--rwash:light-dark(#fdeced,#3b2224)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+.flag{height:8px;background:linear-gradient(90deg,var(--green) 0 33.3%,#fff 33.3% 66.6%,var(--red) 66.6%)}
+main{max-width:720px;margin:0 auto;padding:20px max(4vw,14px) 60px}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,7vw,46px)}h2{font-size:clamp(26px,5vw,34px)}h3{font-size:22px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0 22px;flex-wrap:wrap}
+.sub{color:var(--soft);margin:6px 0 0}
+.wm{font-family:Fredoka,sans-serif;font-weight:700;color:var(--red);margin:0 0 2px;font-size:18px;letter-spacing:.5px}
+button{font:inherit;cursor:pointer;border:0;border-radius:16px;min-height:48px;padding:10px 20px;font-weight:800}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.go{background:var(--green);color:#fff;font-size:19px;box-shadow:0 4px 0 color-mix(in srgb,var(--green) 60%,#000)}
+.go:active{transform:translateY(3px);box-shadow:0 1px 0 color-mix(in srgb,var(--green) 60%,#000)}
+.go.red{background:var(--red);box-shadow:0 4px 0 color-mix(in srgb,var(--red) 60%,#000)}
+.ghost{background:transparent;color:var(--soft);border:2px solid var(--line)}
+.cards{display:grid;gap:16px}
+.who{display:grid;grid-template-columns:72px minmax(0,1fr);gap:16px;align-items:center;background:var(--card);border:3px solid var(--line);border-radius:24px;padding:16px 18px;text-align:left;color:var(--ink);width:100%}
+.who:hover{border-color:var(--green)}
+.who svg{width:72px;height:72px}
+.dots{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.dot{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;background:var(--line);color:var(--soft)}
+.dot.on{background:var(--gold);color:#5a4100}
+.dot.today{outline:2px solid var(--green);outline-offset:2px}
+.panel{background:var(--card);border:3px solid var(--line);border-radius:28px;padding:clamp(18px,4vw,30px);margin-top:16px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.pill{display:inline-block;background:var(--wash);color:var(--green);border-radius:999px;padding:4px 12px;font-weight:800;font-size:15px}
+.pill.r{background:var(--rwash);color:var(--red)}
+.bar{height:14px;background:var(--line);border-radius:99px;overflow:hidden;margin:6px 0 18px}
+.bar i{display:block;height:100%;background:var(--green);border-radius:99px;transition:width .4s}
+.en{font-family:Fredoka,sans-serif;font-size:clamp(26px,6vw,36px);font-weight:600;margin:12px 0 18px;line-height:1.2}
+.it{font-family:Fredoka,sans-serif;font-size:clamp(24px,5.5vw,32px);font-weight:600;color:var(--green);line-height:1.2}
+input[type=text]{width:100%;font:600 22px/1.3 Nunito,sans-serif;padding:14px 16px;border-radius:16px;border:3px solid var(--line);background:var(--bg);color:var(--ink)}
+input.ok{border-color:var(--green)}input.bad{border-color:var(--red)}
+.acc{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 16px}
+.acc button{min-height:44px;min-width:48px;padding:6px 10px;background:var(--wash);color:var(--ink);font-size:20px;border-radius:12px}
+.fb{border-radius:20px;padding:16px 18px;margin:0 0 16px}
+.fb.good{background:var(--wash)}.fb.bad{background:var(--rwash)}
+.fb b{font-family:Fredoka,sans-serif;font-size:24px}
+.typed s{color:var(--red);text-decoration-thickness:2px}
+.it mark{background:var(--gold);color:#3a2a00;border-radius:6px;padding:0 3px}
+.times{display:flex;gap:8px;margin:10px 0}
+.times span{width:34px;height:34px;border-radius:50%;border:3px solid var(--line);display:grid;place-items:center;font-weight:800}
+.times span.on{background:var(--green);border-color:var(--green);color:#fff}
+.say{background:var(--wash);color:var(--green);min-height:44px;padding:6px 14px;font-size:15px}
+.big{font-family:Fredoka,sans-serif;font-size:clamp(56px,14vw,96px);font-weight:700;line-height:1}
+.hide{display:none!important}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--soft);font-weight:800}
+.small{font-size:14px;color:var(--soft)}
+.star{width:120px;height:120px;display:block;margin:0 auto 8px}
+.pop{animation:pop .5s ease}
+@keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
+.conf{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9}
+.conf i{position:absolute;top:-20px;width:10px;height:16px;border-radius:3px;animation:fall 1.4s ease-in forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+@media (prefers-reduced-motion:reduce){.pop,.conf i{animation:none}.conf{display:none}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--soft);font-weight:800}}
+</style>
+</head>
+<body>
+<div class="flag"></div>
+<main id="app"><h1>Una frase al giorno</h1><p class="sub">Loading...</p></main>
+<div class="conf" id="conf"></div>
+<script type="application/json" id="state">__STATE__</script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const app = $('#app');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let S = JSON.parse($('#state').textContent);
+const PASS = () => S.settings.passMark, RETYPE = () => S.settings.retypeTimes, WPM = () => S.settings.weeksPerMonth;
+const LS = 'una-frase-state-v1';
+
+/* ---------- dates (local, never UTC) ---------- */
+const pad = n => String(n).padStart(2, '0');
+const iso = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const parse = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+function today(){ try { const t = localStorage.getItem('una-frase-today'); if (t) return t; } catch(e){} return iso(new Date()); }
+const daysBetween = (a, b) => Math.round((parse(b) - parse(a)) / 864e5);
+
+/* ---------- storage: family website database (Supabase) when configured, plus this device's copy ---------- */
+let dirty = false, sb = null;
+const CFG = S.backend || null; /* {url, key, email}: public project address and publishable key; data is protected by row-level security */
+function localLoad(){ try { return JSON.parse(localStorage.getItem(LS) || 'null'); } catch(e){ return null; } }
+function localSave(){ try { localStorage.setItem(LS, JSON.stringify({progress: S.progress})); } catch(e){} }
+function mergeLocal(){
+  const L = localLoad(); if (!L || !L.progress) return;
+  for (const id in L.progress) {
+    if (!S.learners.some(l => l.id === id)) continue;
+    const a = S.progress[id], b = L.progress[id];
+    if (b && (!a || (b.updated || 0) > (a.updated || 0))) { S.progress[id] = b; dirty = true; }
+  }
+}
+async function save(){
+  localSave(); dirty = true;
+  if (!sb) return;
+  try {
+    const rows = Object.entries(S.progress).map(([id, p]) => ({learner_id: id, data: p, updated_at: new Date(p.updated || Date.now()).toISOString()}));
+    const { error } = await sb.from('progress').upsert(rows);
+    if (!error) dirty = false;
+  } catch(e){ /* offline: this device keeps its copy and retries on the next action */ }
+}
+function loadScript(src){ return new Promise((ok, no) => { const t = document.createElement('script'); t.src = src; t.onload = ok; t.onerror = no; document.head.appendChild(t); }); }
+async function boot(){
+  if (!CFG) { mergeLocal(); return home(); }
+  try { await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js'); }
+  catch(e){ app.innerHTML = '<h1>Una frase al giorno</h1><p class="sub">Cannot reach the internet right now. Try again in a moment.</p>'; return; }
+  sb = window.supabase.createClient(CFG.url, CFG.key, {auth: {persistSession: true, autoRefreshToken: true}});
+  const { data } = await sb.auth.getSession();
+  if (!data || !data.session) return login('');
+  loadAll();
+}
+function login(err){
+  app.innerHTML = '<p class="wm">Venturini Chaos</p><h1>Una frase al giorno</h1><div class="panel"><h2>Family password</h2><p class="sub">Type it once on this device.</p>' +
+    '<form id="f" autocomplete="on"><input type="password" id="pw" autocomplete="current-password" aria-label="Family password" style="width:100%;font:600 22px Nunito,sans-serif;padding:14px 16px;border-radius:16px;border:3px solid var(--line);background:var(--bg);color:var(--ink)">' +
+    '<p class="small" id="err" style="color:var(--red)">' + esc(err) + '</p><button class="go" id="chk">Enter</button></form></div>';
+  $('#pw').focus();
+  $('#f').onsubmit = async e => {
+    e.preventDefault(); $('#chk').disabled = true;
+    const { error } = await sb.auth.signInWithPassword({email: CFG.email, password: $('#pw').value});
+    if (error) return login('That is not the family password.');
+    loadAll();
+  };
+}
+async function loadAll(){
+  app.innerHTML = '<h1>Una frase al giorno</h1><p class="sub">Loading...</p>';
+  const [l, s, p] = await Promise.all([
+    sb.from('learners').select('*').order('position'),
+    sb.from('sentences').select('*').order('week').order('position'),
+    sb.from('progress').select('*')]);
+  if (l.error || s.error || p.error) { app.innerHTML = '<h1>Una frase al giorno</h1><p class="sub">Something went wrong loading. Try again in a moment.</p>'; return; }
+  S.learners = l.data.map(x => ({id: x.id, name: x.name, theme: x.theme, strictness: x.strictness || undefined,
+    sentences: s.data.filter(r => r.learner_id === x.id).map(r => ({id: r.id, w: r.week, en: r.en, it: r.it, alt: r.alt || []}))}));
+  S.progress = {}; p.data.forEach(r => { S.progress[r.learner_id] = r.data; });
+  mergeLocal(); home();
+}
+let tts = null;
+if (window.claude && window.claude.use) window.claude.use('tts').then(t => { tts = t; }).catch(() => {});
+function speak(text){
+  if (tts) { tts.speak(text, {language: 'it', rate: 0.85}).catch(() => browserSpeak(text)); return; }
+  browserSpeak(text);
+}
+function browserSpeak(text){ try { const u = new SpeechSynthesisUtterance(text); u.lang = 'it-IT'; u.rate = .85; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch(e){} }
+
+/* ---------- marking (placeholder rules, Q4) ---------- */
+function norm(s){
+  return String(s).normalize('NFC').toLowerCase()
+    .replace(/[’‘`´]/g, "'")
+    .replace(/[àá]/g, "a'").replace(/[èé]/g, "e'").replace(/[ìí]/g, "i'").replace(/[òó]/g, "o'").replace(/[ùú]/g, "u'")
+    .replace(/[.,!?;:"«»()¡¿…–—-]/g, ' ')
+    .replace(/\s*'\s*/g, "'").replace(/\s+/g, ' ').trim();
+}
+const answers = s => [s.it, ...(s.alt || [])];
+function lev(a, b){
+  const m = b.length; let prev = [...Array(m + 1).keys()];
+  for (let i = 1; i <= a.length; i++) { const cur = [i]; for (let j = 1; j <= m; j++) cur[j] = Math.min(prev[j] + 1, cur[j-1] + 1, prev[j-1] + (a[i-1] === b[j-1] ? 0 : 1)); prev = cur; }
+  return prev[m];
+}
+/* letters forgiven per sentence for this learner's week (Q4: lenient at first, stricter over time) */
+function allowed(id){
+  const p = S.progress[id], w = p ? p.week : 1;
+  const rules = (learner(id).strictness || S.settings.strictness).slice().sort((x, y) => x.fromWeek - y.fromWeek);
+  let n = 0; for (const r of rules) if (w >= r.fromWeek) n = r.letters; return n;
+}
+/* result: 'right', 'close' (right with forgiven letter slips) or 'wrong'. Accents and apostrophes always count, in any form. */
+function mark(typed, s, slack){
+  let best = 'wrong';
+  for (const ans of answers(s)) {
+    const A = norm(typed), B = norm(ans);
+    if (A === B) return 'right';
+    const a2 = A.replace(/'/g, ''), b2 = B.replace(/'/g, ''), d = lev(a2, b2);
+    if (lev(A, B) === d && d <= slack) best = 'close';
+  }
+  return best;
+}
+const isRight = (typed, s) => mark(typed, s, 0) === 'right';
+function diff(typed, target){
+  const A = typed.trim().split(/\s+/).filter(Boolean), B = target.split(/\s+/);
+  const a = A.map(norm), b = B.map(norm), n = a.length, m = b.length;
+  const L = Array.from({length: n + 1}, () => new Array(m + 1).fill(0));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) L[i][j] = a[i] === b[j] ? L[i+1][j+1] + 1 : Math.max(L[i+1][j], L[i][j+1]);
+  const okA = new Set(), okB = new Set(); let i = 0, j = 0;
+  while (i < n && j < m) { if (a[i] === b[j]) { okA.add(i); okB.add(j); i++; j++; } else if (L[i+1][j] >= L[i][j+1]) i++; else j++; }
+  return { typed: A.map((w, k) => okA.has(k) ? esc(w) : '<s>' + esc(w) + '</s>').join(' ') || '<s>(nothing)</s>',
+           target: B.map((w, k) => okB.has(k) ? esc(w) : '<mark>' + esc(w) + '</mark>').join(' ') };
+}
+
+/* ---------- learner progress ---------- */
+const learner = id => S.learners.find(l => l.id === id);
+function prog(id){
+  if (!S.progress[id]) S.progress[id] = {week: 1, weekStart: today(), mode: 'week', introduced: 0, days: {}, exams: [], review: [], unlocked: false, updated: Date.now()};
+  return S.progress[id];
+}
+const weekIdx = (l, w) => l.sentences.map((s, i) => s.w === w ? i : -1).filter(i => i >= 0);
+const dayOfWeek = p => Math.min(7, Math.max(1, daysBetween(p.weekStart, today()) + 1));
+function practiceSet(l, p){
+  if (p.mode === 'review') return p.review.map(k => l.sentences.findIndex(s => s.id === k)).filter(i => i >= 0);
+  const idx = weekIdx(l, p.week);
+  return idx.slice(0, Math.max(dayOfWeek(p), p.introduced));
+}
+function examReady(p){ return p.unlocked || p.mode === 'monthly' || dayOfWeek(p) >= 7; }
+function examSet(l, p){
+  if (p.mode === 'monthly' || p.mode === 'review') {
+    const first = p.week - WPM() + 1; let out = [];
+    for (let w = Math.max(1, first); w <= p.week; w++) out = out.concat(weekIdx(l, w));
+    return out;
+  }
+  return weekIdx(l, p.week).concat(p.week > 1 ? weekIdx(l, p.week - 1) : []);
+}
+function calWeek(){ const t = parse(today()); const mon = new Date(t); mon.setDate(t.getDate() - ((t.getDay() + 6) % 7)); return [...Array(7)].map((_, i) => { const d = new Date(mon); d.setDate(mon.getDate() + i); return iso(d); }); }
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+/* ---------- pictures ---------- */
+const ICON = {
+  soccer: '<svg viewBox="0 0 72 72" aria-hidden="true"><defs><clipPath id="bc"><circle cx="36" cy="35" r="28.5"/></clipPath></defs><circle cx="36" cy="38" r="30" fill="#00000018"/><circle cx="36" cy="35" r="30" fill="#fff"/><g clip-path="url(#bc)" fill="#1d2a22" stroke="#1d2a22" stroke-width="2.5" stroke-linejoin="round"><path d="M36 25l9.5 6.9-3.6 11.1H30.1l-3.6-11.1z"/><path d="M36 25V14M45.5 31.9l10.5-3.4M41.9 43l6.5 8.9M30.1 43l-6.5 8.9M26.5 31.9L16 28.5" fill="none"/><path d="M29 3l14 0 3 11h-20zM68 22l-2 16-10-5 1-12zM56 66l-15 2 2-12 9-3zM16 66l-6-14 9-1 6 9zM4 22l9-1 3 9-11 8z"/></g><circle cx="36" cy="35" r="29" fill="none" stroke="#1d2a22" stroke-width="3"/></svg>',
+  dance: '<svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="38" r="30" fill="#00000018"/><circle cx="36" cy="35" r="30" fill="#ffd9e2"/><circle cx="36" cy="16" r="6" fill="#1d2a22"/><path d="M36 22v14M28 26l8 4 8-4" stroke="#1d2a22" stroke-width="3" stroke-linecap="round"/><path d="M18 44q18-14 36 0q-18 6-36 0z" fill="#ce2b37"/><path d="M33 47l-5 14M39 47l5 14" stroke="#1d2a22" stroke-width="3" stroke-linecap="round"/></svg>',
+  travel: '<svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="38" r="30" fill="#00000018"/><circle cx="36" cy="35" r="30" fill="#e6f5c8"/><path d="M22 50h28l-3-22H25z" fill="#009246"/><path d="M29 28q7-12 14 0" stroke="#1d2a22" stroke-width="3" fill="none"/><path d="M24 40h24" stroke="#fff" stroke-width="3"/><path d="M26 50l-2 6M46 50l2 6" stroke="#1d2a22" stroke-width="3"/></svg>'
+};
+const STAR = '<svg class="star pop" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6l13 28 30 3-23 20 7 30-27-16-27 16 7-30L7 37l30-3z" fill="#ffc72c" stroke="#d99a00" stroke-width="4" stroke-linejoin="round"/><circle cx="40" cy="45" r="4" fill="#5a4100"/><circle cx="60" cy="45" r="4" fill="#5a4100"/><path d="M40 58q10 9 20 0" stroke="#5a4100" stroke-width="4" fill="none" stroke-linecap="round"/></svg>';
+function confetti(){
+  const c = $('#conf'); const cols = ['#009246', '#ce2b37', '#ffc72c', '#ffffff'];
+  c.innerHTML = [...Array(40)].map((_, i) => '<i style="left:' + Math.random() * 100 + '%;background:' + cols[i % 4] + ';animation-delay:' + Math.random() * .4 + 's"></i>').join('');
+  setTimeout(() => c.innerHTML = '', 2200);
+}
+let actx = null;
+function chime(good){
+  try { actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const notes = good ? [660, 880] : [300, 220];
+    notes.forEach((f, i) => { const o = actx.createOscillator(), g = actx.createGain(); o.frequency.value = f; o.type = 'sine';
+      g.gain.setValueAtTime(.15, actx.currentTime + i * .12); g.gain.exponentialRampToValueAtTime(.001, actx.currentTime + i * .12 + .25);
+      o.connect(g).connect(actx.destination); o.start(actx.currentTime + i * .12); o.stop(actx.currentTime + i * .12 + .3); });
+  } catch(e){}
+}
+const CHEERS = ['Bravissimo!', 'Perfetto!', 'Grande!', 'Fantastico!', 'Evviva!', 'Che forza!'];
+const cheer = id => { const c = CHEERS[Math.floor(Math.random() * CHEERS.length)]; return id === 'virginia' || id === 'lynn' ? c.replace('Bravissimo', 'Bravissima') : c; };
+
+/* ---------- screens ---------- */
+function home(){
+  const wk = calWeek(), t = today();
+  app.innerHTML = '<div class="top"><div><p class="wm">Venturini Chaos</p><h1>Una frase al giorno</h1><p class="sub">One sentence a day. Who is practising?</p></div><button class="ghost" id="grown">Grown-ups</button></div>' +
+    '<div class="cards">' + S.learners.map(l => {
+      const p = S.progress[l.id];
+      const status = !p ? 'Tap to start week 1' : p.mode === 'monthly' ? 'Monthly exam is waiting!' : p.mode === 'review' ? 'Review week before the monthly exam' : 'Week ' + p.week + ', day ' + dayOfWeek(p) + (examReady(p) ? ' . Exam ready!' : '');
+      return '<button class="who" data-id="' + esc(l.id) + '">' + (ICON[l.theme] || ICON.travel) +
+        '<span><h3>' + esc(l.name) + '</h3><span class="small">' + esc(status) + '</span>' +
+        '<span class="dots">' + wk.map((d, i) => '<span class="dot' + (p && p.days[d] ? ' on' : '') + (d === t ? ' today' : '') + '" title="' + d + '">' + 'MTWTFSS'[i] + '</span>').join('') + '</span></span></button>';
+    }).join('') + '</div><p class="small" style="margin-top:18px">Gold dots are days with the daily practice finished, Monday to Sunday.</p>';
+  app.querySelectorAll('.who').forEach(b => b.onclick = () => { if (dirty) save(); menu(b.dataset.id); });
+  $('#grown').onclick = grown;
+}
+
+function menu(id){
+  const l = learner(id), p = prog(id), set = practiceSet(l, p), t = today();
+  const doneToday = !!p.days[t];
+  const label = p.mode === 'monthly' ? 'Monthly exam time' : p.mode === 'review' ? 'Review week, day ' + dayOfWeek(p) + ' of 7' : 'Week ' + p.week + ', day ' + dayOfWeek(p) + ' of 7';
+  const examName = p.mode === 'week' ? 'Weekly exam' : 'Monthly exam';
+  const examN = examSet(l, p).length;
+  const noSentences = set.length === 0;
+  app.innerHTML = '<div class="top"><div><h1>Ciao ' + esc(l.name) + '!</h1><p class="sub">' + esc(label) + '</p></div><button class="ghost" id="back">Home</button></div>' +
+    '<div class="panel">' + (doneToday ? STAR + '<h2 style="text-align:center">Today is done. Stella!</h2><p class="sub" style="text-align:center">You can practise again any time.</p>' : '<h2>Today\'s practice</h2><p class="sub">' + (noSentences ? 'New sentences are coming soon. Ask Papà!' : set.length + ' sentence' + (set.length > 1 ? 's' : '') + ' to write perfectly.') + '</p>') +
+    '<div class="row" style="margin-top:16px">' + (noSentences ? '' : '<button class="go" id="prac">' + (doneToday ? 'Practise again' : 'Start practice') + '</button>') +
+    (examReady(p) && examN ? '<button class="go red" id="exam">' + examName + ' (' + examN + ' sentences)</button>' : '') + '</div>' +
+    (examReady(p) ? '' : '<p class="small" style="margin-top:14px">The weekly exam opens on day 7.</p>') + '</div>' +
+    (p.exams.length ? '<div class="panel"><h3>My exams</h3><table class="stack"><thead><tr><th>Date</th><th>Exam</th><th>Score</th></tr></thead><tbody>' +
+      p.exams.slice(-6).reverse().map(e => '<tr><td>' + esc(e.date) + '</td><td>' + esc((e.type === 'week' ? 'Weekly, week ' : 'Monthly, to week ') + e.week) + '</td><td>' + Math.round(e.score / e.total * 100) + '% (' + e.score + ' of ' + e.total + ' sentences) ' + (e.score / e.total >= PASS() ? '<span class="pill">Passed</span>' : '<span class="pill r">Try again</span>') + '</td></tr>').join('') + '</tbody></table></div>' : '');
+  $('#back').onclick = home;
+  if ($('#prac')) $('#prac').onclick = () => practice(id);
+  if ($('#exam')) $('#exam').onclick = () => exam(id);
+}
+
+function intro(id, queue, done){
+  const l = learner(id), p = prog(id);
+  if (!queue.length) return done();
+  const i = queue[0], s = l.sentences[i];
+  app.innerHTML = '<div class="top"><h2>New sentence!</h2><button class="ghost" id="back">Stop</button></div>' +
+    '<div class="panel"><span class="pill">English</span><div class="en">' + esc(s.en) + '</div><span class="pill">Italiano</span><div class="it" style="margin:12px 0 18px">' + esc(s.it) + '</div>' +
+    '<div class="row"><button class="say" id="say">Listen</button></div><p class="sub">Read it, say it out loud, and remember it. Then you will write it.</p>' +
+    '<div class="row" style="margin-top:12px"><button class="go" id="ok">Got it!</button></div></div>';
+  $('#back').onclick = () => menu(id);
+  $('#say').onclick = () => speak(s.it);
+  $('#ok').onclick = () => { p.introduced = Math.max(p.introduced, weekIdx(l, p.week).indexOf(i) + 1); intro(id, queue.slice(1), done); };
+}
+
+function practice(id){
+  const l = learner(id), p = prog(id), set = practiceSet(l, p);
+  const wk = weekIdx(l, p.week);
+  const fresh = p.mode === 'week' ? set.filter(i => wk.indexOf(i) >= p.introduced) : [];
+  intro(id, fresh, () => drill(id, shuffle(set), set.length));
+}
+
+function drill(id, queue, total){
+  const l = learner(id), p = prog(id);
+  let firstTry = 0, mistakes = 0;
+  const step = () => {
+    if (!queue.length) return finishPractice(id, total, mistakes);
+    ask(id, l.sentences[queue[0]], (total - queue.length) / total, 'Practice', right => {
+      const i = queue.shift();
+      if (right) { firstTry++; step(); }
+      else { mistakes++; retype(id, l.sentences[i], () => { queue.push(i); step(); }); }
+    });
+  };
+  step();
+}
+
+function ask(id, s, frac, kind, cb, examMode){
+  app.innerHTML = '<div class="top"><span class="pill">' + esc(kind) + '</span><button class="ghost" id="back">Stop</button></div>' +
+    '<div class="bar"><i style="width:' + Math.round(frac * 100) + '%"></i></div>' +
+    '<div class="panel"><span class="small">Write it in Italian</span><div class="en">' + esc(s.en) + '</div>' +
+    '<form id="f" autocomplete="off"><input type="text" id="in" autocapitalize="sentences" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Your Italian sentence">' +
+    '<div class="acc">' + ['à', 'è', 'é', 'ì', 'ò', 'ù', "'"].map(c => '<button type="button" data-c="' + c + '">' + c + '</button>').join('') + '</div>' +
+    '<div id="fb"></div><button class="go" id="chk">Check</button></form></div>';
+  const inp = $('#in'); inp.focus();
+  accents(inp);
+  $('#back').onclick = () => menu(id);
+  let answered = false;
+  $('#f').onsubmit = e => {
+    e.preventDefault();
+    if (answered) return cb(inp.dataset.right === '1');
+    if (!inp.value.trim()) return;
+    answered = true; const res = mark(inp.value, s, allowed(id)), right = res !== 'wrong'; inp.dataset.right = right ? '1' : '0';
+    inp.readOnly = true; inp.classList.add(right ? 'ok' : 'bad'); chime(right);
+    if (res === 'right') { confetti(); $('#fb').innerHTML = '<div class="fb good pop"><b>' + cheer(id) + '</b><div class="it">' + esc(s.it) + '</div></div>'; }
+    else if (right) { const d = diff(inp.value, s.it); $('#fb').innerHTML = '<div class="fb good pop"><b>' + cheer(id) + '</b><div class="small" style="margin:4px 0">Counted as right. Watch the spelling of the yellow words:</div><div class="it">' + d.target + '</div></div>'; }
+    else { $('#conf').innerHTML = ''; const d = diff(inp.value, s.it); $('#fb').innerHTML = '<div class="fb bad"><b>Not quite!</b><div class="typed small" style="margin:6px 0">You wrote: ' + d.typed + '</div><div class="it">' + d.target + '</div></div>'; }
+    $('#chk').textContent = examMode || right ? 'Next' : 'Practise it 3 times';
+    $('#chk').focus();
+  };
+}
+function accents(inp){
+  app.querySelectorAll('.acc button').forEach(b => b.onclick = () => {
+    if (inp.readOnly) return;
+    const a = inp.selectionStart ?? inp.value.length, z = inp.selectionEnd ?? a;
+    inp.value = inp.value.slice(0, a) + b.dataset.c + inp.value.slice(z); inp.focus(); inp.setSelectionRange(a + 1, a + 1);
+  });
+}
+
+function retype(id, s, done){
+  let n = 0; const need = RETYPE();
+  const draw = () => {
+    app.innerHTML = '<div class="top"><span class="pill r">Write it ' + need + ' times</span><button class="ghost" id="back">Stop</button></div>' +
+      '<div class="panel"><span class="small">' + esc(s.en) + '</span><div class="it" style="margin:10px 0 6px">' + esc(s.it) + '</div><button class="say" id="say">Listen</button>' +
+      '<div class="times">' + [...Array(need)].map((_, k) => '<span class="' + (k < n ? 'on' : '') + '">' + (k + 1) + '</span>').join('') + '</div>' +
+      '<form id="f" autocomplete="off"><input type="text" id="in" autocapitalize="sentences" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Copy the Italian sentence">' +
+      '<div class="acc">' + ['à', 'è', 'é', 'ì', 'ò', 'ù', "'"].map(c => '<button type="button" data-c="' + c + '">' + c + '</button>').join('') + '</div>' +
+      '<div id="fb"></div><button class="go" id="chk">Check</button></form></div>';
+    const inp = $('#in'); inp.focus(); accents(inp);
+    $('#back').onclick = () => menu(id);
+    $('#say').onclick = () => speak(s.it);
+    $('#f').onsubmit = e => {
+      e.preventDefault();
+      if (!inp.value.trim()) return;
+      if (isRight(inp.value, s)) { n++; chime(true); if (n >= need) return done(); draw(); }
+      else { chime(false); inp.classList.add('bad'); const d = diff(inp.value, s.it); $('#fb').innerHTML = '<div class="fb bad typed">Almost! Check the yellow words: <div class="it">' + d.target + '</div></div>'; inp.select(); }
+    };
+  };
+  draw();
+}
+
+async function finishPractice(id, total, mistakes){
+  const p = prog(id), t = today(), first = !p.days[t];
+  p.days[t] = true; p.updated = Date.now();
+  app.innerHTML = '<div class="panel" style="text-align:center">' + STAR + '<h2>' + (first ? 'Today\'s sentence is done!' : 'Practice done!') + '</h2><p class="sub">' + total + ' sentence' + (total > 1 ? 's' : '') + ' written perfectly' + (mistakes ? ', after ' + mistakes + ' retry' + (mistakes > 1 ? 's' : '') : ' on the first try') + '.</p><div class="row" style="justify-content:center;margin-top:16px"><button class="go" id="ok">Back</button></div></div>';
+  confetti(); chime(true);
+  $('#ok').onclick = () => menu(id);
+  await save();
+}
+
+function exam(id){
+  const l = learner(id), p = prog(id), set = shuffle(examSet(l, p));
+  const type = p.mode === 'week' ? 'week' : 'month';
+  app.innerHTML = '<div class="top"><h2>' + (type === 'week' ? 'Weekly exam' : 'Monthly exam') + '</h2><button class="ghost" id="back">Not now</button></div><div class="panel"><p>' + set.length + ' sentences. One try each, no help. You need ' + Math.round(PASS() * 100) + '% (percentage of sentences right) to pass.</p><div class="row"><button class="go red" id="go">I am ready</button></div></div>';
+  $('#back').onclick = () => menu(id);
+  $('#go').onclick = () => {
+    let k = 0, score = 0; const missed = [];
+    const step = () => {
+      if (k >= set.length) return finishExam(id, type, score, set.length, missed);
+      const i = set[k];
+      ask(id, l.sentences[i], k / set.length, 'Exam ' + (k + 1) + ' of ' + set.length, right => { if (right) score++; else missed.push(i); k++; step(); }, true);
+    };
+    step();
+  };
+}
+
+async function finishExam(id, type, score, total, missed){
+  const l = learner(id), p = prog(id), pass = score / total >= PASS(), t = today();
+  const missedIds = missed.map(i => l.sentences[i].id);
+  p.exams.push({type, week: p.week, date: t, score, total, missed: missedIds});
+  p.unlocked = false;
+  let msg;
+  if (type === 'week') {
+    if (pass && p.week % WPM() === 0) { p.mode = 'monthly'; msg = 'Passed! Now the big monthly exam.'; }
+    else if (pass) { p.week++; p.weekStart = t; p.introduced = 0; p.mode = 'week'; msg = 'Passed! New sentences start today.'; }
+    else { p.weekStart = t; p.introduced = weekIdx(l, p.week).length; msg = 'Not this time. You will practise this week again, you can do it!'; }
+  } else {
+    if (pass) { p.week++; p.weekStart = t; p.introduced = 0; p.mode = 'week'; p.review = []; msg = 'Monthly exam passed! New sentences start today.'; }
+    else { p.mode = 'review'; p.review = missedIds.slice(); p.weekStart = t; msg = 'Not this time. One review week on the sentences you missed, then try again.'; }
+  }
+  p.updated = Date.now();
+  app.innerHTML = '<div class="panel" style="text-align:center">' + (pass ? STAR : '') + '<div class="big" style="color:' + (pass ? 'var(--green)' : 'var(--red)') + '">' + Math.round(score / total * 100) + '%</div><p class="sub">' + score + ' of ' + total + ' sentences right</p><h2 style="margin-top:12px">' + esc(msg) + '</h2>' +
+    (missed.length ? '<div style="text-align:left;margin-top:18px"><h3>Sentences to practise</h3>' + missed.map(i => '<p><span class="small">' + esc(l.sentences[i].en) + '</span><br><span class="it" style="font-size:22px">' + esc(l.sentences[i].it) + '</span></p>').join('') + '</div>' : '') +
+    '<div class="row" style="justify-content:center;margin-top:16px"><button class="go" id="ok">Back</button></div></div>';
+  if (pass) confetti();
+  $('#ok').onclick = () => menu(id);
+  await save();
+}
+
+function grown(){
+  const wk = calWeek();
+  app.innerHTML = '<div class="top"><div><h1>Grown-ups</h1><p class="sub">Progress and stella check</p></div><button class="ghost" id="back">Home</button></div>' +
+    '<div class="panel"><table class="stack"><thead><tr><th>Learner</th><th>Where</th><th>Practice days this week (Mon to Sun)</th><th>Last exam</th><th></th></tr></thead><tbody>' +
+    S.learners.map(l => { const p = S.progress[l.id]; const e = p && p.exams[p.exams.length - 1];
+      return '<tr><td><b>' + esc(l.name) + '</b></td><td>' + (p ? esc(p.mode === 'week' ? 'Week ' + p.week + ', day ' + dayOfWeek(p) : p.mode === 'monthly' ? 'Monthly exam due (week ' + p.week + ')' : 'Review week, day ' + dayOfWeek(p)) : 'Not started') + '</td><td>' + (p ? wk.filter(d => p.days[d]).length : 0) + ' of 7 days</td><td>' + (e ? esc(e.date) + ', ' + Math.round(e.score / e.total * 100) + '% (' + e.score + ' of ' + e.total + ' sentences)' : 'None yet') + '</td><td>' + (!p || !examReady(p) ? '<button class="ghost" data-u="' + esc(l.id) + '">Open exam now</button>' : '') + '</td></tr>'; }).join('') +
+    '</tbody></table><p class="small" style="margin-top:14px">Saved: first names, practice days and exam scores only. Sentence lists are edited with Claude.</p></div>';
+  $('#back').onclick = home;
+  app.querySelectorAll('[data-u]').forEach(b => b.onclick = async () => { const p = prog(b.dataset.u); p.unlocked = true; p.updated = Date.now(); grown(); await save(); });
+}
+
+if (window.__UNA_TEST) window.__UNA_TEST = {norm, mark, allowed, S};
+boot();
+}
+</script>
+</body>
+</html>
