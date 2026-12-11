@@ -30,7 +30,7 @@ button{font:inherit;cursor:pointer;border:0;border-radius:16px;min-height:48px;p
 button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .go{background:var(--green);color:#fff;font-size:19px;box-shadow:0 4px 0 color-mix(in srgb,var(--green) 60%,#000)}
 .go:active{transform:translateY(3px);box-shadow:0 1px 0 color-mix(in srgb,var(--green) 60%,#000)}
-.go.blue{background:#1b6fd1;box-shadow:0 4px 0 color-mix(in srgb,#1b6fd1 60%,#000)}.go:disabled{opacity:.45;cursor:default}.wkchoose{margin-top:10px}.wkchoose h3{margin:0 0 10px;font-family:Fredoka,sans-serif}.wk.sel{outline:3px solid #fff;outline-offset:2px}
+.go.blue{background:#1b6fd1;box-shadow:0 4px 0 color-mix(in srgb,#1b6fd1 60%,#000)}.go:disabled{opacity:.45;cursor:default}.wkchoose{margin-top:10px}.wkchoose h3{margin:0 0 10px;font-family:Fredoka,sans-serif}.wk.locked{opacity:.6}.lockmsg{color:var(--onpage);font-weight:800;text-align:center;margin:10px 0 0}.wk .lk{font-size:16px}.wk.sel{outline:3px solid #fff;outline-offset:2px}
 .go.red{background:var(--red);box-shadow:0 4px 0 color-mix(in srgb,var(--red) 60%,#000)}
 .ghost{background:transparent;color:var(--soft);border:2px solid var(--line)}
 .cards{display:grid;gap:16px}
@@ -163,7 +163,7 @@ main:has(.qbox){max-width:820px}
 .qname .qen{font-size:13px;margin-top:2px}
 .qright{border-color:var(--green)!important;box-shadow:0 0 0 4px color-mix(in srgb,var(--green) 45%,transparent)}
 .qwrong{border-color:var(--red)!important;opacity:.55}
-.qmsg:empty{display:none}.qmsg{min-height:1.4em;font-weight:800;margin:10px 0 0}.qmsg.no{color:var(--red)}
+.qmsg:empty{display:none}.moaimsg{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.moai{width:64px;height:88px;flex:none;animation:moai .5s ease-in-out 2}.moai .jaw{transform-origin:40px 75px;animation:jaw .25s ease-in-out 6}.bubble{font-family:Fredoka,sans-serif;font-size:26px;font-weight:700;background:#fff;color:var(--ink);border:3px solid var(--line);border-radius:18px;padding:4px 14px}.mtxt{flex:1 1 200px}@keyframes moai{50%{transform:translateY(-6px) rotate(-3deg)}}@keyframes jaw{50%{transform:scaleY(2.2)}}@media (prefers-reduced-motion:reduce){.moai,.moai .jaw{animation:none}}.qmsg{min-height:1.4em;font-weight:800;margin:10px 0 0}.qmsg.no{color:var(--red)}
 .fact .nmrow{display:flex;gap:12px;align-items:center;justify-content:center}.fact .fx{margin:4px 0 0}.fact{display:grid;gap:8px;justify-items:center;text-align:center}.fact img{width:100%;max-width:min(420px,(100vh - 400px) * 1.333);aspect-ratio:4/3;object-fit:cover;border-radius:18px}
 .fact .fx{background:var(--wash);border-radius:16px;padding:10px 14px;color:var(--ink);font-weight:700}
 .misslist{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:10px;text-align:center}.misslist img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px}
@@ -182,6 +182,36 @@ main:has(.qbox){max-width:820px}
 .mbmsg{text-align:center;margin-top:10px}.mbmsg h2{margin:6px 0 0}.mbmsg .star{width:84px;height:84px}
 .wmap{grid-template-columns:repeat(8,minmax(0,1fr))}
 @media (max-width:820px){.wmap{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(78px,1fr);overflow-x:auto;padding-bottom:8px;scroll-snap-type:x proximity}.wmap .wk{scroll-snap-align:start}}
+
+/* Sì / No page (Paolo 2026-12-11) */
+.ask1 .qhead{justify-content:center;gap:16px;flex-wrap:wrap;text-align:center}.ask1 h2{margin:0;font-family:Fredoka,sans-serif;font-size:clamp(26px,4vw,40px);line-height:1.15}
+.yn{display:flex;gap:18px;justify-content:center;margin-top:22px;flex-wrap:wrap}.yn .go{font-size:clamp(24px,3vw,32px);min-width:150px;min-height:64px;border-radius:20px}
+.ask1 + .wmap,.go1 + .wmap{margin-top:16px}.go1 .qhead{justify-content:center;gap:16px}.go1 h2{margin:0;font-family:Fredoka,sans-serif;font-size:clamp(28px,4vw,40px)}.go1{padding-block:clamp(22px,5vh,44px)}.qmsg.ok{color:var(--green)}
+.fakes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:16px}.fake{display:grid;gap:6px;justify-items:center;background:var(--wash);border-radius:18px;padding:14px 10px;font-weight:800;color:var(--ink)}
+.fake .fe{font-size:40px;line-height:1}.smile{width:110px;height:110px;display:block;margin:0 auto}
+
+/* module names and Roman markers */
+.rms{display:inline-flex;gap:4px;vertical-align:middle;margin-left:8px}.rm,.who .rm,.homegrid .who .rm{width:22px;height:22px;display:block}
+.modline{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;margin:-4px 0 12px}.modbtn{all:unset;cursor:pointer;font-family:Fredoka,sans-serif;font-weight:700;font-size:clamp(17px,2.2vw,22px);color:var(--onpage)}
+.modline .qen{flex-basis:100%;color:var(--onpage);opacity:.85;margin:0}.modline .rm{width:26px;height:26px}
+/* learner page days and GO! button (Paolo 2026-12-11) */
+.ldays{display:flex;justify-content:space-between;gap:4px;margin:14px 0 4px;flex-wrap:nowrap}.ldays .day{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;flex:1 1 0}
+.ldays .dot{width:clamp(34px,5vw,48px);height:clamp(34px,5vw,48px);font-size:clamp(14px,2vw,19px)}.ldays .lab{color:var(--onpage);font-size:clamp(10px,1.4vw,14px);font-weight:800;min-height:1.2em;text-align:center}
+.ldays .day:focus-visible .dot{outline:3px solid var(--gold);outline-offset:2px}
+.gobig{display:flex;align-items:center;justify-content:center;gap:clamp(14px,3vw,30px);width:100%;padding:clamp(16px,3vh,28px) 20px;background:var(--green);color:#fff;border-radius:24px;box-shadow:0 6px 0 color-mix(in srgb,var(--green) 60%,#000)}
+.gobig:active{transform:translateY(4px);box-shadow:0 2px 0 color-mix(in srgb,var(--green) 60%,#000)}.gobig span{font-family:Fredoka,sans-serif;font-size:clamp(40px,7vw,64px);font-weight:700;letter-spacing:1px}
+.gobig .boxic{width:clamp(56px,8vw,84px);height:clamp(56px,8vw,84px)}.gobig svg.boxic[viewBox="0 0 64 80"]{width:clamp(46px,6.5vw,68px);height:clamp(58px,8vw,86px)}
+.go1{margin-top:14px}.go1 .mbmsg h2,.go1 > .sub{color:var(--onpage)}.go1 .mbmsg{margin-bottom:12px}.onpage{color:var(--onpage)!important}.ghost.onpage{border-color:color-mix(in srgb,var(--onpage) 60%,transparent)}
+.dayq{display:grid;grid-template-columns:minmax(0,260px) 1fr;gap:16px;align-items:center}.dayq img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:16px}.dayq .fx{background:var(--wash);border-radius:14px;padding:8px 12px;font-weight:700;margin:8px 0 0}
+@media (max-width:520px){.dayq{grid-template-columns:1fr}}
+/* simple home cards (Paolo 2026-12-11) */
+main:has(.go1){max-width:900px}main:has(.go1) + .copy{max-width:900px}
+.homegrid .who.simple{grid-template-columns:auto minmax(110px,220px) minmax(0,1fr);align-items:center;gap:clamp(12px,3vw,40px)}
+.who.simple h3{margin:0;font-size:clamp(22px,3.2vw,34px)}.who.simple .mbar{margin:0;flex:none}.mcol{display:flex;flex-direction:column;gap:4px;min-width:0}.mlab{font-family:Fredoka,sans-serif;font-weight:700;font-size:clamp(14px,1.8vw,18px);color:var(--soft)}.who.simple .mbar .bar{max-width:none;height:clamp(22px,4vh,36px)}
+.who.simple .mbar .bar i b,.who.simple .mbar .bar b.zero{font-size:clamp(12px,2.2vh,18px)}
+.homegrid .who.simple>*{align-self:center;margin-top:0;margin-bottom:0}.homegrid .who.simple{align-content:center}
+@media (max-width:820px){.homegrid .cards:has(.simple){grid-auto-rows:auto;height:auto}}
+@media (max-width:520px){.homegrid .who.simple{grid-template-columns:auto minmax(0,1fr);gap:4px 12px}.who.simple .mcol{grid-column:1 / -1}}
 </style>
 </head>
 <body>
@@ -236,13 +266,21 @@ function loadScript(src){ return new Promise((ok, no) => { const t = document.cr
 const noDot = x => String(x).replace(/([^.])\.\s*$/, '$1');
 function noDots(){ (S.learners || []).forEach(l => (l.sentences || []).forEach(s => { s.en = noDot(s.en); s.it = noDot(s.it); if (s.alt) s.alt = s.alt.map(noDot); })); }
 async function boot(){
-  if (!CFG) { noDots(); mergeLocal(); return start(); }
+  if (!CFG) { noDots(); mergeLocal(); return ADMIN ? start() : entry(start); }
   try { await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js'); }
   catch(e){ app.innerHTML = '<h1>Una frase al giorno</h1><p class="sub">Cannot reach the internet right now. Try again in a moment.</p>'; return; }
   sb = window.supabase.createClient(CFG.url, CFG.key, {auth: {persistSession: true, autoRefreshToken: true}});
   const { data } = await sb.auth.getSession();
-  if (!data || !data.session) return login('');
-  loadAll();
+  const go = () => (data && data.session) ? loadAll() : login('');
+  return ADMIN ? go() : entry(go);
+}
+/* Entry page (Paolo 2026-12-11): Sì leads to the family password (or straight in on a device already signed in); No shows the fake-Italy page.
+   Public page: no family content on it. */
+function entry(yes){
+  app.innerHTML = '<h1>Una frase al giorno</h1><div class="panel ask1"><div class="qhead">' + PASSPORT + '<h2>Lo vuoi il passaporto Italiano?</h2></div>' +
+    '<div class="yn"><button class="go yes" id="si">Sì!</button><button class="go red no" id="nope">No</button></div></div>';
+  $('#si').onclick = yes;
+  $('#nope').onclick = () => fakeItaly(() => entry(yes), yes);
 }
 function login(err){
   app.innerHTML = '<h1>Una frase al giorno</h1><div class="panel"><h2>Family password</h2><p class="sub">Type it once on this device.</p>' +
@@ -360,7 +398,13 @@ const weekIdx = (l, w) => l.sentences.map((s, i) => s.w === w ? i : -1).filter(i
 const dayOfWeek = p => Math.min(7, Math.max(1, daysBetween(p.weekStart, today()) + 1));
 /* how many of this week's sentences are open today: one per day from Saturday, or from the start date in week 1 */
 const newCount = p => Math.min(7, Math.max(1, daysBetween(p.week === 1 && p.started && p.started < p.weekStart ? p.started : p.weekStart, today()) + 1));
+/* Q81 (Paolo 2026-12-11): the next week opens only when BOTH the sentence exam and the Italy quiz test of this week are passed.
+   Sentence exam passed but quiz test not yet: the new week's sentences stay locked and the daily practice is last week's sentences (it still counts for the day).
+   Quiz test passed but sentence exam not yet: the new week's Italy questions stay locked; the daily 4 come from questions already seen. */
+const sentLocked = p => p.mode === 'week' && QZ.questions.length > 0 && qprog(p).week < p.week;
+const quizLocked = p => qprog(p).mode === 'week' && qprog(p).week > p.week;
 function practiceSet(l, p){
+  if (sentLocked(p)) return weekIdx(l, p.week - 1);
   if (p.mode === 'review') return p.review.map(k => l.sentences.findIndex(s => s.id === k)).filter(i => i >= 0);
   const idx = weekIdx(l, p.week);
   return idx.slice(0, Math.max(newCount(p), p.introduced));
@@ -370,30 +414,32 @@ function practiceSet(l, p){
 /* Week map colours (Paolo 2026-12-11): yellow = week in progress, green = exam passed */
 /* Week map: one stop per week loaded for this learner (grows as new weeks are added to the sentence lists) */
 function weekMap(l, p){
-  const have = new Set(l.sentences.map(s => s.w)), last = Math.max(8, p.week + 4); /* 8 week boxes, more as the learner moves on (Paolo 2026-12-10) */
-  const weeks = [...Array(last)].map((_, k) => k + 1);
+  /* 8 week boxes on one line (Paolo 2026-12-11): the current Module and the one before it (Modules 1 and 2 at the start) */
+  const have = new Set(l.sentences.map(s => s.w)), m0 = Math.floor((p.week - 1) / WPM()) * WPM(), first = Math.max(1, m0 - WPM() + 1);
+  const weeks = [...Array(2 * WPM())].map((_, k) => first + k);
   return '<div class="wmap" aria-label="My weeks">' + weeks.map(w => {
     const fails = (p.exams || []).filter(e => e.type === 'week' && e.week === w && e.score / e.total < PASS()).length;
     const last = (p.exams || []).filter(e => e.week === w).pop();
     const score = last ? '<span class="sc ' + (last.score / last.total >= PASS() ? 'ok' : 'no') + '"><span class="lx">Last exam </span>' + Math.round(last.score / last.total * 100) + '%</span>' : '';
-    const st = w < p.week ? 'done' : w === p.week ? 'now' : 'next';
+    const st = w < p.week ? 'done' : w === p.week && !sentLocked(p) ? 'now' : 'next';
     /* stella corner (Paolo 2026-12-11): this week's exam passed in a calendar week with all 7 practice days done = the stella was earned */
     const won = (p.exams || []).some(e => e.week === w && e.score / e.total >= PASS() && calWeek(e.date).every(d => dayDone(p, d)) && examsPassedIn(p, calWeek(e.date)));
     const qt = qprog(p).tests.filter(e => e.week === w), ql = qt[qt.length - 1], qfails = qt.filter(e => e.type === 'week' && e.score / e.total < PASS()).length;
     const qscore = ql ? '<span class="sc qz ' + (ql.score / ql.total >= PASS() ? 'ok' : 'no') + '">Quiz ' + Math.round(ql.score / ql.total * 100) + '%</span>' : '';
     const sub = st === 'done' ? 'Done' : st === 'now' ? (p.mode === 'monthly' ? 'Monthly exam' : p.mode === 'review' ? 'Review' : '') : '';
+    if (st === 'next') return '<button type="button" class="wk next locked" data-w="' + w + '" aria-label="Week ' + w + ', locked"><b>Week ' + w + '</b><span class="lk" aria-hidden="true">&#128274;</span></button>';
     return '<button type="button" class="wk ' + st + '" data-w="' + w + '"' + (have.has(w) ? '' : ' disabled') + '>' + (won ? MINISTAR : '') + score + '<b>Week ' + w + '</b>' + (sub ? '<span>' + sub + '</span>' : '') + qscore + (fails ? '<span class="rep">Repeated ' + fails + (fails > 1 ? ' times' : ' time') + '</span>' : '') + (qfails ? '<span class="rep">Quiz repeated ' + qfails + (qfails > 1 ? ' times' : ' time') + '</span>' : '') + '</button>';
   }).join('') + '</div>';
 }
 function aheadNext(l, p){
-  if (p.mode !== 'week') return -1;
+  if (p.mode !== 'week' || sentLocked(p)) return -1;
   const wk = weekIdx(l, p.week), a = p.ahead && p.ahead.week === p.week ? p.ahead.n : 0;
   const k = Math.max(newCount(p), p.introduced, a);
   return k < wk.length ? k : -1;
 }
 /* Q19 a: in the last week of each 4-week month the monthly exam (28 sentences) replaces the weekly exam */
 const monthWeek = p => p.mode === 'week' && p.week % WPM() === 0;
-function examReady(p){ return p.unlocked || p.mode === 'monthly' || daysBetween(p.weekStart, today()) >= 6; } /* Friday or later */
+function examReady(p){ return !sentLocked(p) && (p.unlocked || p.mode === 'monthly' || daysBetween(p.weekStart, today()) >= 6); } /* Friday or later */
 function examSet(l, p){
   if (p.mode === 'monthly' || p.mode === 'review' || monthWeek(p)) {
     const first = p.week - WPM() + 1; let out = [];
@@ -463,6 +509,52 @@ function qToday(p){
   if (q.mode === 'review') { const r = q.review.map(qById).filter(Boolean); return r.length ? r[(d - 1) % r.length] : null; }
   return qWeekQs(q.week).find(x => x.d === d) || null;
 }
+/* Q79 (Paolo 2026-12-11): 4 Italy questions a day. Today's plan: the questions scheduled for today, then ones answered wrong and due again,
+   then ones seen on earlier days (longest ago first), then this week's later questions, then earlier weeks' questions. Never next week's (locked until the test is passed).
+   The plan is saved when the first question is answered: q.days[date] = {plan: [ids], ans: {id: right}, q, right}. Old records {q, right} count as a finished day. */
+const QPD = 4;
+function qSeenBefore(q, t){
+  const last = {};
+  Object.entries(q.days).filter(([d]) => d < t).forEach(([d, e]) => { if (!e) return; [e.q].concat(Object.keys(e.ans || {})).filter(Boolean).forEach(k => { last[k] = d; }); });
+  (q.ahead || []).forEach(k => { if (!(k in last)) last[k] = t; });
+  return last;
+}
+function qPlanIds(p){
+  const q = qprog(p), t = today(), e = q.days[t];
+  if (e && e.plan) return e.plan;
+  if (e && e.q) return [e.q];
+  const lock = q.mode === 'week' && q.week > p.week;
+  if (q.mode === 'week' && !lock && !qWeekQs(q.week).length) return []; /* no questions loaded for this week yet: the sentence alone counts */
+  const out = [], add = x => { if (x && qById(x) && !out.includes(x) && out.length < QPD) out.push(x); }, d = qDay(q), again = q.again || {};
+  if (q.mode === 'review') { const r = q.review.filter(qById); for (let k = 0; k < r.length && k < QPD; k++) add(r[((d - 1) * QPD + k) % r.length]); }
+  else if (!lock) qWeekQs(q.week).filter(x => x.d === d).forEach(x => add(x.id));
+  Object.keys(again).filter(k => again[k] <= t).sort((a, b) => again[a] < again[b] ? -1 : again[a] > again[b] ? 1 : a < b ? -1 : 1).forEach(add);
+  const last = qSeenBefore(q, t); Object.keys(last).sort((a, b) => last[a] < last[b] ? -1 : last[a] > last[b] ? 1 : a < b ? -1 : 1).forEach(add);
+  if (q.mode === 'week' && !lock) qWeekQs(q.week).filter(x => x.d > d).forEach(x => add(x.id));
+  for (let w = (q.mode === 'week' ? q.week : q.week + 1) - 1; w >= 1 && out.length < QPD; w--) qWeekQs(w).forEach(x => add(x.id));
+  return out;
+}
+function qPending(p){
+  const q = qprog(p), e = q.days[today()];
+  if (e && !e.plan) return null;
+  const ans = (e && e.ans) || {};
+  return qPlanIds(p).map(qById).find(x => x && !(x.id in ans)) || null;
+}
+function qRecord(p, qq, right){
+  const q = qprog(p), t = today();
+  let e = q.days[t];
+  if (!e || !e.plan) e = q.days[t] = {plan: qPlanIds(p).slice(), ans: {}};
+  e.ans[qq.id] = right; if (!('q' in e)) { e.q = qq.id; e.right = right; }
+  qMark(q, qq.id, right); p.updated = Date.now();
+}
+const qDoneCount = p => { const e = qprog(p).days[today()]; return e ? (e.plan ? Object.keys(e.ans || {}).length : 1) : 0; };
+/* learn ahead (Paolo 2026-12-11): after today's questions, the next days' questions of THIS week only; one try, never counted */
+function qAheadList(p){
+  const q = qprog(p); if (q.mode !== 'week' || quizLocked(p)) return [];
+  if (q.aheadWeek !== q.week) { q.aheadWeek = q.week; q.ahead = []; }
+  const used = new Set((q.ahead || []).concat(qPlanIds(p)).concat(Object.keys(qSeenBefore(q, today()))));
+  return qWeekQs(q.week).filter(x => x.d > qDay(q) && !used.has(x.id));
+}
 const qMonthWeek = q => q.mode === 'week' && q.week % WPM() === 0;
 const qTestType = q => q.mode === 'review' || qMonthWeek(q) ? 'month' : 'week';
 function qTestSet(q){
@@ -471,13 +563,18 @@ function qTestSet(q){
   return out;
 }
 /* the test opens on Friday after the question of the day (or when a grown-up opens it) */
-function qTestReady(p){ const q = qprog(p); return qTestSet(q).length > 0 && (q.unlocked || (daysBetween(q.weekStart, today()) >= 6 && !!q.days[today()])); }
+function qTestReady(p){ const q = qprog(p); return !quizLocked(p) && qTestSet(q).length > 0 && (q.unlocked || (daysBetween(q.weekStart, today()) >= 6 && !!q.days[today()] && quizOk(p, today()))); }
 /* Q20 a: a practice day counts only with both the sentence and the quiz question; when no quiz question is loaded, the sentence alone counts */
-const quizOk = (p, d) => !!qprog(p).days[d] || !qToday(p);
+function quizOk(p, d){
+  const e = qprog(p).days[d];
+  if (!e) return d === today() ? !qPlanIds(p).length : !qToday(p);
+  return !e.plan || e.plan.every(k => k in (e.ans || {}));
+}
 const dayDone = (p, d) => !!p.days[d] && quizOk(p, d);
 /* Q24 a: the last 10% needs both the sentence exam and the quiz test passed in that Saturday to Friday week */
 function examsPassedIn(p, wk){
   const sent = (p.exams || []).some(x => wk.includes(x.date) && x.score / x.total >= PASS());
+  /* Q81 b (Paolo 2026-12-11): the last 10% needs both the sentence exam and the quiz test passed (Q24 a back; the daily part of Q40 b stays) */
   const q = qprog(p), quiz = q.tests.some(x => wk.includes(x.date) && x.score / x.total >= PASS()) || !qToday(p);
   return sent && quiz;
 }
@@ -518,17 +615,50 @@ const ADMIN = /\/admin\/?$/.test(location.pathname) || location.hash === '#admin
 function start(){ return ADMIN ? grown() : home(); }
 /* labels under the day dots (Paolo 2026-12-11) replace the legend: green = check mark, yellow = Almost there, red = Practice more!, white = none */
 const DOTLAB = {g: '&#10003;', y: 'Almost there', r: 'Practice more!', w: ''};
+/* Home (Paolo 2026-12-11): names, icons and one bar each = progress through the current Module (4 weeks, ends with the monthly test).
+   Q38 c: 25% per weekly test passed (weeks 1 to 3, at most 75%) + 4% per completed day (sentence + quiz, at most 24%) = at most 99%;
+   passing the monthly test gives 100% and the learner moves to the next Module. Module names wait for Paolo's approval: "Modulo N" until then. */
+const MONTH_W = {test: 25, day: 4, tests: 75, days: 24, cap: 99};
+/* Module names (Paolo 2026-12-11, modules 1 to 8 approved): Italian | English gloss; roman = written in Roman dialect (Q39: marked with the lupa and Rome's flag) */
+const MODULES = [null,
+  {it: 'Era ora che iniziavi', en: 'About time you started'},
+  {it: 'Daje che stai al secondo modulo', en: "Come on, you're on module 2 already", roman: true},
+  {it: "Mo' se fa sul serio", en: 'Now it gets serious', roman: true},
+  {it: 'Piano piano se va lontano', en: 'Slowly, slowly you go far', roman: true},
+  {it: "Nun te fermà proprio mo'", en: "Don't stop right now", roman: true},
+  {it: 'Sei mesi! Mica male', en: 'Six months! Not bad'},
+  {it: "Ce stai a prende gusto", en: "You're starting to enjoy it", roman: true},
+  {it: "Già parli co' le mani", en: 'You already talk with your hands', roman: true}];
+const LUPA = '<svg class="rm" viewBox="0 0 40 40" role="img" aria-label="Lupa di Roma"><circle cx="20" cy="20" r="19" fill="#8e1f2f" stroke="#f0bc42" stroke-width="2"/><path d="M8 25c2-1 3-4 5-5 3-1 9-1 12-2 2-1 3-4 5-4l2 1-1 2 2 1-3 2c-1 2-1 4-2 6v5h-2l-1-5h-7l-2 5h-2l1-5c-2 0-3 1-4 1z" fill="#f0bc42"/><circle cx="17" cy="27" r="1.6" fill="#f0bc42"/><circle cx="21" cy="27" r="1.6" fill="#f0bc42"/></svg>';
+const SPQR = '<svg class="rm" viewBox="0 0 40 40" role="img" aria-label="Bandiera di Roma"><path d="M5 4h30v17c0 9-7 14-15 16C12 35 5 30 5 21z" fill="#8e1f2f"/><path d="M5 4h15v33C12 35 5 30 5 21z" fill="#f0bc42"/><text x="20" y="24" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="9" fill="#fff" stroke="#5a1220" stroke-width=".6" paint-order="stroke">SPQR</text></svg>';
+const modName = n => MODULES[n] ? MODULES[n].it : 'Modulo ' + n;
+const modMark = n => MODULES[n] && MODULES[n].roman ? '<span class="rms">' + LUPA + SPQR + '</span>' : '';
+const moduleNo = p => Math.floor(((p ? p.week : 1) - 1) / WPM()) + 1;
+function monthStart(p){
+  const first = p.week - ((p.week - 1) % WPM());
+  if (first === 1) return p.started || p.weekStart;
+  const prev = (p.exams || []).filter(e => e.week === first - 1 && e.score / e.total >= PASS()).pop();
+  return prev ? satOnOrAfter(prev.date) : p.weekStart;
+}
+function monthPct(p){
+  if (!p) return 0;
+  const first = p.week - ((p.week - 1) % WPM()), from = monthStart(p);
+  const tests = new Set((p.exams || []).filter(e => e.type === 'week' && e.week >= first && e.week <= p.week && e.score / e.total >= PASS()).map(e => e.week)).size;
+  const days = Object.keys(p.days || {}).filter(d => d >= from && dayDone(p, d)).length;
+  const won = (p.exams || []).some(e => e.type === 'month' && e.date === today() && e.score / e.total >= PASS());
+  if (won) return 100;
+  return Math.min(MONTH_W.cap, Math.min(MONTH_W.tests, tests * MONTH_W.test) + Math.min(MONTH_W.days, days * MONTH_W.day));
+}
+function monthBar(p){
+  const pct = monthPct(p);
+  return '<span class="sbar mbar" role="progressbar" aria-label="Progress toward the monthly test" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><span class="bar"><i style="width:' + pct + '%"><b>' + pct + '%</b></i>' + (pct ? '' : '<b class="zero">0%</b>') + '</span></span>';
+}
 function home(){
   if (newer) { location.reload(); return; }
-  const wk = calWeek(), t = today();
-  app.innerHTML = '<div class="top home"><div><h1>Una frase al giorno</h1>' + (today() < LAUNCH ? '<p class="pre">Practice days: week 1 starts on Saturday, December 12</p>' : '') + '</div></div>' +
+  app.innerHTML = '<div class="top home"><div><h1>Una frase al giorno</h1></div></div>' +
     '<div class="homegrid"><div class="cards">' + S.learners.map(l => {
       const p = S.progress[l.id] ? prog(l.id) : null;
-      const status = !p ? 'Week 1' : p.mode === 'monthly' ? 'Monthly exam is waiting!' : p.mode === 'review' ? 'Review week before the monthly exam' : 'Week ' + p.week + (examReady(p) ? ' . Exam ready!' : '');
-      return '<button class="who" data-id="' + esc(l.id) + '">' + (ICON[l.theme] || ICON.travel) +
-        '<span><span class="nm"><h3>' + esc(l.name) + '</h3></span>' +
-        '<span class="row2"><span class="dots">' + wk.map((d, i) => { const st = dotState(p, d, t); return '<span class="day"><span class="dot ' + st + (d === t ? ' today' : '') + '" title="' + d + '">' + 'SSMTWTF'[i] + '</span><span class="lab">' + (DOTLAB[st] || '') + '</span></span>'; }).join('') + '</span>' +
-        '<span class="wkcol"><span class="wklab">' + esc(status) + '</span>' + stellaBar(p) + '</span></span></span></button>';
+      return '<button class="who simple" data-id="' + esc(l.id) + '">' + (ICON[l.theme] || ICON.travel) + '<h3>' + esc(l.name) + '</h3><span class="mcol"><span class="mlab">Modulo ' + moduleNo(p) + ': ' + esc(modName(moduleNo(p))) + modMark(moduleNo(p)) + '</span>' + monthBar(p) + '</span></button>';
     }).join('') + '</div></div>';
   if (resetDone) { resetDone = false; save(); }
   app.querySelectorAll('.who').forEach(b => b.onclick = () => { if (dirty) save(); menu(b.dataset.id); });
@@ -541,29 +671,46 @@ function menu(id){
   const examName = p.mode === 'week' && !monthWeek(p) ? 'Weekly exam' : 'Monthly exam';
   const examN = examSet(l, p).length;
   const noSentences = set.length === 0;
-  app.innerHTML = '<div class="top"><div><h1 class="hi">Ciao ' + esc(l.name) + '!' + me(id).replace('class="me"', 'class="me inh"') + '</h1>' + (p.mode === 'week' ? '' : '<p class="sub">' + esc(label) + '</p>') + '</div><button class="ghost" id="back">Home</button></div>' + weekMap(l, p) +
-    '<div class="duo"><div class="panel mainbox"' + (noSentences ? '' : ' id="prac" data-n="' + set.length + '" role="button" tabindex="0" aria-label="' + (sentDone ? 'Practise again' : 'Start today\'s sentence') + '"') + '><div class="qhead">' + PASSPORT + '<h3>Lo vuoi il passaporto Italiano?</h3></div>' +
-    (doneToday ? '<div class="mbmsg">' + STAR + '<h2>Today is done! You are one day closer to your weekly STELLA</h2></div>' : sentDone ? '<div class="mbmsg"><h2>Now the Italy question!</h2></div>' : (noSentences ? '<p class="sub">New sentences are coming soon. Ask Papà!</p>' : '')) +
-    '<div class="row" style="margin-top:16px">' +
-    (sentDone && aheadNext(l, p) >= 0 ? '<button class="ghost" id="ahead">Learn the next sentence (' + (aheadNext(l, p) + 1) + ' of ' + weekIdx(l, p.week).length + ')</button>' : '') +
-    (examReady(p) && examN ? '<button class="go red" id="exam">' + examName + ' (' + examN + ' sentences)</button>' : '') + '</div>' +
-    '</div>' + quizPanel(id) + '</div>' +
+  /* Learner page (Paolo 2026-12-11): Ciao name, the week boxes, the 7 days of this week, then one GO! button (Italy map + passport)
+     that starts the one exercise: today's quiz question, then the sentences with quiz review questions in between.
+     Tapping a week box shows its options; tapping a day shows that day's quiz question and sentence (looking only, never counted). */
+  const qp = qprog(p), qq = qPlanIds(p).length ? qToday(p) || qById(qPlanIds(p)[0]) : null, qtest = qq && qTestReady(p), wk = calWeek();
+  app.innerHTML = '<div class="top"><div><h1 class="hi">Ciao ' + esc(l.name) + '!' + me(id).replace('class="me"', 'class="me inh"') + '</h1>' + (p.mode === 'week' ? '' : '<p class="sub">' + esc(label) + '</p>') + '</div><button class="ghost" id="back">Home</button></div>' +
+    '<div class="modline"><button class="modbtn" id="modb" aria-label="Show English">Modulo ' + moduleNo(p) + ': ' + esc(modName(moduleNo(p))) + '</button>' + modMark(moduleNo(p)) + (MODULES[moduleNo(p)] ? '<span class="qen" id="moden" hidden>' + esc(MODULES[moduleNo(p)].en) + '</span>' : '') + '</div>' +
+    weekMap(l, p) +
+    '<div class="ldays dots" aria-label="This week">' + wk.map((d, i) => { const st = dotState(p, d, t); return '<button type="button" class="day" data-k="' + (i + 1) + '"><span class="dot ' + st + (d === t ? ' today' : '') + '" title="' + d + '">' + 'SSMTWTF'[i] + '</span><span class="lab">' + (DOTLAB[st] || '') + '</span></button>'; }).join('') + '</div>' +
+    (sentLocked(p) ? '<p class="lockmsg">&#128274; Week ' + p.week + ' opens when you pass the Italy quiz test. Until then you practise last week\'s sentences.</p>' : quizLocked(p) ? '<p class="lockmsg">&#128274; New Italy questions open when you pass the sentence exam.</p>' : '') +
+    '<div class="go1">' + (doneToday ? '<div class="mbmsg">' + STAR + '<h2>Today is done! You are one day closer to your weekly STELLA</h2></div>' : (noSentences && !qq ? '<p class="sub">New sentences are coming soon. Ask Papà!</p>' : '')) +
+    (noSentences && !qq ? '' : '<button class="gobig" id="prac" data-n="' + set.length + '" aria-label="' + (doneToday ? 'Play again' : 'Go') + '">' + ITALYMAP + PASSPORT + '<span>GO!</span></button>') +
+    ((sentDone && aheadNext(l, p) >= 0) || (quizOk(p, t) && qAheadList(p).length) || (examReady(p) && examN) || qtest ? '<div class="row" style="margin-top:16px;justify-content:center">' +
+      (sentDone && aheadNext(l, p) >= 0 ? '<button class="ghost" id="ahead">Learn the next sentence (' + (aheadNext(l, p) + 1) + ' of ' + weekIdx(l, p.week).length + ')</button>' : '') +
+      (quizOk(p, t) && qAheadList(p).length ? '<button class="ghost" id="qahead">Next Italy questions (' + Math.min(QPD, qAheadList(p).length) + ')</button>' : '') +
+      (examReady(p) && examN ? '<button class="go red" id="exam">' + examName + ' (' + examN + ' sentences)</button>' : '') +
+      (qtest ? '<button class="go red" id="qtest">' + (qTestType(qp) === 'week' ? 'Weekly quiz test' : 'Monthly quiz test') + ' (' + qTestSet(qp).length + ' questions)</button>' : '') + '</div>' : '') +
+    '</div>' +
     (p.exams.length || qprog(p).tests.length ? '<div class="panel"><h3>My exams</h3><table class="stack"><thead><tr><th>Date</th><th>Exam</th><th>Score</th></tr></thead><tbody>' +
       p.exams.map(e => Object.assign({u: 'sentences', k: 'Sentences'}, e)).concat(qprog(p).tests.map(e => Object.assign({u: 'questions', k: 'Italy quiz'}, e))).sort((a, b) => a.date < b.date ? -1 : 1).slice(-6).reverse().map(e => '<tr><td>' + esc(e.date) + '</td><td>' + esc(e.k + ', ' + (e.type === 'week' ? 'weekly, week ' : 'monthly, to week ') + e.week) + '</td><td>' + Math.round(e.score / e.total * 100) + '% (' + e.score + ' of ' + e.total + ' ' + e.u + ') ' + (e.score / e.total >= PASS() ? '<span class="pill">Passed</span>' : '<span class="pill r">Try again</span>') + '</td></tr>').join('') + '</tbody></table></div>' : '');
   $('#back').onclick = home;
-  /* the whole box is the button (Paolo 2026-12-11); buttons inside it keep their own action */
-  const boxClick = (el, fn) => { if (!el) return; el.onclick = e => { if (!e.target.closest('button')) fn(); }; el.onkeydown = e => { if ((e.key === 'Enter' || e.key === ' ') && e.target === el) { e.preventDefault(); fn(); } }; };
-  boxClick($('#prac'), () => practice(id));
+  if ($('#prac')) $('#prac').onclick = () => passportYes(id);
+  $('#modb').onclick = () => { const e = $('#moden'); if (e) e.hidden = !e.hidden; };
+  app.querySelectorAll('.ldays .day').forEach(b => b.onclick = () => dayView(id, +b.dataset.k));
   if ($('#exam')) $('#exam').onclick = () => exam(id);
   if ($('#ahead')) $('#ahead').onclick = () => ahead(id);
-  boxClick($('#qgo'), () => quizDaily(id));
-  boxClick($('#qagain'), () => quizDaily(id, true));
   if ($('#qtest')) $('#qtest').onclick = () => quizTest(id);
-  app.querySelectorAll('.wk').forEach(b => b.onclick = () => WEEK_CHOICE ? weekChoose(id, +b.dataset.w, b) : weekView(id, +b.dataset.w));
+  if ($('#qahead')) $('#qahead').onclick = () => quizAhead(id);
+  app.querySelectorAll('.wk').forEach(b => b.onclick = () => b.classList.contains('locked') ? weekLocked(id, +b.dataset.w, b) : WEEK_CHOICE ? weekChoose(id, +b.dataset.w, b) : weekView(id, +b.dataset.w));
 }
 /* Week box options (Paolo 2026-12-11): Learn = the daily page, Practice test = the week's sentences with unlimited practice and no consequences,
    Take test = the real exam (stella share if passed, otherwise practise more and take it again). When Take test opens follows Q35 (pending). */
 const WEEK_CHOICE = '__WEEKCHOICE__' === 'on'; /* preview only until Paolo answers Q35 */
+/* Paolo 2026-12-11: next week's sentences and Italy questions stay locked until this week's test is passed (the monthly test in week 4) */
+function weekLocked(id, w, btn){
+  const p = prog(id), old = $('.wkchoose'); if (old) { const same = +old.dataset.w === w; old.remove(); if (same) return; }
+  const box = document.createElement('div'); box.className = 'wkchoose panel'; box.dataset.w = w;
+  const tests = p.mode === 'week' && !monthWeek(p) ? 'weekly' : 'monthly';
+  box.innerHTML = '<h3>Week ' + w + ' &#128274;</h3><p>' + (w === p.week && sentLocked(p) ? 'Locked. Pass your Italy quiz test to open it.' : 'Locked. Pass this week\'s ' + tests + ' sentence exam and Italy quiz test to open it.') + '</p>';
+  app.querySelector('.wmap').after(box);
+}
 function weekChoose(id, w, btn){
   const l = learner(id), p = prog(id), old = $('.wkchoose');
   app.querySelectorAll('.wk.sel').forEach(x => x.classList.remove('sel'));
@@ -628,18 +775,30 @@ function intro(id, queue, done, early){
   $('#ok').onclick = () => { if (!early) p.introduced = Math.max(p.introduced, weekIdx(l, p.week).indexOf(i) + 1); intro(id, queue.slice(1), done, early); };
 }
 
-function practice(id){
+function practice(id, mix){
   const l = learner(id), p = prog(id), set = practiceSet(l, p);
   const wk = weekIdx(l, p.week);
   const fresh = p.mode === 'week' ? set.filter(i => wk.indexOf(i) >= p.introduced) : [];
-  intro(id, fresh, () => drill(id, shuffle(set), set.length));
+  intro(id, fresh, () => drill(id, shuffle(set), set.length, null, mix));
+}
+/* Quiz box (Paolo 2026-12-11): one exercise. Today's first Italy question, then the sentences with today's other Italy questions in between (Q79: 4 a day);
+   any left over come after the last sentence */
+function passportYes(id){
+  const l = learner(id), p = prog(id), t = today();
+  const sentences = practiceSet(l, p).length > 0;
+  if (qPending(p) && qDoneCount(p) === 0) return quizDaily(id);
+  if (sentences) return practice(id, true);
+  if (qPending(p)) return quizDaily(id);
+  menu(id);
 }
 
-function drill(id, queue, total, onFinish){
+function drill(id, queue, total, onFinish, mix){
   const l = learner(id), p = prog(id);
-  let firstTry = 0, mistakes = 0; const missed = new Set();
+  let firstTry = 0, mistakes = 0, n = 0; const missed = new Set(), mixed = new Set();
   const step = () => {
-    if (!queue.length) return onFinish ? onFinish() : finishPractice(id, total, mistakes, (total - missed.size) / total);
+    if (!queue.length) { if (mix && qPending(p)) return quizDaily(id, step); return onFinish ? onFinish() : finishPractice(id, total, mistakes, (total - missed.size) / total); }
+    if (mix && n > 0 && !mixed.has(n) && qPending(p)) { mixed.add(n); return quizDaily(id, step); }
+    n++;
     ask(id, l.sentences[queue[0]], (total - queue.length) / total, 'Practice', (right, res) => {
       if (res === 'close') missed.add(queue[0]); /* only reachable if slips are forgiven again (Q32 c sets none) */
       const i = queue.shift();
@@ -769,7 +928,7 @@ async function finishPractice(id, total, mistakes, score){
   const p = prog(id), t = today(), first = !dayDone(p, t);
   p.days[t] = true; p.dayScore = p.dayScore || {}; p.dayScore[t] = Math.max(p.dayScore[t] ?? 0, score ?? 1); p.updated = Date.now();
   const quizNext = !quizOk(p, t);
-  app.innerHTML = '<div class="panel" style="text-align:center">' + STAR + '<h2>' + (quizNext ? 'Now the Italy question!' : first ? 'Today is done! You are one day closer to your weekly STELLA' : 'Practice done!') + '</h2><p class="sub">' + total + ' sentence' + (total > 1 ? 's' : '') + ' written perfectly' + (mistakes ? ', after ' + mistakes + ' retry' + (mistakes > 1 ? 's' : '') : ' on the first try') + '.</p><div class="row" style="justify-content:center;margin-top:16px">' + (quizNext ? '<button class="go" id="qnext">Go</button><button class="ghost" id="ok">Back</button>' : '<button class="go" id="ok">Back</button>') + '</div></div>';
+  app.innerHTML = '<div class="panel" style="text-align:center">' + STAR + '<h2>' + (quizNext ? 'Now the Italy questions!' : first ? 'Today is done! You are one day closer to your weekly STELLA' : 'Practice done!') + '</h2><p class="sub">' + total + ' sentence' + (total > 1 ? 's' : '') + ' written perfectly' + (mistakes ? ', after ' + mistakes + ' retry' + (mistakes > 1 ? 's' : '') : ' on the first try') + '.</p><div class="row" style="justify-content:center;margin-top:16px">' + (quizNext ? '<button class="go" id="qnext">Go</button><button class="ghost" id="ok">Back</button>' : '<button class="go" id="ok">Back</button>') + '</div></div>';
   confetti(); chime(true);
   $('#ok').onclick = () => menu(id);
   if ($('#qnext')) $('#qnext').onclick = () => quizDaily(id);
@@ -818,15 +977,6 @@ async function finishExam(id, type, score, total, missed){
 
 
 /* ---------- Italy quiz screens ---------- */
-function quizPanel(id){
-  const p = prog(id), q = qprog(p), t = today(), qq = qToday(p);
-  let body = '', attr = '';
-  if (!qq) body = '<p class="sub">New Italy questions are coming soon. Ask Papà!</p>';
-  else if (q.days[t]) { const it = QZ.items[qq.item]; attr = ' id="qagain" role="button" tabindex="0" aria-label="Play again"'; body = '<img class="qthumb" src="' + esc(qimg(qq.item)) + '" alt="' + esc(it.en) + '"><p class="qdone">&#10003; ' + esc(tf(it.it)) + '</p>'; }
-  else attr = ' id="qgo" role="button" tabindex="0" aria-label="Start today\'s quiz question"';
-  const test = qq && qTestReady(p) ? '<div class="row" style="margin-top:12px"><button class="go red" id="qtest">' + (qTestType(q) === 'week' ? 'Weekly quiz test' : 'Monthly quiz test') + ' (' + qTestSet(q).length + ' questions)</button></div>' : '';
-  return '<div class="panel qpanel mainbox"' + attr + '><div class="qhead">' + ITALYMAP + '<h3>Quiz</h3>' + (q.week !== p.week || q.mode === 'review' ? '<span class="wkpill">' + (q.mode === 'review' ? 'Quiz review week' : 'Quiz week ' + q.week) + '</span>' : '') + '</div>' + body + test + '</div>';
-}
 /* one question on screen. form N2P = name to picture (4 pictures), P2N = picture to name (4 names).
    Italian only; the question, or the flag button, shows the English (Q22 b). cb(right) after one tap. */
 function quizAsk(id, qq, form, label, cb, keepEn){
@@ -852,34 +1002,79 @@ function factCard(itemId){
   return '<div class="fact"><img src="' + esc(qimg(itemId)) + '" alt="' + esc(it.en) + '"><div class="nmrow"><div class="it">' + esc(tf(it.it)) + '</div><button class="say" id="say" aria-label="Listen" title="Listen">' + MEGA + '</button></div><span class="small">' + esc(it.en) + '</span>' +
     '<p class="fx">' + esc(it.fact) + '</p></div>';
 }
-/* daily question: a wrong tap highlights the right answer, then the same question comes back reshuffled until it is right */
-function quizDaily(id, replay){
-  const p = prog(id), q = qprog(p), qq = qToday(p);
-  if (!qq) return menu(id);
-  let first = true;
-  const round = keepEn => quizAsk(id, qq, qq.form, replay ? 'Italy question, again' : 'Italy question', (right, btn, enShown) => {
-    if (!right) {
-      first = false; chime(false); btn.classList.add('qwrong');
-      app.querySelector('.qa[data-o="' + qq.item + '"]').classList.add('qright');
-      const m = $('#qmsg'); m.className = 'qmsg no'; m.textContent = 'Not this one. Look at the green one, then try again!';
-      return setTimeout(() => round(enShown()), 1800);
-    }
-    btn.classList.add('qright'); chime(true);
-    const t = today(), was = dayDone(p, t);
-    if (!replay && !q.days[t]) { q.days[t] = {q: qq.id, right: first}; p.updated = Date.now(); }
-    const now = dayDone(p, t), sentNext = !p.days[t];
+/* Q41 a (Paolo 2026-12-11): a wrong quiz answer gets our own drawn Moai saying "Dum dum!" in the device voice, deep and slow.
+   A nod to the film only: no film images, clips or voices. */
+const MOAI = '<svg class="moai" viewBox="0 0 80 110" aria-hidden="true"><path d="M18 30q0-26 22-27q22 1 22 27v52q0 6-6 8H24q-6-2-6-8z" fill="#8d8478" stroke="#4f4840" stroke-width="3"/><path d="M14 34h52" stroke="#4f4840" stroke-width="6" stroke-linecap="round"/><path d="M24 42h11M45 42h11" stroke="#3a342e" stroke-width="5" stroke-linecap="round"/><path d="M40 36q-4 18-7 28q7 4 14 0q-3-10-7-28z" fill="#a39a8d" stroke="#4f4840" stroke-width="2.5"/><rect class="jaw" x="29" y="72" width="22" height="6" rx="3" fill="#3a342e"/><path d="M12 92h56v14H12z" fill="#6f675d" stroke="#4f4840" stroke-width="3"/><path d="M13 40v24M67 40v24" stroke="#4f4840" stroke-width="4" stroke-linecap="round"/></svg>';
+function moaiVoice(){ try { const vs = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang));
+  for (const n of ['Daniel', 'Fred', 'Alex', 'Google UK English Male', 'Aaron', 'Arthur', 'Ralph']) { const v = vs.find(x => x.name.indexOf(n) >= 0); if (v) return v; }
+  return vs[0] || null; } catch(e){ return null; } }
+/* Paolo 2026-12-11: on a right quiz answer the device voice says the Italian name, then reads the fun fact (the facts are written in English).
+   Unit notes in brackets, such as "(years)", are shown but not read. */
+function englishVoice(){ try { const vs = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang));
+  for (const n of ['Samantha', 'Google US English', 'Karen', 'Daniel', 'Moira']) { const v = vs.find(x => x.name.indexOf(n) >= 0); if (v) return v; }
+  return vs[0] || null; } catch(e){ return null; } }
+const factSpeech = t => String(t).replace(/\s*\([^)]*\)/g, '');
+function speakFact(itemId){
+  const it = QZ.items[itemId]; if (!it) return;
+  try { speechSynthesis.cancel();
+    const a = new SpeechSynthesisUtterance(it.it); a.lang = 'it-IT'; const vi = italianVoice(); if (vi) a.voice = vi; a.rate = .85;
+    const b = new SpeechSynthesisUtterance(factSpeech(it.fact)); b.lang = 'en-US'; const ve = englishVoice(); if (ve) b.voice = ve; b.rate = .95;
+    speechSynthesis.speak(a); speechSynthesis.speak(b); } catch(e){}
+}
+function dumDum(el){
+  if (el) { el.className = 'qmsg no moaimsg'; el.innerHTML = MOAI + '<span class="bubble">Dum dum!</span><span class="mtxt">The green one is right. It will come back another day!</span>'; }
+  try { const u = new SpeechSynthesisUtterance('Dum dum!'); u.lang = 'en-US'; const v = moaiVoice(); if (v) u.voice = v; u.pitch = 0.1; u.rate = 0.55; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch(e){}
+}
+/* Quiz is for fun, not drill (Paolo 2026-12-11): one try per question. A wrong tap shows the right answer in green and the fact card,
+   and the question comes back on a later day (q.again = {question id: date it is due again}). Answered, right or wrong, counts for the day (Q40 b). */
+const tomorrow = () => { const d = parse(today()); d.setDate(d.getDate() + 1); return iso(d); };
+function qMark(q, qid, right){ q.again = q.again || {}; if (right) delete q.again[qid]; else q.again[qid] = tomorrow(); }
+/* today's next Italy question. then = where to go after it (inside the sentences); without it, Next goes to the sentences or the next question */
+function quizDaily(id, then){
+  const l = learner(id), p = prog(id), qq = qPending(p);
+  if (!qq) return then ? then() : menu(id);
+  const t = today(), k = qDoneCount(p) + 1, n = qPlanIds(p).length;
+  quizAsk(id, qq, qq.form, 'Italy question ' + k + ' of ' + n, (right, btn) => {
+    if (!right) { chime(false); btn.classList.add('qwrong'); app.querySelector('.qa[data-o="' + qq.item + '"]').classList.add('qright'); dumDum($('#qmsg')); }
+    else { btn.classList.add('qright'); chime(true); }
+    const was = dayDone(p, t);
+    qRecord(p, qq, right);
+    const now = dayDone(p, t), more = !!qPending(p), sentNext = !p.days[t] && practiceSet(l, p).length > 0;
+    const next = then ? 'Next' : sentNext ? 'Next' : more ? 'Next question' : '';
     setTimeout(() => {
       app.innerHTML = '<div class="panel" style="text-align:center">' + (now && !was ? STAR : '') + factCard(qq.item) +
-        '<h2 style="margin-top:14px">' + (replay ? 'Bravo!' : now && !was ? 'Today is done! You are one day closer to your weekly STELLA' : sentNext ? 'Italy question done! Now your sentence.' : cheer(id)) + '</h2>' +
-        '<div class="row" style="justify-content:center;margin-top:12px">' + (sentNext && !replay ? '<button class="go" id="snext">Go</button><button class="ghost" id="ok">Back</button>' : '<button class="go" id="ok">Back</button>') + '</div></div>';
+        '<h2 style="margin-top:14px">' + (now && !was ? 'Today is done! You are one day closer to your weekly STELLA' : !right ? 'Now you know it!' : cheer(id)) + '</h2>' +
+        '<div class="row" style="justify-content:center;margin-top:12px">' + (next ? '<button class="go" id="snext">' + next + '</button>' : '') + (then ? '' : '<button class="' + (next ? 'ghost' : 'go') + '" id="ok">Back</button>') + '</div></div>';
       if (now && !was) confetti();
-      $('#say').onclick = () => speak(QZ.items[qq.item].it); speak(QZ.items[qq.item].it);
-      $('#ok').onclick = () => { try { speechSynthesis.cancel(); } catch(e){} menu(id); };
-      if ($('#snext')) $('#snext').onclick = () => { try { speechSynthesis.cancel(); } catch(e){} practice(id); };
-      if (!replay) save();
-    }, 500);
-  }, keepEn);
-  round(false);
+      const hush = () => { try { speechSynthesis.cancel(); } catch(e){} };
+      $('#say').onclick = () => speakFact(qq.item); if (right) speakFact(qq.item); else speak(QZ.items[qq.item].it);
+      if ($('#ok')) $('#ok').onclick = () => { hush(); menu(id); };
+      if ($('#snext')) $('#snext').onclick = () => { hush(); then ? then() : sentNext ? practice(id, true) : quizDaily(id); };
+      save();
+    }, right ? 500 : 2600);
+  }, false);
+}
+/* learn ahead: the next questions of this week, one try each, never counted (only "due again" is updated) */
+function quizAhead(id){
+  const p = prog(id), q = qprog(p), list = qAheadList(p).slice(0, QPD);
+  if (!list.length) return menu(id);
+  let k = 0;
+  const step = () => {
+    if (k >= list.length) { save(); return menu(id); }
+    const qq = list[k++];
+    quizAsk(id, qq, qq.form, 'Next Italy questions ' + k + ' of ' + list.length, (right, btn) => {
+      if (!right) { chime(false); btn.classList.add('qwrong'); app.querySelector('.qa[data-o="' + qq.item + '"]').classList.add('qright'); dumDum($('#qmsg')); }
+      else { btn.classList.add('qright'); chime(true); }
+      q.ahead.push(qq.id); qMark(q, qq.id, right); p.updated = Date.now();
+      setTimeout(() => {
+        app.innerHTML = '<div class="panel" style="text-align:center">' + factCard(qq.item) + '<h2 style="margin-top:14px">' + (right ? esc(cheer(id)) : 'Now you know it!') + '</h2><p class="small">Learning ahead: this does not count toward your weekly STELLA.</p>' +
+          '<div class="row" style="justify-content:center;margin-top:12px"><button class="go" id="snext">' + (k < list.length ? 'Next' : 'Done') + '</button></div></div>';
+        $('#say').onclick = () => speakFact(qq.item); if (right) speakFact(qq.item); else speak(QZ.items[qq.item].it);
+        $('#snext').onclick = () => { try { speechSynthesis.cancel(); } catch(e){} step(); };
+      }, right ? 500 : 2600);
+    }, false);
+  };
+  step();
 }
 /* weekly (7) or monthly (28) test: one try each, N2P or P2N at random (50% each), pass at 80% (6 of 7) */
 function quizTest(id){
@@ -913,6 +1108,33 @@ async function finishQuizTest(id, type, answers){
   $('#ok').onclick = () => menu(id);
   await save();
 }
+/* Day view (Paolo 2026-12-11): that day's quiz question and sentence, with the previous and next days of the week. Looking only: never marks a day. */
+function dayView(id, k){
+  const l = learner(id), p = prog(id), q = qprog(p), sw = sentLocked(p) ? p.week - 1 : p.week, qw = quizLocked(p) ? q.week - 1 : q.week, idx = weekIdx(l, sw), si = idx[k - 1], qq = qWeekQs(qw).find(x => x.d === k);
+  const s = si !== undefined ? l.sentences[si] : null, it = qq ? QZ.items[qq.item] : null;
+  const names = ['Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+  app.innerHTML = '<div class="top"><div><h1>' + names[k - 1] + '</h1><p class="sub">Week ' + sw + ', day ' + k + ' of 7</p></div><button class="ghost" id="back">Back</button></div>' +
+    '<div class="panel">' + (it ? '<div class="dayq"><img src="' + esc(qimg(qq.item)) + '" alt="' + esc(it.en) + '"><div><div class="it">' + esc(tf(it.it)) + '</div><span class="small">' + esc(it.en) + '</span><p class="fx">' + esc(it.fact) + '</p></div></div>' : '<p class="sub">No Italy question for this day yet.</p>') + '</div>' +
+    '<div class="panel">' + (s ? '<div class="frow"><span class="flagp">' + FLAG_EN + '</span><div class="en">' + esc(s.en) + '</div></div><div class="frow" style="margin:12px 0"><span class="flagp">' + FLAG_IT + '</span><div class="it">' + esc(tf(s.it)) + '</div></div><button class="say" id="say" aria-label="Listen" title="Listen">' + MEGA + '</button>' : '<p class="sub">No sentence for this day yet.</p>') + '</div>' +
+    '<div class="row" style="justify-content:space-between;margin-top:16px">' + (k > 1 ? '<button class="ghost onpage" id="prevd">&larr; ' + names[k - 2] + '</button>' : '<span></span>') + (k < 7 ? '<button class="go" id="nextd">' + names[k] + ' &rarr;</button>' : '') + '</div>' +
+    '<p class="small onpage" style="margin-top:10px">Just looking: this does not count toward your weekly STELLA.</p>';
+  $('#back').onclick = () => menu(id);
+  if ($('#say')) $('#say').onclick = () => speak(s.it);
+  if ($('#prevd')) $('#prevd').onclick = () => dayView(id, k - 1);
+  if ($('#nextd')) $('#nextd').onclick = () => dayView(id, k + 1);
+  window.scrollTo(0, 0);
+}
+/* No (Paolo 2026-12-11): fake copies of Italian food, art and places, Enjoy! and a smiley */
+const FAKES = [['🍕🍍', 'Pineapple pizza'], ['🍝🥫', 'Spaghetti with ketchup'], ['🍝🧈', 'Fettuccine Alfredo drowning in cream'], ['🍕🌭', 'Pepperoni pizza (pepperoni is American)'],
+  ['☕🌙', 'Cappuccino after dinner'], ['🥗🇲🇽', 'Caesar salad (invented in Mexico)'], ['🛶🎰', 'Gondola rides inside a Las Vegas hotel'], ['🗼↗', 'Half-size Leaning Tower in Niles, Illinois'],
+  ['🖼🧲', 'Mona Lisa fridge magnet'], ['🗿🕶', 'Plastic David with sunglasses']];
+const SMILE = '<svg class="smile pop" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="#ffc72c" stroke="#d99a00" stroke-width="4"/><circle cx="36" cy="40" r="6" fill="#5a4100"/><circle cx="64" cy="40" r="6" fill="#5a4100"/><path d="M30 60q20 20 40 0" stroke="#5a4100" stroke-width="6" fill="none" stroke-linecap="round"/></svg>';
+function fakeItaly(back, yes){
+  app.innerHTML = '<div class="top"><div><h1>Enjoy!</h1></div><button class="ghost" id="back">Back</button></div><div class="panel" style="text-align:center">' + SMILE +
+    '<div class="fakes">' + FAKES.map(f => '<div class="fake"><span class="fe" aria-hidden="true">' + f[0] + '</span><span>' + esc(f[1]) + '</span></div>').join('') + '</div>' +
+    '<p class="sub" style="margin-top:14px">Changed your mind?</p><div class="row" style="justify-content:center;margin-top:8px"><button class="go yes" id="yes2">Sì! Lo voglio!</button></div></div>';
+  $('#back').onclick = back; $('#yes2').onclick = yes; window.scrollTo(0, 0);
+}
 /* Picture credits (CC BY and CC BY-SA need the author named), linked from the footer */
 function credits(){
   const back = () => (sb && !S.learners.length) ? login('') : start();
@@ -930,12 +1152,12 @@ function grown(){
   app.innerHTML = '<div class="top"><div><h1>Admin</h1></div><a class="ghost btnlink" href="/">Kids\' page</a></div>' +
     '<div class="panel"><table class="stack"><thead><tr><th>Learner</th><th>Where</th><th>This week, Saturday to Friday (first tick sentence, second tick Italy quiz)</th><th>Last exam</th><th>Italy quiz</th><th></th></tr></thead><tbody>' +
     S.learners.map(l => { const p = S.progress[l.id]; const e = p && p.exams[p.exams.length - 1];
-      return '<tr><td><b>' + esc(l.name) + '</b></td><td>' + (p ? esc(p.mode === 'week' ? 'Week ' + p.week + ', day ' + dayOfWeek(p) : p.mode === 'monthly' ? 'Monthly exam due (week ' + p.week + ')' : 'Review week, day ' + dayOfWeek(p)) : 'Not started') + '</td><td>' + wk.map((d, i) => '<span class="adm"><b>' + 'SSMTWTF'[i] + '</b> ' + (p && p.days[d] ? '&#10003;' : '.') + (p && qprog(p).days[d] ? '&#10003;' : '.') + '</span>').join('') + '<br>' + (p ? wk.filter(d => dayDone(p, d)).length : 0) + ' of 7 days done</td><td>' + (e ? esc(e.date) + ', ' + Math.round(e.score / e.total * 100) + '% (' + e.score + ' of ' + e.total + ' sentences)' : 'None yet') + '</td><td>' + (p ? (() => { const q = qprog(p), e2 = q.tests[q.tests.length - 1]; return esc((q.mode === 'review' ? 'Review week' : 'Quiz week ' + q.week) + (e2 ? ', last test ' + e2.date + ', ' + Math.round(e2.score / e2.total * 100) + '% (' + e2.score + ' of ' + e2.total + ' questions)' : '')); })() : 'Not started') + '</td><td>' + (!p || !examReady(p) || !qTestReady(p) ? '<button class="ghost" data-u="' + esc(l.id) + '">Open exam now</button>' : '') + '</td></tr>'; }).join('') +
+      return '<tr><td><b>' + esc(l.name) + '</b></td><td>' + (p ? esc(p.mode === 'week' ? 'Week ' + p.week + ', day ' + dayOfWeek(p) : p.mode === 'monthly' ? 'Monthly exam due (week ' + p.week + ')' : 'Review week, day ' + dayOfWeek(p)) : 'Not started') + '</td><td>' + wk.map((d, i) => '<span class="adm"><b>' + 'SSMTWTF'[i] + '</b> ' + (p && p.days[d] ? '&#10003;' : '.') + (p && qprog(p).days[d] && quizOk(p, d) ? '&#10003;' : '.') + '</span>').join('') + '<br>' + (p ? wk.filter(d => dayDone(p, d)).length : 0) + ' of 7 days done</td><td>' + (e ? esc(e.date) + ', ' + Math.round(e.score / e.total * 100) + '% (' + e.score + ' of ' + e.total + ' sentences)' : 'None yet') + '</td><td>' + (p ? (() => { const q = qprog(p), e2 = q.tests[q.tests.length - 1]; return esc((q.mode === 'review' ? 'Review week' : 'Quiz week ' + q.week) + (e2 ? ', last test ' + e2.date + ', ' + Math.round(e2.score / e2.total * 100) + '% (' + e2.score + ' of ' + e2.total + ' questions)' : '')); })() : 'Not started') + '</td><td>' + (!p || !examReady(p) || !qTestReady(p) ? '<button class="ghost" data-u="' + esc(l.id) + '">Open exam now</button>' : '') + '</td></tr>'; }).join('') +
     '</tbody></table><p class="small" style="margin-top:14px">Saved: first names, practice days and exam scores only. Sentence lists are edited with Claude.</p></div>';
   app.querySelectorAll('[data-u]').forEach(b => b.onclick = async () => { const p = prog(b.dataset.u); p.unlocked = true; qprog(p).unlocked = true; p.updated = Date.now(); grown(); await save(); });
 }
 
-if (window.__UNA_TEST) window.__UNA_TEST = {noDot, playBack, voiceMatch, plainWords, norm, mark, allowed, S, stellaBar, tf, dotState, fixWeek, examReady, newCount, QZ, qprog, qToday, qTestReady, qTestSet, qTestType, dayDone, examsPassedIn, prog};
+if (window.__UNA_TEST) window.__UNA_TEST = {monthPct, sentLocked, quizLocked, qPlanIds, qPending, qAheadList, QPD, MODULES, modName, modMark, moduleNo, noDot, playBack, voiceMatch, plainWords, norm, mark, allowed, S, stellaBar, tf, dotState, fixWeek, examReady, newCount, QZ, qprog, qToday, qTestReady, qTestSet, qTestType, dayDone, examsPassedIn, prog};
 boot();
 }
 </script>
