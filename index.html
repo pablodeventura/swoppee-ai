@@ -41,6 +41,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .dot.on{background:var(--gold);color:#5a4100}
 .dot.today{outline:2px solid var(--green);outline-offset:2px}
 .wmap{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px}
+.me{float:right;margin:-6px -6px 8px 12px}.me svg{width:56px;height:56px;display:block}
 .panel>.sbar{margin-bottom:18px}
 .wk{text-align:left;font:inherit;cursor:pointer;flex:0 0 auto;min-width:96px;border:3px solid var(--line);border-radius:18px;padding:8px 12px;display:grid;gap:2px;font-size:14px;color:var(--soft);background:var(--card)}
 .wk b{font-family:Fredoka,sans-serif;font-size:18px;color:var(--ink)}
@@ -245,7 +246,7 @@ function weekMap(l, p){
   if (!weeks.length) return '';
   return '<div class="wmap" aria-label="My weeks">' + weeks.map(w => {
     const fails = (p.exams || []).filter(e => e.type === 'week' && e.week === w && e.score / e.total < PASS()).length;
-    const last = (p.exams || []).filter(e => e.type === 'week' && e.week === w).pop();
+    const last = (p.exams || []).filter(e => e.week === w).pop();
     const score = last ? '<span class="sc ' + (last.score / last.total >= PASS() ? 'ok' : 'no') + '">Last exam ' + Math.round(last.score / last.total * 100) + '%</span>' : '<span class="sc">No exam yet</span>';
     const st = w < p.week ? 'done' : w === p.week ? 'now' : 'next';
     const sub = st === 'done' ? 'Done' : st === 'now' ? (p.mode === 'monthly' ? 'Monthly exam' : p.mode === 'review' ? 'Review' : 'You are here') : 'Coming';
@@ -258,9 +259,11 @@ function aheadNext(l, p){
   const k = Math.max(dayOfWeek(p), p.introduced, a);
   return k < wk.length ? k : -1;
 }
+/* Q19 a: in the last week of each 4-week month the monthly exam (28 sentences) replaces the weekly exam */
+const monthWeek = p => p.mode === 'week' && p.week % WPM() === 0;
 function examReady(p){ return p.unlocked || p.mode === 'monthly' || dayOfWeek(p) >= 7; }
 function examSet(l, p){
-  if (p.mode === 'monthly' || p.mode === 'review') {
+  if (p.mode === 'monthly' || p.mode === 'review' || monthWeek(p)) {
     const first = p.week - WPM() + 1; let out = [];
     for (let w = Math.max(1, first); w <= p.week; w++) out = out.concat(weekIdx(l, w));
     return out;
@@ -278,6 +281,8 @@ const ICON = {
   horse: '<svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="38" r="30" fill="#00000018"/><circle cx="36" cy="35" r="30" fill="#f3e6d3"/><path d="M40 12l3 5q12 4 13 22l1 17H35l3-13q-7 3-13 4-6 0-7-5 0-4 5-7l9-9 2-9z" fill="#8a5a33" stroke="#1d2a22" stroke-width="3" stroke-linejoin="round"/><path d="M43 17q-3 10 4 16q-2 9 3 16" stroke="#1d2a22" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="36" cy="27" r="2.5" fill="#1d2a22"/><circle cx="22" cy="40" r="1.6" fill="#1d2a22"/><path d="M14 62h44" stroke="#ce2b37" stroke-width="4" stroke-linecap="round" stroke-dasharray="7 5"/></svg>',
   travel: '<svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="38" r="30" fill="#00000018"/><circle cx="36" cy="35" r="30" fill="#e6f5c8"/><path d="M22 50h28l-3-22H25z" fill="#009246"/><path d="M29 28q7-12 14 0" stroke="#1d2a22" stroke-width="3" fill="none"/><path d="M24 40h24" stroke="#fff" stroke-width="3"/><path d="M26 50l-2 6M46 50l2 6" stroke="#1d2a22" stroke-width="3"/></svg>'
 };
+/* the learner's own picture, top right of the white card */
+const me = id => { const l = learner(id); return '<span class="me" aria-hidden="true">' + (ICON[l && l.theme] || ICON.travel) + '</span>'; };
 const STAR = '<svg class="star pop" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6l13 28 30 3-23 20 7 30-27-16-27 16 7-30L7 37l30-3z" fill="#ffc72c" stroke="#d99a00" stroke-width="4" stroke-linejoin="round"/><circle cx="40" cy="45" r="4" fill="#5a4100"/><circle cx="60" cy="45" r="4" fill="#5a4100"/><path d="M40 58q10 9 20 0" stroke="#5a4100" stroke-width="4" fill="none" stroke-linecap="round"/></svg>';
 function confetti(){
   const c = $('#conf'); const cols = ['#009246', '#ce2b37', '#ffc72c', '#ffffff'];
@@ -324,15 +329,15 @@ function menu(id){
   const l = learner(id), p = prog(id), set = practiceSet(l, p), t = today();
   const doneToday = !!p.days[t];
   const label = p.mode === 'monthly' ? 'Monthly exam time' : p.mode === 'review' ? 'Review week, day ' + dayOfWeek(p) + ' of 7' : 'Week ' + p.week + ', day ' + dayOfWeek(p) + ' of 7';
-  const examName = p.mode === 'week' ? 'Weekly exam' : 'Monthly exam';
+  const examName = p.mode === 'week' && !monthWeek(p) ? 'Weekly exam' : 'Monthly exam';
   const examN = examSet(l, p).length;
   const noSentences = set.length === 0;
   app.innerHTML = '<div class="top"><div><h1>Ciao ' + esc(l.name) + '!</h1><p class="sub">' + esc(label) + '</p></div><button class="ghost" id="back">Home</button></div>' + weekMap(l, p) +
-    '<div class="panel">' + stellaBar(p) + (doneToday ? STAR + '<h2 style="text-align:center">Today is done. Stella!</h2><p class="sub" style="text-align:center">You can practise again any time.</p>' : '<h2>Today\'s practice</h2><p class="sub">' + (noSentences ? 'New sentences are coming soon. Ask Papà!' : set.length + ' sentence' + (set.length > 1 ? 's' : '') + ' to write perfectly.') + '</p>') +
+    '<div class="panel">' + me(id) + stellaBar(p) + (doneToday ? STAR + '<h2 style="text-align:center">Today is done! You are one day closer to your weekly STELLA</h2><p class="sub" style="text-align:center">You can practise again any time.</p>' : '<h2>Today\'s practice</h2><p class="sub">' + (noSentences ? 'New sentences are coming soon. Ask Papà!' : set.length + ' sentence' + (set.length > 1 ? 's' : '') + ' to write perfectly.') + '</p>') +
     '<div class="row" style="margin-top:16px">' + (noSentences ? '' : '<button class="go" id="prac">' + (doneToday ? 'Practise again' : 'Start practice') + '</button>') +
     (doneToday && aheadNext(l, p) >= 0 ? '<button class="ghost" id="ahead">Learn the next sentence (' + (aheadNext(l, p) + 1) + ' of ' + weekIdx(l, p.week).length + ')</button>' : '') +
     (examReady(p) && examN ? '<button class="go red" id="exam">' + examName + ' (' + examN + ' sentences)</button>' : '') + '</div>' +
-    (examReady(p) ? '' : '<p class="small" style="margin-top:14px">The weekly exam opens on day 7.</p>') + '</div>' +
+    (examReady(p) ? '' : '<p class="small" style="margin-top:14px">The ' + (monthWeek(p) ? 'monthly' : 'weekly') + ' exam opens on day 7.</p>') + '</div>' +
     (p.exams.length ? '<div class="panel"><h3>My exams</h3><table class="stack"><thead><tr><th>Date</th><th>Exam</th><th>Score</th></tr></thead><tbody>' +
       p.exams.slice(-6).reverse().map(e => '<tr><td>' + esc(e.date) + '</td><td>' + esc((e.type === 'week' ? 'Weekly, week ' : 'Monthly, to week ') + e.week) + '</td><td>' + Math.round(e.score / e.total * 100) + '% (' + e.score + ' of ' + e.total + ' sentences) ' + (e.score / e.total >= PASS() ? '<span class="pill">Passed</span>' : '<span class="pill r">Try again</span>') + '</td></tr>').join('') + '</tbody></table></div>' : '');
   $('#back').onclick = home;
@@ -347,12 +352,12 @@ function weekView(id, w){
   const l = learner(id), p = prog(id), idx = weekIdx(l, w);
   const head = w < p.week ? 'Done. Look back any time.' : w === p.week ? 'This is your week.' : 'Coming soon. Have a sneak peek!';
   app.innerHTML = '<div class="top"><div><h1>Week ' + w + '</h1><p class="sub">' + head + '</p></div><button class="ghost" id="back">Back</button></div>' +
-    '<div class="panel"><table class="stack"><thead><tr><th>Day</th><th>English</th><th>Italiano</th><th></th></tr></thead><tbody>' +
+    '<div class="panel">' + me(id) + '<table class="stack"><thead><tr><th>Day</th><th>English</th><th>Italiano</th><th></th></tr></thead><tbody>' +
     idx.map((i, k) => '<tr><td data-l="Day">' + (k + 1) + '</td><td data-l="English">' + esc(l.sentences[i].en) + '</td><td data-l="Italiano"><span class="it" style="font-size:20px">' + esc(tf(l.sentences[i].it)) + '</span></td><td><button class="say" data-i="' + i + '">Listen</button></td></tr>').join('') +
-    '</tbody></table><div class="row" style="margin-top:16px">' + (idx.length ? '<button class="go" id="wprac">Practise week ' + w + '</button>' : '') + '</div><p class="small" style="margin-top:10px">Extra practice. It does not count for today\'s stella.</p></div>';
+    '</tbody></table><div class="row" style="margin-top:16px">' + (idx.length ? '<button class="go" id="wprac">Practise week ' + w + '</button>' : '') + '</div><p class="small" style="margin-top:10px">Extra practice. It does not count toward your weekly STELLA.</p></div>';
   $('#back').onclick = () => menu(id);
   if ($('#wprac')) $('#wprac').onclick = () => drill(id, shuffle(idx), idx.length, () => {
-    app.innerHTML = '<div class="panel" style="text-align:center">' + STAR + '<h2>Week ' + w + ' practised!</h2><p class="sub">Great extra work. Today\'s practice stays the same.</p><div class="row" style="justify-content:center;margin-top:16px"><button class="go" id="ok">Back</button></div></div>';
+    app.innerHTML = '<div class="panel" style="text-align:center">' + STAR + '<h2>Week ' + w + ' practised!</h2><p class="sub">Great extra work. Today\'s practice stays the same, and this does not count toward your weekly STELLA.</p><div class="row" style="justify-content:center;margin-top:16px"><button class="go" id="ok">Back</button></div></div>';
     confetti(); chime(true); $('#ok').onclick = () => menu(id);
   });
   app.querySelectorAll('.say').forEach(b => b.onclick = () => speak(l.sentences[+b.dataset.i].it));
@@ -378,7 +383,7 @@ function intro(id, queue, done, early){
   if (!queue.length) return done();
   const i = queue[0], s = l.sentences[i];
   app.innerHTML = '<div class="top"><h2>New sentence!</h2><button class="ghost" id="back">Stop</button></div>' +
-    '<div class="panel"><span class="pill">English</span><div class="en">' + esc(s.en) + '</div><span class="pill">Italiano</span><div class="it" style="margin:12px 0 18px">' + esc(tf(s.it)) + '</div>' +
+    '<div class="panel">' + me(id) + '<span class="pill">English</span><div class="en">' + esc(s.en) + '</div><span class="pill">Italiano</span><div class="it" style="margin:12px 0 18px">' + esc(tf(s.it)) + '</div>' +
     '<div class="row"><button class="say" id="say">Listen</button></div><p class="sub">Read it, say it out loud, and remember it. Then you will write it.</p>' +
     '<div class="row" style="margin-top:12px"><button class="go" id="ok">Got it!</button></div></div>';
   $('#back').onclick = () => menu(id);
@@ -410,7 +415,7 @@ function drill(id, queue, total, onFinish){
 function repeatAloud(id, s, done){
   const voice = canSpeak();
   app.innerHTML = '<div class="top"><span class="pill">Say it out loud</span><button class="ghost" id="back">Stop</button></div>' +
-    '<div class="panel"><span class="small">' + esc(s.en) + '</span><div class="it" style="margin:10px 0 16px">' + esc(tf(s.it)) + '</div>' +
+    '<div class="panel">' + me(id) + '<span class="small">' + esc(s.en) + '</span><div class="it" style="margin:10px 0 16px">' + esc(tf(s.it)) + '</div>' +
     (voice ? '<div class="row"><button class="say" id="say">Listen</button></div><p class="sub">Listen, then say it out loud, just like the voice.</p>' : '<p class="sub">Read it out loud, nice and clear.</p>') +
     '<div class="row" style="margin-top:14px"><button class="go" id="ok">I said it!</button></div></div>';
   $('#back').onclick = () => menu(id);
@@ -421,7 +426,7 @@ function repeatAloud(id, s, done){
 function ask(id, s, frac, kind, cb, examMode){
   app.innerHTML = '<div class="top"><span class="pill">' + esc(kind) + '</span><button class="ghost" id="back">Stop</button></div>' +
     '<div class="bar"><i style="width:' + Math.round(frac * 100) + '%"></i></div>' +
-    '<div class="panel"><span class="small">Write it in Italian</span><div class="en">' + esc(s.en) + '</div>' +
+    '<div class="panel">' + me(id) + '<span class="small">Write it in Italian</span><div class="en">' + esc(s.en) + '</div>' +
     '<form id="f" autocomplete="off"><input type="text" id="in" autocapitalize="sentences" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Your Italian sentence">' +
     '<div class="acc"><button type="button" data-c="&#39;" aria-label="Type an apostrophe">&#39;</button><span class="small">Accent? Type <b>&#39;</b> after the letter, like <b>tutu&#39;</b></span></div>' +
     '<div id="fb"></div><button class="go" id="chk">Check</button></form></div>';
@@ -454,7 +459,7 @@ function retype(id, s, done){
   let n = 0; const need = RETYPE();
   const draw = () => {
     app.innerHTML = '<div class="top"><span class="pill r">Write it ' + need + ' times</span><button class="ghost" id="back">Stop</button></div>' +
-      '<div class="panel"><span class="small">' + esc(s.en) + '</span><div class="it" style="margin:10px 0 6px">' + esc(tf(s.it)) + '</div><button class="say" id="say">Listen</button>' +
+      '<div class="panel">' + me(id) + '<span class="small">' + esc(s.en) + '</span><div class="it" style="margin:10px 0 6px">' + esc(tf(s.it)) + '</div><button class="say" id="say">Listen</button>' +
       '<div class="times">' + [...Array(need)].map((_, k) => '<span class="' + (k < n ? 'on' : '') + '">' + (k + 1) + '</span>').join('') + '</div>' +
       '<form id="f" autocomplete="off"><input type="text" id="in" autocapitalize="sentences" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Copy the Italian sentence">' +
       '<div class="acc"><button type="button" data-c="&#39;" aria-label="Type an apostrophe">&#39;</button><span class="small">Accent? Type <b>&#39;</b> after the letter, like <b>tutu&#39;</b></span></div>' +
@@ -475,7 +480,7 @@ function retype(id, s, done){
 async function finishPractice(id, total, mistakes){
   const p = prog(id), t = today(), first = !p.days[t];
   p.days[t] = true; p.updated = Date.now();
-  app.innerHTML = '<div class="panel" style="text-align:center">' + STAR + '<h2>' + (first ? 'Today\'s sentence is done!' : 'Practice done!') + '</h2><p class="sub">' + total + ' sentence' + (total > 1 ? 's' : '') + ' written perfectly' + (mistakes ? ', after ' + mistakes + ' retry' + (mistakes > 1 ? 's' : '') : ' on the first try') + '.</p><div class="row" style="justify-content:center;margin-top:16px"><button class="go" id="ok">Back</button></div></div>';
+  app.innerHTML = '<div class="panel" style="text-align:center">' + STAR + '<h2>' + (first ? 'Today is done! You are one day closer to your weekly STELLA' : 'Practice done!') + '</h2><p class="sub">' + total + ' sentence' + (total > 1 ? 's' : '') + ' written perfectly' + (mistakes ? ', after ' + mistakes + ' retry' + (mistakes > 1 ? 's' : '') : ' on the first try') + '.</p><div class="row" style="justify-content:center;margin-top:16px"><button class="go" id="ok">Back</button></div></div>';
   confetti(); chime(true);
   $('#ok').onclick = () => menu(id);
   await save();
@@ -483,7 +488,7 @@ async function finishPractice(id, total, mistakes){
 
 function exam(id){
   const l = learner(id), p = prog(id), set = shuffle(examSet(l, p));
-  const type = p.mode === 'week' ? 'week' : 'month';
+  const type = p.mode === 'week' && !monthWeek(p) ? 'week' : 'month';
   app.innerHTML = '<div class="top"><h2>' + (type === 'week' ? 'Weekly exam' : 'Monthly exam') + '</h2><button class="ghost" id="back">Not now</button></div><div class="panel"><p>' + set.length + ' sentences. One try each, no help. You need ' + Math.round(PASS() * 100) + '% (percentage of sentences right) to pass.</p><div class="row"><button class="go red" id="go">I am ready</button></div></div>';
   $('#back').onclick = () => menu(id);
   $('#go').onclick = () => {
