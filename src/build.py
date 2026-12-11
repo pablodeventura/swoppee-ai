@@ -24,9 +24,12 @@ state = {
                "strictness": [{"fromWeek": 1, "letters": 2}]},
   "learners": [] if cfg else src["learners"], "progress": prog}
 if cfg: state["backend"] = cfg
+# Italy picture quiz (same bank for every learner): quiz.json beside this file, or quiz/quiz.json
+for qp in (d / 'quiz.json', d / 'quiz' / 'quiz.json'):
+    if qp.exists(): state["quiz"] = json.loads(qp.read_text()); break
 import hashlib, time
 build_id = time.strftime('%Y%m%d%H%M%S')
-out = (d / 'template.html').read_text().replace('__BUILD__', build_id).replace('__STATE__', json.dumps(state, ensure_ascii=False).replace('<', '\\u003c'))
+out = (d / 'template.html').read_text().replace('__BUILD__', build_id).replace('__WEEKCHOICE__', 'off' if web and '--weekchoice' not in sys.argv else 'on').replace('__STATE__', json.dumps(state, ensure_ascii=False).replace('<', '\\u003c'))
 args = [a for a in sys.argv[1:] if not a.startswith('--')]
 dest = pathlib.Path(args[0]) if args else d / 'index.html'
 dest.write_text(out); print('wrote', dest, len(out), 'bytes')

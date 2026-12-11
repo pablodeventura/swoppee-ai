@@ -1,0 +1,888 @@
+{
+ "items": {
+  "colosseo": {
+   "category": "Monument",
+   "it": "Colosseo",
+   "en": "Colosseum",
+   "hint": "Giant ancient Roman arena",
+   "fact": "About 2,000 years old (years). Gladiators fought here in front of tens of thousands of people.",
+   "image": "quiz-images/colosseo.jpg",
+   "credit": {
+    "credit_line": "Debashritaiitmandi, CC BY-SA 4.0, via Wikimedia Commons",
+    "page_url": "https://commons.wikimedia.org/wiki/File:Colosseum_Rome_DSC06208.jpg",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+   }
+  },
+  "san_pietro": {
+   "category": "Monument",
+   "it": "Basilica di San Pietro",
+   "en": "St Peter's Basilica",
+   "hint": "The Pope's huge church in the Vatican",
+   "fact": "One of the biggest churches in the world. The Pope lives right next door.",
+   "image": "quiz-images/san_pietro.jpg",
+   "credit": {
+    "credit_line": "lafiguradelpadre Congreso, CC BY 2.0, via Wikimedia Commons",
+    "page_url": "https://commons.wikimedia.org/wiki/File:Vatican_City_and_St._Peter_Square_evening_twilight_aerial_view.jpg",
+    "license": "CC BY 2.0",
+    "license_url": "https://creativecommons.org/licenses/by/2.0"
+   }
+  },
+  "pantheon": {
+   "category": "Monument",
+   "it": "Pantheon",
+   "en": "Pantheon",
+   "hint": "Ancient temple with a round hole in the roof",
+   "fact": "The hole in the roof is called the oculus. When it rains, the rain falls inside.",
+   "image": "quiz-images/pantheon.jpg",
+   "credit": {
+    "credit_line": "Wilfredo Rodríguez (Wilfredor), CC0, via Wikimedia Commons",
+    "page_url": "https://commons.wikimedia.org/wiki/File:Pantheon_and_Piazza_della_Rotonda_with_crowds,_Rome.jpg",
+    "license": "CC0",
+    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+   }
+  },
+  "spagna": {
+   "category": "Monument",
+   "it": "Scalinata di Piazza di Spagna",
+   "en": "Spanish Steps",
+   "hint": "Very wide stairs going up a hill",
+   "fact": "More than 130 steps (steps). You are not allowed to sit and eat on them.",
+   "image": "quiz-images/spagna.jpg",
+   "credit": {
+    "credit_line": "2pi.pl, CC BY 3.0, via Wikimedia Commons",
+    "page_url": "https://commons.wikimedia.org/wiki/File:Spanish_steps_Rome_Italy.jpg",
+    "license": "CC BY 3.0",
+    "license_url": "https://creativecommons.org/licenses/by/3.0"
+   }
+  },
+  "trevi": {
+   "category": "Monument",
+   "it": "Fontana di Trevi",
+   "en": "Trevi Fountain",
+   "hint": "Big fountain with statues and a coin wish",
+   "fact": "Throw a coin over your shoulder and you will come back to Rome. The coins go to charity.",
+   "image": "quiz-images/trevi.jpg",
+   "credit": {
+    "credit_line": "Diliff, CC BY 3.0, via Wikimedia Commons",
+    "page_url": "https://commons.wikimedia.org/wiki/File:Trevi_Fountain,_Rome,_Italy_2_-_May_2007.jpg",
+    "license": "CC BY 3.0",
+    "license_url": "https://creativecommons.org/licenses/by/3.0"
+   }
+  },
+  "margherita": {
+   "category": "Food",
+   "it": "Pizza margherita",
+   "en": "Pizza margherita",
+   "hint": "Tomato, mozzarella and basil",
+   "fact": "Red tomato, white mozzarella, green basil: the colors of the Italian flag.",
+   "image": "quiz-images/margherita.jpg",
+   "credit": {
+    "credit_line": "Bex.Walton, CC BY 2.0, via Flickr",
+    "page_url": "https://www.flickr.com/photos/7831824@N04/28662554123",
+    "license": "CC BY 2.0",
+    "license_url": "https://creativecommons.org/licenses/by/2.0/"
+   }
+  },
+  "napoletana": {
+   "category": "Food",
+   "it": "Pizza napoletana",
+   "en": "Pizza napoletana (Roman style)",
+   "hint": "In Rome: tomato, mozzarella and anchovies",
+   "fact": "In Rome \"napoletana\" means pizza with anchovies. In Naples the same word means something else.",
+   "image": "quiz-images/napoletana.jpg",
+   "credit": {
+    "credit_line": "Tobselo, CC BY-SA 3.0, via Wikimedia Commons",
+    "page_url": "https://commons.wikimedia.org/wiki/File:Sardellenpizza.JPG",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
+   }
+  },
+  "capricciosa": {
+   "category": "Food",
+   "it": "Pizza capricciosa",
+   "en": "Pizza capricciosa",
+   "hint": "Ham, mushrooms, artichokes and olives",
+   "fact": "\"Capricciosa\" means whimsical: it has a bit of everything on top.",
+   "image": "quiz-images/capricciosa.jpg",
+   "credit": {
+    "credit_line": "Gerda Arendt, CC BY-SA 4.0, via Wikimedia Commons",
+    "page_url": "https://commons.wikimedia.org/wiki/File:Pizza_capricciosa,_Munich.jpg",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+   }
+  },
+  "marinara": {
+   "category": "Food",
+   "it": "Pizza marinara",
+   "en": "Pizza marinara",
+   "hint": "Tomato, garlic and oregano, no cheese",
+   "fact": "The only pizza on the list with no cheese at all.",
+   "image": "quiz-images/marinara.jpg",
+   "credit": {
+    "credit_line": "Psychs, CC BY-SA 2.0, via Flickr",
+    "page_url": "https://www.flickr.com/photos/87224403@N00/5484092432",
+    "license": "CC BY-SA 2.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/2.0/"
+   }
+  },
+  "quattro_stagioni": {
+   "category": "Food",
+   "it": "Pizza quattro stagioni",
+   "en": "Pizza four seasons",
+   "hint": "Four parts, one for each season",
+   "fact": "\"Quattro stagioni\" means four seasons: winter, spring, summer and autumn.",
+   "image": "quiz-images/quattro_stagioni.jpg",
+   "credit": {
+    "credit_line": "Xocolatl, Public domain, via Wikimedia Commons",
+    "page_url": "https://commons.wikimedia.org/wiki/File:Pizza_Quattro_Stagioni.jpg",
+    "license": "Public domain",
+    "license_url": "No license needed (public domain)"
+   }
+  },
+  "taglio_patate": {
+   "category": "Food",
+   "it": "Pizza al taglio con le patate",
+   "en": "Roman pizza by the slice with potatoes",
+   "hint": "Square slice of white pizza with thin potato slices",
+   "fact": "\"Al taglio\" means \"by the cut\": you say how big a piece you want and pay by weight.",
+   "image": "quiz-images/taglio_patate.jpg",
+   "credit": {
+    "credit_line": "Family photo",
+    "page_url": "Family photo, no web source",
+    "license": "Family photo, owned by the family (Q68 a)",
+    "license_url": "Not applicable (own photo)"
+   }
+  },
+  "taglio_bianca": {
+   "category": "Food",
+   "it": "Pizza bianca",
+   "en": "Roman white pizza (focaccia)",
+   "hint": "Plain pizza with olive oil and salt, no topping",
+   "fact": "Romans love it plain, or cut open and filled with mortadella: \"pizza e mortazza\".",
+   "image": "quiz-images/taglio_bianca.jpg",
+   "credit": {
+    "credit_line": "Family photo",
+    "page_url": "Family photo, no web source",
+    "license": "Family photo, owned by the family (assumed, told Paolo 2026-12-11)",
+    "license_url": "Not applicable (own photo)"
+   }
+  },
+  "taglio_ripiena": {
+   "category": "Food",
+   "it": "Pizza ripiena",
+   "en": "Stuffed pizza by the slice",
+   "hint": "Pizza slice filled with ham and cheese",
+   "fact": "Wrong-answer item only; no question of its own in weeks 1 to 4.",
+   "image": "quiz-images/taglio_ripiena.jpg",
+   "credit": {
+    "credit_line": "Family photo",
+    "page_url": "Family photo, no web source",
+    "license": "Family photo, owned by the family (Q68 a)",
+    "license_url": "Not applicable (own photo)"
+   }
+  },
+  "taglio_margherita": {
+   "category": "Food",
+   "it": "Pizza al taglio margherita",
+   "en": "Margherita by the slice",
+   "hint": "Square slice with tomato and mozzarella",
+   "fact": "Wrong-answer item only; no question of its own in weeks 1 to 4.",
+   "image": "quiz-images/taglio_margherita.jpg",
+   "credit": {
+    "credit_line": "Family photo",
+    "page_url": "Family photo, no web source",
+    "license": "Family photo, owned by the family (Q68 a)",
+    "license_url": "Not applicable (own photo)"
+   }
+  },
+  "taglio_fiori": {
+   "category": "Food",
+   "it": "Pizza al taglio con i fiori di zucca",
+   "en": "Pizza by the slice with zucchini flowers",
+   "hint": "Square slice topped with zucchini flowers",
+   "fact": "Wrong-answer item only; no question of its own in weeks 1 to 4.",
+   "image": "quiz-images/taglio_fiori.jpg",
+   "credit": {
+    "credit_line": "Family photo",
+    "page_url": "Family photo, no web source",
+    "license": "Family photo, owned by the family (Q68 a)",
+    "license_url": "Not applicable (own photo)"
+   }
+  },
+  "suppli": {
+   "category": "Food",
+   "it": "Supplì",
+   "en": "Supplì",
+   "hint": "Fried rice ball with mozzarella inside",
+   "fact": "Bite it and the cheese stretches like a phone cord: that is a \"supplì al telefono\".",
+   "image": "quiz-images/suppli.jpg",
+   "credit": {
+    "credit_line": "FrederikBianko, CC BY-SA 3.0, via Wikimedia Commons",
+    "page_url": "https://commons.wikimedia.org/wiki/File:Vari_Suppl%C3%AC.JPG",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
+   }
+  },
+  "caprese": {
+   "category": "Food",
+   "it": "Insalata caprese",
+   "en": "Caprese salad",
+   "hint": "Tomato, mozzarella and basil salad",
+   "fact": "It comes from the island of Capri. Same colors as the Italian flag.",
+   "image": "quiz-images/caprese.jpg",
+   "credit": {
+    "credit_line": "Rainer Zenz, CC BY-SA 3.0, via Wikimedia Commons",
+    "page_url": "https://commons.wikimedia.org/wiki/File:Caprese-1.jpg",
+    "license": "CC BY-SA 3.0",
+    "license_url": "http://creativecommons.org/licenses/by-sa/3.0/"
+   }
+  },
+  "prosciutto_melone": {
+   "category": "Food",
+   "it": "Prosciutto e melone",
+   "en": "Ham and melon",
+   "hint": "Thin ham on slices of melon",
+   "fact": "Salty ham and sweet melon together: a summer favorite.",
+   "image": "quiz-images/prosciutto_melone.jpg",
+   "credit": {
+    "credit_line": "Peter Forster, CC BY-SA 2.0, via Wikimedia Commons",
+    "page_url": "https://commons.wikimedia.org/wiki/File:Prosciutto_di_Parma_e_melone.jpg",
+    "license": "CC BY-SA 2.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/2.0"
+   }
+  },
+  "carbonara": {
+   "category": "Food",
+   "it": "Rigatoni alla carbonara",
+   "en": "Rigatoni carbonara",
+   "hint": "Pasta tubes with egg, cheese and crispy pork",
+   "fact": "A real Roman carbonara has no cream: just egg, pecorino cheese, guanciale and pepper.",
+   "image": "quiz-images/carbonara.jpg",
+   "credit": {
+    "credit_line": "philip.mallis, CC BY-SA 2.0, via Wikimedia Commons",
+    "page_url": "https://commons.wikimedia.org/wiki/File:Carbonara,_Ostia_Antica.jpg",
+    "license": "CC BY-SA 2.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/2.0"
+   }
+  },
+  "vongole": {
+   "category": "Food",
+   "it": "Spaghetti alle vongole",
+   "en": "Spaghetti with clams",
+   "hint": "Spaghetti with little clams in their shells",
+   "fact": "\"Vongole\" are clams. You eat them out of the shell.",
+   "image": "quiz-images/vongole.jpg",
+   "credit": {
+    "credit_line": "Irureta, CC BY-SA 3.0, via Wikimedia Commons",
+    "page_url": "https://commons.wikimedia.org/wiki/File:Spaghetti_alle_vongole_napolitano.JPG",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
+   }
+  },
+  "cacio_pepe": {
+   "category": "Food",
+   "it": "Spaghetti cacio e pepe",
+   "en": "Spaghetti cacio e pepe",
+   "hint": "Spaghetti with pecorino cheese and black pepper",
+   "fact": "Wrong-answer item only (Q38 a); no question of its own in weeks 1 to 4.",
+   "image": "quiz-images/cacio_pepe.jpg",
+   "credit": {
+    "credit_line": "Der Zahir, CC BY-SA 4.0, via Wikimedia Commons",
+    "page_url": "https://commons.wikimedia.org/wiki/File:Spaghetti_cacio_e_pepe_(creamy_as_it_should_be).jpg",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+   }
+  },
+  "bruschetta": {
+   "category": "Food",
+   "it": "Bruschetta",
+   "en": "Bruschetta",
+   "hint": "Toasted bread with tomato and olive oil",
+   "fact": "Wrong-answer item only (Q38 a); no question of its own in weeks 1 to 4.",
+   "image": "quiz-images/bruschetta.jpg",
+   "credit": {
+    "credit_line": "Michael_Spencer, CC BY 2.0, via Wikimedia Commons",
+    "page_url": "https://commons.wikimedia.org/wiki/File:Tomato_Bruschetta.jpg",
+    "license": "CC BY 2.0",
+    "license_url": "https://creativecommons.org/licenses/by/2.0"
+   }
+  },
+  "amatriciana": {
+   "category": "Food",
+   "it": "Bucatini all'amatriciana",
+   "en": "Bucatini amatriciana",
+   "hint": "Long hollow pasta with tomato and crispy pork",
+   "fact": "Bucatini are like spaghetti with a tiny hole down the middle. Amatriciana comes from the town of Amatrice.",
+   "image": "quiz-images/amatriciana.jpg",
+   "credit": {
+    "credit_line": "stu_spivack, CC BY-SA 2.0, via Wikimedia Commons",
+    "page_url": "https://commons.wikimedia.org/wiki/File:Bucatini_(amatriciana_rossa).jpg",
+    "license": "CC BY-SA 2.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/2.0"
+   }
+  }
+ },
+ "questions": [
+  {
+   "id": "quiz-w1-d1",
+   "w": 1,
+   "d": 1,
+   "item": "colosseo",
+   "form": "N2P",
+   "wrong": [
+    "pantheon",
+    "san_pietro",
+    "trevi"
+   ],
+   "n2p": {
+    "en": "Which one is the Colosseum?",
+    "it": "Qual è il Colosseo?"
+   },
+   "p2n": {
+    "en": "What place is this?",
+    "it": "Che posto è questo?"
+   }
+  },
+  {
+   "id": "quiz-w1-d2",
+   "w": 1,
+   "d": 2,
+   "item": "margherita",
+   "form": "N2P",
+   "wrong": [
+    "marinara",
+    "capricciosa",
+    "quattro_stagioni"
+   ],
+   "n2p": {
+    "en": "Which one is pizza margherita?",
+    "it": "Qual è la pizza margherita?"
+   },
+   "p2n": {
+    "en": "What dish is this?",
+    "it": "Che piatto è questo?"
+   }
+  },
+  {
+   "id": "quiz-w1-d3",
+   "w": 1,
+   "d": 3,
+   "item": "trevi",
+   "form": "N2P",
+   "wrong": [
+    "colosseo",
+    "pantheon",
+    "san_pietro"
+   ],
+   "n2p": {
+    "en": "Which one is the Trevi Fountain?",
+    "it": "Qual è la Fontana di Trevi?"
+   },
+   "p2n": {
+    "en": "What place is this?",
+    "it": "Che posto è questo?"
+   }
+  },
+  {
+   "id": "quiz-w1-d4",
+   "w": 1,
+   "d": 4,
+   "item": "suppli",
+   "form": "N2P",
+   "wrong": [
+    "caprese",
+    "prosciutto_melone",
+    "bruschetta"
+   ],
+   "n2p": {
+    "en": "Which one is Supplì?",
+    "it": "Qual è il supplì?"
+   },
+   "p2n": {
+    "en": "What dish is this?",
+    "it": "Che piatto è questo?"
+   }
+  },
+  {
+   "id": "quiz-w1-d5",
+   "w": 1,
+   "d": 5,
+   "item": "san_pietro",
+   "form": "N2P",
+   "wrong": [
+    "colosseo",
+    "pantheon",
+    "trevi"
+   ],
+   "n2p": {
+    "en": "Which one is the St Peter's Basilica?",
+    "it": "Qual è la Basilica di San Pietro?"
+   },
+   "p2n": {
+    "en": "What place is this?",
+    "it": "Che posto è questo?"
+   }
+  },
+  {
+   "id": "quiz-w1-d6",
+   "w": 1,
+   "d": 6,
+   "item": "carbonara",
+   "form": "N2P",
+   "wrong": [
+    "vongole",
+    "amatriciana",
+    "cacio_pepe"
+   ],
+   "n2p": {
+    "en": "Which one is rigatoni alla carbonara?",
+    "it": "Quali sono i rigatoni alla carbonara?"
+   },
+   "p2n": {
+    "en": "What dish is this?",
+    "it": "Che piatto è questo?"
+   }
+  },
+  {
+   "id": "quiz-w1-d7",
+   "w": 1,
+   "d": 7,
+   "item": "pantheon",
+   "form": "N2P",
+   "wrong": [
+    "san_pietro",
+    "colosseo",
+    "trevi"
+   ],
+   "n2p": {
+    "en": "Which one is the Pantheon?",
+    "it": "Qual è il Pantheon?"
+   },
+   "p2n": {
+    "en": "What place is this?",
+    "it": "Che posto è questo?"
+   }
+  },
+  {
+   "id": "quiz-w2-d1",
+   "w": 2,
+   "d": 1,
+   "item": "spagna",
+   "form": "N2P",
+   "wrong": [
+    "trevi",
+    "pantheon",
+    "colosseo"
+   ],
+   "n2p": {
+    "en": "Which one is the Spanish Steps?",
+    "it": "Qual è la Scalinata di Piazza di Spagna?"
+   },
+   "p2n": {
+    "en": "What place is this?",
+    "it": "Che posto è questo?"
+   }
+  },
+  {
+   "id": "quiz-w2-d2",
+   "w": 2,
+   "d": 2,
+   "item": "marinara",
+   "form": "N2P",
+   "wrong": [
+    "margherita",
+    "capricciosa",
+    "quattro_stagioni"
+   ],
+   "n2p": {
+    "en": "Which one is pizza marinara?",
+    "it": "Qual è la pizza marinara?"
+   },
+   "p2n": {
+    "en": "What dish is this?",
+    "it": "Che piatto è questo?"
+   }
+  },
+  {
+   "id": "quiz-w2-d3",
+   "w": 2,
+   "d": 3,
+   "item": "caprese",
+   "form": "N2P",
+   "wrong": [
+    "prosciutto_melone",
+    "suppli",
+    "bruschetta"
+   ],
+   "n2p": {
+    "en": "Which one is insalata caprese?",
+    "it": "Qual è l'insalata caprese?"
+   },
+   "p2n": {
+    "en": "What dish is this?",
+    "it": "Che piatto è questo?"
+   }
+  },
+  {
+   "id": "quiz-w2-d4",
+   "w": 2,
+   "d": 4,
+   "item": "amatriciana",
+   "form": "N2P",
+   "wrong": [
+    "carbonara",
+    "vongole",
+    "cacio_pepe"
+   ],
+   "n2p": {
+    "en": "Which one is bucatini all'amatriciana?",
+    "it": "Quali sono i bucatini all'amatriciana?"
+   },
+   "p2n": {
+    "en": "What dish is this?",
+    "it": "Che piatto è questo?"
+   }
+  },
+  {
+   "id": "quiz-w2-d5",
+   "w": 2,
+   "d": 5,
+   "item": "prosciutto_melone",
+   "form": "N2P",
+   "wrong": [
+    "caprese",
+    "suppli",
+    "bruschetta"
+   ],
+   "n2p": {
+    "en": "Which one is prosciutto e melone?",
+    "it": "Qual è il prosciutto e melone?"
+   },
+   "p2n": {
+    "en": "What dish is this?",
+    "it": "Che piatto è questo?"
+   }
+  },
+  {
+   "id": "quiz-w2-d6",
+   "w": 2,
+   "d": 6,
+   "item": "taglio_patate",
+   "form": "N2P",
+   "wrong": [
+    "taglio_ripiena",
+    "taglio_margherita",
+    "taglio_fiori"
+   ],
+   "n2p": {
+    "en": "Which one is pizza al taglio con le patate?",
+    "it": "Qual è la pizza al taglio con le patate?"
+   },
+   "p2n": {
+    "en": "What dish is this?",
+    "it": "Che piatto è questo?"
+   }
+  },
+  {
+   "id": "quiz-w2-d7",
+   "w": 2,
+   "d": 7,
+   "item": "vongole",
+   "form": "N2P",
+   "wrong": [
+    "carbonara",
+    "amatriciana",
+    "cacio_pepe"
+   ],
+   "n2p": {
+    "en": "Which one is spaghetti alle vongole?",
+    "it": "Quali sono gli spaghetti alle vongole?"
+   },
+   "p2n": {
+    "en": "What dish is this?",
+    "it": "Che piatto è questo?"
+   }
+  },
+  {
+   "id": "quiz-w3-d1",
+   "w": 3,
+   "d": 1,
+   "item": "colosseo",
+   "form": "P2N",
+   "wrong": [
+    "pantheon",
+    "san_pietro",
+    "spagna"
+   ],
+   "n2p": {
+    "en": "Which one is the Colosseum?",
+    "it": "Qual è il Colosseo?"
+   },
+   "p2n": {
+    "en": "What place is this?",
+    "it": "Che posto è questo?"
+   }
+  },
+  {
+   "id": "quiz-w3-d2",
+   "w": 3,
+   "d": 2,
+   "item": "capricciosa",
+   "form": "N2P",
+   "wrong": [
+    "margherita",
+    "marinara",
+    "quattro_stagioni"
+   ],
+   "n2p": {
+    "en": "Which one is pizza capricciosa?",
+    "it": "Qual è la pizza capricciosa?"
+   },
+   "p2n": {
+    "en": "What dish is this?",
+    "it": "Che piatto è questo?"
+   }
+  },
+  {
+   "id": "quiz-w3-d3",
+   "w": 3,
+   "d": 3,
+   "item": "trevi",
+   "form": "P2N",
+   "wrong": [
+    "spagna",
+    "pantheon",
+    "colosseo"
+   ],
+   "n2p": {
+    "en": "Which one is the Trevi Fountain?",
+    "it": "Qual è la Fontana di Trevi?"
+   },
+   "p2n": {
+    "en": "What place is this?",
+    "it": "Che posto è questo?"
+   }
+  },
+  {
+   "id": "quiz-w3-d4",
+   "w": 3,
+   "d": 4,
+   "item": "quattro_stagioni",
+   "form": "N2P",
+   "wrong": [
+    "capricciosa",
+    "margherita",
+    "marinara"
+   ],
+   "n2p": {
+    "en": "Which one is pizza quattro stagioni?",
+    "it": "Qual è la pizza quattro stagioni?"
+   },
+   "p2n": {
+    "en": "What dish is this?",
+    "it": "Che piatto è questo?"
+   }
+  },
+  {
+   "id": "quiz-w3-d5",
+   "w": 3,
+   "d": 5,
+   "item": "margherita",
+   "form": "P2N",
+   "wrong": [
+    "marinara",
+    "capricciosa",
+    "quattro_stagioni"
+   ],
+   "n2p": {
+    "en": "Which one is pizza margherita?",
+    "it": "Qual è la pizza margherita?"
+   },
+   "p2n": {
+    "en": "What dish is this?",
+    "it": "Che piatto è questo?"
+   }
+  },
+  {
+   "id": "quiz-w3-d6",
+   "w": 3,
+   "d": 6,
+   "item": "napoletana",
+   "form": "N2P",
+   "wrong": [
+    "margherita",
+    "marinara",
+    "capricciosa"
+   ],
+   "n2p": {
+    "en": "Which one is pizza napoletana?",
+    "it": "Qual è la pizza napoletana?"
+   },
+   "p2n": {
+    "en": "What dish is this?",
+    "it": "Che piatto è questo?"
+   }
+  },
+  {
+   "id": "quiz-w3-d7",
+   "w": 3,
+   "d": 7,
+   "item": "suppli",
+   "form": "P2N",
+   "wrong": [
+    "caprese",
+    "prosciutto_melone",
+    "bruschetta"
+   ],
+   "n2p": {
+    "en": "Which one is Supplì?",
+    "it": "Qual è il supplì?"
+   },
+   "p2n": {
+    "en": "What dish is this?",
+    "it": "Che piatto è questo?"
+   }
+  },
+  {
+   "id": "quiz-w4-d1",
+   "w": 4,
+   "d": 1,
+   "item": "san_pietro",
+   "form": "P2N",
+   "wrong": [
+    "pantheon",
+    "colosseo",
+    "trevi"
+   ],
+   "n2p": {
+    "en": "Which one is the St Peter's Basilica?",
+    "it": "Qual è la Basilica di San Pietro?"
+   },
+   "p2n": {
+    "en": "What place is this?",
+    "it": "Che posto è questo?"
+   }
+  },
+  {
+   "id": "quiz-w4-d2",
+   "w": 4,
+   "d": 2,
+   "item": "carbonara",
+   "form": "P2N",
+   "wrong": [
+    "amatriciana",
+    "vongole",
+    "cacio_pepe"
+   ],
+   "n2p": {
+    "en": "Which one is rigatoni alla carbonara?",
+    "it": "Quali sono i rigatoni alla carbonara?"
+   },
+   "p2n": {
+    "en": "What dish is this?",
+    "it": "Che piatto è questo?"
+   }
+  },
+  {
+   "id": "quiz-w4-d3",
+   "w": 4,
+   "d": 3,
+   "item": "pantheon",
+   "form": "P2N",
+   "wrong": [
+    "san_pietro",
+    "colosseo",
+    "spagna"
+   ],
+   "n2p": {
+    "en": "Which one is the Pantheon?",
+    "it": "Qual è il Pantheon?"
+   },
+   "p2n": {
+    "en": "What place is this?",
+    "it": "Che posto è questo?"
+   }
+  },
+  {
+   "id": "quiz-w4-d4",
+   "w": 4,
+   "d": 4,
+   "item": "spagna",
+   "form": "P2N",
+   "wrong": [
+    "trevi",
+    "san_pietro",
+    "pantheon"
+   ],
+   "n2p": {
+    "en": "Which one is the Spanish Steps?",
+    "it": "Qual è la Scalinata di Piazza di Spagna?"
+   },
+   "p2n": {
+    "en": "What place is this?",
+    "it": "Che posto è questo?"
+   }
+  },
+  {
+   "id": "quiz-w4-d5",
+   "w": 4,
+   "d": 5,
+   "item": "amatriciana",
+   "form": "P2N",
+   "wrong": [
+    "carbonara",
+    "vongole",
+    "cacio_pepe"
+   ],
+   "n2p": {
+    "en": "Which one is bucatini all'amatriciana?",
+    "it": "Quali sono i bucatini all'amatriciana?"
+   },
+   "p2n": {
+    "en": "What dish is this?",
+    "it": "Che piatto è questo?"
+   }
+  },
+  {
+   "id": "quiz-w4-d6",
+   "w": 4,
+   "d": 6,
+   "item": "taglio_bianca",
+   "form": "N2P",
+   "wrong": [
+    "taglio_patate",
+    "taglio_margherita",
+    "taglio_ripiena"
+   ],
+   "n2p": {
+    "en": "Which one is pizza bianca?",
+    "it": "Qual è la pizza bianca?"
+   },
+   "p2n": {
+    "en": "What dish is this?",
+    "it": "Che piatto è questo?"
+   }
+  },
+  {
+   "id": "quiz-w4-d7",
+   "w": 4,
+   "d": 7,
+   "item": "marinara",
+   "form": "P2N",
+   "wrong": [
+    "margherita",
+    "napoletana",
+    "capricciosa"
+   ],
+   "n2p": {
+    "en": "Which one is pizza marinara?",
+    "it": "Qual è la pizza marinara?"
+   },
+   "p2n": {
+    "en": "What dish is this?",
+    "it": "Che piatto è questo?"
+   }
+  }
+ ]
+}

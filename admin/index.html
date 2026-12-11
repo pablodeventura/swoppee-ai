@@ -30,6 +30,7 @@ button{font:inherit;cursor:pointer;border:0;border-radius:16px;min-height:48px;p
 button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .go{background:var(--green);color:#fff;font-size:19px;box-shadow:0 4px 0 color-mix(in srgb,var(--green) 60%,#000)}
 .go:active{transform:translateY(3px);box-shadow:0 1px 0 color-mix(in srgb,var(--green) 60%,#000)}
+.go.blue{background:#1b6fd1;box-shadow:0 4px 0 color-mix(in srgb,#1b6fd1 60%,#000)}.go:disabled{opacity:.45;cursor:default}.wkchoose{margin-top:10px}.wkchoose h3{margin:0 0 10px;font-family:Fredoka,sans-serif}.wk.sel{outline:3px solid #fff;outline-offset:2px}
 .go.red{background:var(--red);box-shadow:0 4px 0 color-mix(in srgb,var(--red) 60%,#000)}
 .ghost{background:transparent;color:var(--soft);border:2px solid var(--line)}
 .cards{display:grid;gap:16px}
@@ -45,7 +46,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .dot.today{outline:2px solid var(--green);outline-offset:2px}
 .wmap{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:1fr;gap:8px;padding:2px 2px 6px}.wmap .wk{align-content:start;min-height:58px}
 .me{float:right;margin:-6px -6px 8px 12px}.me svg{width:56px;height:56px;display:block}
-.panel>.sbar{margin-bottom:18px}.wkrow{display:flex;align-items:center;gap:10px;margin-bottom:18px}.wkrow .sbar{margin:0;flex:1 1 auto}.wkrow .sbar .bar{margin:0}.wkpill{font-family:Fredoka,sans-serif;font-weight:700;font-size:17px;white-space:nowrap;padding:3px 12px;border-radius:12px;border:3px solid var(--gold);background:light-dark(#fff1b8,#4a3d12);color:var(--ink)}
+.panel>.sbar{margin-bottom:18px}.wkrow{display:flex;align-items:center;gap:10px;margin-bottom:18px}.wkrow .sbar{margin:0;flex:1 1 auto}.wkrow .sbar .bar{margin:0}.wkpill{font-family:Fredoka,sans-serif;font-weight:700;font-size:20px;white-space:nowrap;color:var(--ink)} /* plain text, not a button (Paolo 2026-12-11) */
 .wk{text-align:left;font:inherit;cursor:pointer;border:3px solid var(--line);border-radius:18px;padding:8px 12px;display:grid;gap:2px;font-size:14px;color:var(--soft);background:var(--card)}
 .wk b{font-family:Fredoka,sans-serif;font-size:18px;color:var(--ink)}
 .wk.done{background:light-dark(#c8ecd4,#1f4a30);border-color:var(--green)}.wk.done b + span::before{content:'\2713  '}
@@ -121,25 +122,64 @@ main:has(.homegrid) .top.home{margin:0 0 10px}
 .homegrid .who .dot{width:clamp(24px,min(4vh,6vw),42px);height:clamp(24px,min(4vh,6vw),42px);font-size:clamp(11px,min(2vh,2.8vw),18px)}
 .wkcol{flex:1 1 0;display:flex;flex-direction:column;gap:3px;min-width:150px;align-self:center}
 @media (min-width:821px){.homegrid .who .row2{flex-wrap:nowrap}.homegrid .who .dots{flex:none}}
+/* progress bar centred on the day circles' line (Paolo 2026-12-11); the Week label sits above the bar */
+@media (min-width:821px){.homegrid .wkcol{align-self:flex-start;position:relative;margin-top:calc((clamp(24px,min(4vh,6vw),42px) - clamp(22px,min(3.8vh,5vw),36px)) / 2)}
+.homegrid .wkcol .wklab{position:absolute;left:0;bottom:100%;margin-bottom:3px;line-height:1.1}.homegrid .wkcol .sbar,.homegrid .wkcol .sbar .bar{margin:0}}
 .wkcol .sbar{flex:none}
 .wklab{font-family:Fredoka,sans-serif;font-weight:700;font-size:clamp(14px,2.2vh,20px);color:var(--ink)}
 .homegrid .who .sbar .bar{height:clamp(22px,min(3.8vh,5vw),36px);max-width:none}.homegrid .who .sbar .bar i b,.homegrid .who .sbar .bar b.zero{font-size:clamp(12px,min(2.2vh,3vw),18px)}
 @media (max-width:820px){.day{width:auto;flex:1 1 0;min-width:0}.homegrid .who{padding:5px 12px}.homegrid .who h3{font-size:19px}.homegrid .who .row2{gap:4px;margin-top:2px}.homegrid .who .dots{flex:1 1 100%}.day .lab{white-space:normal;text-align:center;font-size:8.5px;min-height:2.2em;line-height:1.1}.wkcol{min-width:0;gap:2px}.wklab{font-size:14px}.homegrid .who .sbar .bar{height:20px}}
 .hi{display:flex;align-items:center;gap:14px}.me.inh{float:none;margin:0}.me.inh svg{width:clamp(48px,7vw,64px);height:clamp(48px,7vw,64px)}
-.flagp{display:inline-flex}.flag-ic{width:42px;height:28px;border-radius:5px;border:2px solid var(--line);display:block;overflow:hidden}th .flag-ic{width:33px;height:22px}
+.flagp{display:inline-flex;flex:none}.steps{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:16px 18px;align-items:center;padding-right:56px}
+.stp{font-family:Fredoka,sans-serif;font-weight:700;font-size:17px;color:var(--soft);white-space:nowrap}
+.reprow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.reprow .say.mic{margin-left:0}.reprow .micfb{margin:0}
+@media (max-width:520px){.steps{gap:12px 10px;padding-right:0}.stp{font-size:14px}.steps .flag-ic{width:30px;height:20px}}
+.frow{display:flex;align-items:center;gap:14px}.frow .en,.frow .it{margin:0;min-width:0}.flag-ic{width:42px;height:28px;border-radius:5px;border:2px solid var(--line);display:block;overflow:hidden}th .flag-ic{width:33px;height:22px}
 .say .mega{width:26px;height:26px;display:block}.say{display:inline-flex;align-items:center;justify-content:center;min-width:52px}
-.say.mic{margin-left:8px}.say.mic.on{background:var(--red);color:#fff}.micfb{min-height:1.4em;margin:8px 0 0;font-weight:800;color:var(--soft)}.micfb.ok{color:var(--green)}.micfb.no{color:var(--red)}
+.say.mic{margin-left:8px}.say.mic.on{background:var(--red);color:#fff}.micfb{min-height:1.4em;margin:8px 0 0;font-weight:800;color:var(--soft)}.micfb.ok{color:var(--green)}.heard .hw{opacity:.12;transition:opacity .15s}.heard .hw.on{opacity:1}.micfb.no{color:var(--red)}
 .tip{color:var(--soft);font-size:14px;margin:6px 0 0}
 @media (prefers-reduced-motion:reduce){.pop,.conf i{animation:none}.conf{display:none}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--soft);font-weight:800}}
+
+/* Italy picture quiz (spec v1.4) */
+main:has(.duo){max-width:1100px}main:has(.duo) + .copy{max-width:1100px}
+main:has(.qbox){max-width:820px}
+.duo{display:grid;gap:16px;margin-top:16px}.duo>.panel{margin-top:0}
+@media (min-width:821px){.duo{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:stretch}}
+.qhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.qhead h3{margin:0;font-family:Fredoka,sans-serif;font-size:22px}.qhead .flag-ic{width:33px;height:22px;border-radius:4px;box-shadow:0 0 0 1px var(--line)}
+.qthumb{width:100%;max-width:280px;aspect-ratio:4/3;object-fit:cover;border-radius:16px;display:block;margin:12px 0 6px}
+.qdone{font-family:Fredoka,sans-serif;font-weight:600;font-size:22px;color:var(--green);margin:0 0 10px}
+.qtop{display:flex;align-items:flex-start;gap:10px;justify-content:space-between}
+.qq{all:unset;cursor:pointer;font-family:Fredoka,sans-serif;font-size:clamp(22px,4.5vw,30px);font-weight:600;color:var(--ink);line-height:1.2}
+.qq:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:6px}
+.qen{display:block;color:var(--soft);font:700 15px Nunito,sans-serif;margin-top:4px}.qen[hidden]{display:none}
+.enbtn{background:transparent;border:2px solid var(--line);padding:4px 8px;min-height:40px;flex:none}.enbtn .flag-ic{width:36px;height:18px;display:block}
+.qgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px auto 0;max-width:calc((100vh - 290px) * 1.333 + 12px)}
+.qpic{padding:0;min-height:0;border:4px solid var(--line);border-radius:18px;overflow:hidden;background:var(--card);aspect-ratio:4/3}
+.qpic img{width:100%;height:100%;object-fit:cover;display:block}
+.qbig{width:100%;max-height:calc(100vh - 430px);min-height:160px;aspect-ratio:4/3;object-fit:cover;border-radius:18px;display:block;margin-top:14px}
+.qnames{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.qname{border:3px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;padding:10px 12px;font:600 19px Fredoka,sans-serif;text-align:center;line-height:1.15}
+.qname .qen{font-size:13px;margin-top:2px}
+.qright{border-color:var(--green)!important;box-shadow:0 0 0 4px color-mix(in srgb,var(--green) 45%,transparent)}
+.qwrong{border-color:var(--red)!important;opacity:.55}
+.qmsg:empty{display:none}.qmsg{min-height:1.4em;font-weight:800;margin:10px 0 0}.qmsg.no{color:var(--red)}
+.fact .nmrow{display:flex;gap:12px;align-items:center;justify-content:center}.fact .fx{margin:4px 0 0}.fact{display:grid;gap:8px;justify-items:center;text-align:center}.fact img{width:100%;max-width:min(420px,(100vh - 400px) * 1.333);aspect-ratio:4/3;object-fit:cover;border-radius:18px}
+.fact .fx{background:var(--wash);border-radius:16px;padding:10px 14px;color:var(--ink);font-weight:700}
+.misslist{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:10px;text-align:center}.misslist img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px}
+.copy a{color:inherit;margin-left:10px}
+.cred td{vertical-align:top}.cred img{width:72px;height:54px;object-fit:cover;border-radius:8px}
+.wk .sc.qz{background:light-dark(#dff1fb,#203845);color:var(--ink)}.wk .sc.qz.ok{background:var(--green);color:#fff}.wk .sc.qz.no{background:var(--red);color:#fff}
+.adm{display:inline-block;margin-right:6px;white-space:nowrap;font-size:13px}.adm b{color:var(--soft)}
+@media (max-width:520px){.qname{font-size:16px;padding:8px}.qgrid{gap:8px}}
 </style>
 </head>
 <body>
 <div class="flag"></div>
 <main id="app"><h1>Una frase al giorno</h1><p class="sub">Loading...</p></main>
-<footer class="copy">&copy; 2026 Venturini Chaos</footer>
+<footer class="copy">&copy; 2026 Venturini Chaos<a href="#credits" id="credl">Picture credits</a></footer>
 <div class="conf" id="conf"></div>
-<script type="application/json" id="state">{"version": 1, "settings": {"passMark": 0.8, "retypeTimes": 3, "weeksPerMonth": 4, "strictness": [{"fromWeek": 1, "letters": 2}]}, "learners": [], "progress": {}, "backend": {"url": "https://bwhribshxpkuaclybcvh.supabase.co", "key": "sb_publishable_LJVdKvtgSzul1a_KU99H-Q_kcyKs-1W", "email": "family@swoppee.ai"}}</script>
+<script type="application/json" id="state">{"version": 1, "settings": {"passMark": 0.8, "retypeTimes": 3, "weeksPerMonth": 4, "strictness": [{"fromWeek": 1, "letters": 2}]}, "learners": [], "progress": {}, "backend": {"url": "https://bwhribshxpkuaclybcvh.supabase.co", "key": "sb_publishable_LJVdKvtgSzul1a_KU99H-Q_kcyKs-1W", "email": "family@swoppee.ai"}, "quiz": {"items": {"colosseo": {"category": "Monument", "it": "Colosseo", "en": "Colosseum", "hint": "Giant ancient Roman arena", "fact": "About 2,000 years old (years). Gladiators fought here in front of tens of thousands of people.", "image": "quiz-images/colosseo.jpg", "credit": {"credit_line": "Debashritaiitmandi, CC BY-SA 4.0, via Wikimedia Commons", "page_url": "https://commons.wikimedia.org/wiki/File:Colosseum_Rome_DSC06208.jpg", "license": "CC BY-SA 4.0", "license_url": "https://creativecommons.org/licenses/by-sa/4.0"}}, "san_pietro": {"category": "Monument", "it": "Basilica di San Pietro", "en": "St Peter's Basilica", "hint": "The Pope's huge church in the Vatican", "fact": "One of the biggest churches in the world. The Pope lives right next door.", "image": "quiz-images/san_pietro.jpg", "credit": {"credit_line": "lafiguradelpadre Congreso, CC BY 2.0, via Wikimedia Commons", "page_url": "https://commons.wikimedia.org/wiki/File:Vatican_City_and_St._Peter_Square_evening_twilight_aerial_view.jpg", "license": "CC BY 2.0", "license_url": "https://creativecommons.org/licenses/by/2.0"}}, "pantheon": {"category": "Monument", "it": "Pantheon", "en": "Pantheon", "hint": "Ancient temple with a round hole in the roof", "fact": "The hole in the roof is called the oculus. When it rains, the rain falls inside.", "image": "quiz-images/pantheon.jpg", "credit": {"credit_line": "Wilfredo Rodríguez (Wilfredor), CC0, via Wikimedia Commons", "page_url": "https://commons.wikimedia.org/wiki/File:Pantheon_and_Piazza_della_Rotonda_with_crowds,_Rome.jpg", "license": "CC0", "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"}}, "spagna": {"category": "Monument", "it": "Scalinata di Piazza di Spagna", "en": "Spanish Steps", "hint": "Very wide stairs going up a hill", "fact": "More than 130 steps (steps). You are not allowed to sit and eat on them.", "image": "quiz-images/spagna.jpg", "credit": {"credit_line": "2pi.pl, CC BY 3.0, via Wikimedia Commons", "page_url": "https://commons.wikimedia.org/wiki/File:Spanish_steps_Rome_Italy.jpg", "license": "CC BY 3.0", "license_url": "https://creativecommons.org/licenses/by/3.0"}}, "trevi": {"category": "Monument", "it": "Fontana di Trevi", "en": "Trevi Fountain", "hint": "Big fountain with statues and a coin wish", "fact": "Throw a coin over your shoulder and you will come back to Rome. The coins go to charity.", "image": "quiz-images/trevi.jpg", "credit": {"credit_line": "Diliff, CC BY 3.0, via Wikimedia Commons", "page_url": "https://commons.wikimedia.org/wiki/File:Trevi_Fountain,_Rome,_Italy_2_-_May_2007.jpg", "license": "CC BY 3.0", "license_url": "https://creativecommons.org/licenses/by/3.0"}}, "margherita": {"category": "Food", "it": "Pizza margherita", "en": "Pizza margherita", "hint": "Tomato, mozzarella and basil", "fact": "Red tomato, white mozzarella, green basil: the colors of the Italian flag.", "image": "quiz-images/margherita.jpg", "credit": {"credit_line": "Bex.Walton, CC BY 2.0, via Flickr", "page_url": "https://www.flickr.com/photos/7831824@N04/28662554123", "license": "CC BY 2.0", "license_url": "https://creativecommons.org/licenses/by/2.0/"}}, "napoletana": {"category": "Food", "it": "Pizza napoletana", "en": "Pizza napoletana (Roman style)", "hint": "In Rome: tomato, mozzarella and anchovies", "fact": "In Rome \"napoletana\" means pizza with anchovies. In Naples the same word means something else.", "image": "quiz-images/napoletana.jpg", "credit": {"credit_line": "Tobselo, CC BY-SA 3.0, via Wikimedia Commons", "page_url": "https://commons.wikimedia.org/wiki/File:Sardellenpizza.JPG", "license": "CC BY-SA 3.0", "license_url": "https://creativecommons.org/licenses/by-sa/3.0"}}, "capricciosa": {"category": "Food", "it": "Pizza capricciosa", "en": "Pizza capricciosa", "hint": "Ham, mushrooms, artichokes and olives", "fact": "\"Capricciosa\" means whimsical: it has a bit of everything on top.", "image": "quiz-images/capricciosa.jpg", "credit": {"credit_line": "Gerda Arendt, CC BY-SA 4.0, via Wikimedia Commons", "page_url": "https://commons.wikimedia.org/wiki/File:Pizza_capricciosa,_Munich.jpg", "license": "CC BY-SA 4.0", "license_url": "https://creativecommons.org/licenses/by-sa/4.0"}}, "marinara": {"category": "Food", "it": "Pizza marinara", "en": "Pizza marinara", "hint": "Tomato, garlic and oregano, no cheese", "fact": "The only pizza on the list with no cheese at all.", "image": "quiz-images/marinara.jpg", "credit": {"credit_line": "Psychs, CC BY-SA 2.0, via Flickr", "page_url": "https://www.flickr.com/photos/87224403@N00/5484092432", "license": "CC BY-SA 2.0", "license_url": "https://creativecommons.org/licenses/by-sa/2.0/"}}, "quattro_stagioni": {"category": "Food", "it": "Pizza quattro stagioni", "en": "Pizza four seasons", "hint": "Four parts, one for each season", "fact": "\"Quattro stagioni\" means four seasons: winter, spring, summer and autumn.", "image": "quiz-images/quattro_stagioni.jpg", "credit": {"credit_line": "Xocolatl, Public domain, via Wikimedia Commons", "page_url": "https://commons.wikimedia.org/wiki/File:Pizza_Quattro_Stagioni.jpg", "license": "Public domain", "license_url": "No license needed (public domain)"}}, "taglio_patate": {"category": "Food", "it": "Pizza al taglio con le patate", "en": "Roman pizza by the slice with potatoes", "hint": "Square slice of white pizza with thin potato slices", "fact": "\"Al taglio\" means \"by the cut\": you say how big a piece you want and pay by weight.", "image": "quiz-images/taglio_patate.jpg", "credit": {"credit_line": "Family photo", "page_url": "Family photo, no web source", "license": "Family photo, owned by the family (Q68 a)", "license_url": "Not applicable (own photo)"}}, "taglio_bianca": {"category": "Food", "it": "Pizza bianca", "en": "Roman white pizza (focaccia)", "hint": "Plain pizza with olive oil and salt, no topping", "fact": "Romans love it plain, or cut open and filled with mortadella: \"pizza e mortazza\".", "image": "quiz-images/taglio_bianca.jpg", "credit": {"credit_line": "Family photo", "page_url": "Family photo, no web source", "license": "Family photo, owned by the family (assumed, told Paolo 2026-12-11)", "license_url": "Not applicable (own photo)"}}, "taglio_ripiena": {"category": "Food", "it": "Pizza ripiena", "en": "Stuffed pizza by the slice", "hint": "Pizza slice filled with ham and cheese", "fact": "Wrong-answer item only; no question of its own in weeks 1 to 4.", "image": "quiz-images/taglio_ripiena.jpg", "credit": {"credit_line": "Family photo", "page_url": "Family photo, no web source", "license": "Family photo, owned by the family (Q68 a)", "license_url": "Not applicable (own photo)"}}, "taglio_margherita": {"category": "Food", "it": "Pizza al taglio margherita", "en": "Margherita by the slice", "hint": "Square slice with tomato and mozzarella", "fact": "Wrong-answer item only; no question of its own in weeks 1 to 4.", "image": "quiz-images/taglio_margherita.jpg", "credit": {"credit_line": "Family photo", "page_url": "Family photo, no web source", "license": "Family photo, owned by the family (Q68 a)", "license_url": "Not applicable (own photo)"}}, "taglio_fiori": {"category": "Food", "it": "Pizza al taglio con i fiori di zucca", "en": "Pizza by the slice with zucchini flowers", "hint": "Square slice topped with zucchini flowers", "fact": "Wrong-answer item only; no question of its own in weeks 1 to 4.", "image": "quiz-images/taglio_fiori.jpg", "credit": {"credit_line": "Family photo", "page_url": "Family photo, no web source", "license": "Family photo, owned by the family (Q68 a)", "license_url": "Not applicable (own photo)"}}, "suppli": {"category": "Food", "it": "Supplì", "en": "Supplì", "hint": "Fried rice ball with mozzarella inside", "fact": "Bite it and the cheese stretches like a phone cord: that is a \"supplì al telefono\".", "image": "quiz-images/suppli.jpg", "credit": {"credit_line": "FrederikBianko, CC BY-SA 3.0, via Wikimedia Commons", "page_url": "https://commons.wikimedia.org/wiki/File:Vari_Suppl%C3%AC.JPG", "license": "CC BY-SA 3.0", "license_url": "https://creativecommons.org/licenses/by-sa/3.0"}}, "caprese": {"category": "Food", "it": "Insalata caprese", "en": "Caprese salad", "hint": "Tomato, mozzarella and basil salad", "fact": "It comes from the island of Capri. Same colors as the Italian flag.", "image": "quiz-images/caprese.jpg", "credit": {"credit_line": "Rainer Zenz, CC BY-SA 3.0, via Wikimedia Commons", "page_url": "https://commons.wikimedia.org/wiki/File:Caprese-1.jpg", "license": "CC BY-SA 3.0", "license_url": "http://creativecommons.org/licenses/by-sa/3.0/"}}, "prosciutto_melone": {"category": "Food", "it": "Prosciutto e melone", "en": "Ham and melon", "hint": "Thin ham on slices of melon", "fact": "Salty ham and sweet melon together: a summer favorite.", "image": "quiz-images/prosciutto_melone.jpg", "credit": {"credit_line": "Peter Forster, CC BY-SA 2.0, via Wikimedia Commons", "page_url": "https://commons.wikimedia.org/wiki/File:Prosciutto_di_Parma_e_melone.jpg", "license": "CC BY-SA 2.0", "license_url": "https://creativecommons.org/licenses/by-sa/2.0"}}, "carbonara": {"category": "Food", "it": "Rigatoni alla carbonara", "en": "Rigatoni carbonara", "hint": "Pasta tubes with egg, cheese and crispy pork", "fact": "A real Roman carbonara has no cream: just egg, pecorino cheese, guanciale and pepper.", "image": "quiz-images/carbonara.jpg", "credit": {"credit_line": "philip.mallis, CC BY-SA 2.0, via Wikimedia Commons", "page_url": "https://commons.wikimedia.org/wiki/File:Carbonara,_Ostia_Antica.jpg", "license": "CC BY-SA 2.0", "license_url": "https://creativecommons.org/licenses/by-sa/2.0"}}, "vongole": {"category": "Food", "it": "Spaghetti alle vongole", "en": "Spaghetti with clams", "hint": "Spaghetti with little clams in their shells", "fact": "\"Vongole\" are clams. You eat them out of the shell.", "image": "quiz-images/vongole.jpg", "credit": {"credit_line": "Irureta, CC BY-SA 3.0, via Wikimedia Commons", "page_url": "https://commons.wikimedia.org/wiki/File:Spaghetti_alle_vongole_napolitano.JPG", "license": "CC BY-SA 3.0", "license_url": "https://creativecommons.org/licenses/by-sa/3.0"}}, "cacio_pepe": {"category": "Food", "it": "Spaghetti cacio e pepe", "en": "Spaghetti cacio e pepe", "hint": "Spaghetti with pecorino cheese and black pepper", "fact": "Wrong-answer item only (Q38 a); no question of its own in weeks 1 to 4.", "image": "quiz-images/cacio_pepe.jpg", "credit": {"credit_line": "Der Zahir, CC BY-SA 4.0, via Wikimedia Commons", "page_url": "https://commons.wikimedia.org/wiki/File:Spaghetti_cacio_e_pepe_(creamy_as_it_should_be).jpg", "license": "CC BY-SA 4.0", "license_url": "https://creativecommons.org/licenses/by-sa/4.0"}}, "bruschetta": {"category": "Food", "it": "Bruschetta", "en": "Bruschetta", "hint": "Toasted bread with tomato and olive oil", "fact": "Wrong-answer item only (Q38 a); no question of its own in weeks 1 to 4.", "image": "quiz-images/bruschetta.jpg", "credit": {"credit_line": "Michael_Spencer, CC BY 2.0, via Wikimedia Commons", "page_url": "https://commons.wikimedia.org/wiki/File:Tomato_Bruschetta.jpg", "license": "CC BY 2.0", "license_url": "https://creativecommons.org/licenses/by/2.0"}}, "amatriciana": {"category": "Food", "it": "Bucatini all'amatriciana", "en": "Bucatini amatriciana", "hint": "Long hollow pasta with tomato and crispy pork", "fact": "Bucatini are like spaghetti with a tiny hole down the middle. Amatriciana comes from the town of Amatrice.", "image": "quiz-images/amatriciana.jpg", "credit": {"credit_line": "stu_spivack, CC BY-SA 2.0, via Wikimedia Commons", "page_url": "https://commons.wikimedia.org/wiki/File:Bucatini_(amatriciana_rossa).jpg", "license": "CC BY-SA 2.0", "license_url": "https://creativecommons.org/licenses/by-sa/2.0"}}}, "questions": [{"id": "quiz-w1-d1", "w": 1, "d": 1, "item": "colosseo", "form": "N2P", "wrong": ["pantheon", "san_pietro", "trevi"], "n2p": {"en": "Which one is the Colosseum?", "it": "Qual è il Colosseo?"}, "p2n": {"en": "What place is this?", "it": "Che posto è questo?"}}, {"id": "quiz-w1-d2", "w": 1, "d": 2, "item": "margherita", "form": "N2P", "wrong": ["marinara", "capricciosa", "quattro_stagioni"], "n2p": {"en": "Which one is pizza margherita?", "it": "Qual è la pizza margherita?"}, "p2n": {"en": "What dish is this?", "it": "Che piatto è questo?"}}, {"id": "quiz-w1-d3", "w": 1, "d": 3, "item": "trevi", "form": "N2P", "wrong": ["colosseo", "pantheon", "san_pietro"], "n2p": {"en": "Which one is the Trevi Fountain?", "it": "Qual è la Fontana di Trevi?"}, "p2n": {"en": "What place is this?", "it": "Che posto è questo?"}}, {"id": "quiz-w1-d4", "w": 1, "d": 4, "item": "suppli", "form": "N2P", "wrong": ["caprese", "prosciutto_melone", "bruschetta"], "n2p": {"en": "Which one is Supplì?", "it": "Qual è il supplì?"}, "p2n": {"en": "What dish is this?", "it": "Che piatto è questo?"}}, {"id": "quiz-w1-d5", "w": 1, "d": 5, "item": "san_pietro", "form": "N2P", "wrong": ["colosseo", "pantheon", "trevi"], "n2p": {"en": "Which one is the St Peter's Basilica?", "it": "Qual è la Basilica di San Pietro?"}, "p2n": {"en": "What place is this?", "it": "Che posto è questo?"}}, {"id": "quiz-w1-d6", "w": 1, "d": 6, "item": "carbonara", "form": "N2P", "wrong": ["vongole", "amatriciana", "cacio_pepe"], "n2p": {"en": "Which one is rigatoni alla carbonara?", "it": "Quali sono i rigatoni alla carbonara?"}, "p2n": {"en": "What dish is this?", "it": "Che piatto è questo?"}}, {"id": "quiz-w1-d7", "w": 1, "d": 7, "item": "pantheon", "form": "N2P", "wrong": ["san_pietro", "colosseo", "trevi"], "n2p": {"en": "Which one is the Pantheon?", "it": "Qual è il Pantheon?"}, "p2n": {"en": "What place is this?", "it": "Che posto è questo?"}}, {"id": "quiz-w2-d1", "w": 2, "d": 1, "item": "spagna", "form": "N2P", "wrong": ["trevi", "pantheon", "colosseo"], "n2p": {"en": "Which one is the Spanish Steps?", "it": "Qual è la Scalinata di Piazza di Spagna?"}, "p2n": {"en": "What place is this?", "it": "Che posto è questo?"}}, {"id": "quiz-w2-d2", "w": 2, "d": 2, "item": "marinara", "form": "N2P", "wrong": ["margherita", "capricciosa", "quattro_stagioni"], "n2p": {"en": "Which one is pizza marinara?", "it": "Qual è la pizza marinara?"}, "p2n": {"en": "What dish is this?", "it": "Che piatto è questo?"}}, {"id": "quiz-w2-d3", "w": 2, "d": 3, "item": "caprese", "form": "N2P", "wrong": ["prosciutto_melone", "suppli", "bruschetta"], "n2p": {"en": "Which one is insalata caprese?", "it": "Qual è l'insalata caprese?"}, "p2n": {"en": "What dish is this?", "it": "Che piatto è questo?"}}, {"id": "quiz-w2-d4", "w": 2, "d": 4, "item": "amatriciana", "form": "N2P", "wrong": ["carbonara", "vongole", "cacio_pepe"], "n2p": {"en": "Which one is bucatini all'amatriciana?", "it": "Quali sono i bucatini all'amatriciana?"}, "p2n": {"en": "What dish is this?", "it": "Che piatto è questo?"}}, {"id": "quiz-w2-d5", "w": 2, "d": 5, "item": "prosciutto_melone", "form": "N2P", "wrong": ["caprese", "suppli", "bruschetta"], "n2p": {"en": "Which one is prosciutto e melone?", "it": "Qual è il prosciutto e melone?"}, "p2n": {"en": "What dish is this?", "it": "Che piatto è questo?"}}, {"id": "quiz-w2-d6", "w": 2, "d": 6, "item": "taglio_patate", "form": "N2P", "wrong": ["taglio_ripiena", "taglio_margherita", "taglio_fiori"], "n2p": {"en": "Which one is pizza al taglio con le patate?", "it": "Qual è la pizza al taglio con le patate?"}, "p2n": {"en": "What dish is this?", "it": "Che piatto è questo?"}}, {"id": "quiz-w2-d7", "w": 2, "d": 7, "item": "vongole", "form": "N2P", "wrong": ["carbonara", "amatriciana", "cacio_pepe"], "n2p": {"en": "Which one is spaghetti alle vongole?", "it": "Quali sono gli spaghetti alle vongole?"}, "p2n": {"en": "What dish is this?", "it": "Che piatto è questo?"}}, {"id": "quiz-w3-d1", "w": 3, "d": 1, "item": "colosseo", "form": "P2N", "wrong": ["pantheon", "san_pietro", "spagna"], "n2p": {"en": "Which one is the Colosseum?", "it": "Qual è il Colosseo?"}, "p2n": {"en": "What place is this?", "it": "Che posto è questo?"}}, {"id": "quiz-w3-d2", "w": 3, "d": 2, "item": "capricciosa", "form": "N2P", "wrong": ["margherita", "marinara", "quattro_stagioni"], "n2p": {"en": "Which one is pizza capricciosa?", "it": "Qual è la pizza capricciosa?"}, "p2n": {"en": "What dish is this?", "it": "Che piatto è questo?"}}, {"id": "quiz-w3-d3", "w": 3, "d": 3, "item": "trevi", "form": "P2N", "wrong": ["spagna", "pantheon", "colosseo"], "n2p": {"en": "Which one is the Trevi Fountain?", "it": "Qual è la Fontana di Trevi?"}, "p2n": {"en": "What place is this?", "it": "Che posto è questo?"}}, {"id": "quiz-w3-d4", "w": 3, "d": 4, "item": "quattro_stagioni", "form": "N2P", "wrong": ["capricciosa", "margherita", "marinara"], "n2p": {"en": "Which one is pizza quattro stagioni?", "it": "Qual è la pizza quattro stagioni?"}, "p2n": {"en": "What dish is this?", "it": "Che piatto è questo?"}}, {"id": "quiz-w3-d5", "w": 3, "d": 5, "item": "margherita", "form": "P2N", "wrong": ["marinara", "capricciosa", "quattro_stagioni"], "n2p": {"en": "Which one is pizza margherita?", "it": "Qual è la pizza margherita?"}, "p2n": {"en": "What dish is this?", "it": "Che piatto è questo?"}}, {"id": "quiz-w3-d6", "w": 3, "d": 6, "item": "napoletana", "form": "N2P", "wrong": ["margherita", "marinara", "capricciosa"], "n2p": {"en": "Which one is pizza napoletana?", "it": "Qual è la pizza napoletana?"}, "p2n": {"en": "What dish is this?", "it": "Che piatto è questo?"}}, {"id": "quiz-w3-d7", "w": 3, "d": 7, "item": "suppli", "form": "P2N", "wrong": ["caprese", "prosciutto_melone", "bruschetta"], "n2p": {"en": "Which one is Supplì?", "it": "Qual è il supplì?"}, "p2n": {"en": "What dish is this?", "it": "Che piatto è questo?"}}, {"id": "quiz-w4-d1", "w": 4, "d": 1, "item": "san_pietro", "form": "P2N", "wrong": ["pantheon", "colosseo", "trevi"], "n2p": {"en": "Which one is the St Peter's Basilica?", "it": "Qual è la Basilica di San Pietro?"}, "p2n": {"en": "What place is this?", "it": "Che posto è questo?"}}, {"id": "quiz-w4-d2", "w": 4, "d": 2, "item": "carbonara", "form": "P2N", "wrong": ["amatriciana", "vongole", "cacio_pepe"], "n2p": {"en": "Which one is rigatoni alla carbonara?", "it": "Quali sono i rigatoni alla carbonara?"}, "p2n": {"en": "What dish is this?", "it": "Che piatto è questo?"}}, {"id": "quiz-w4-d3", "w": 4, "d": 3, "item": "pantheon", "form": "P2N", "wrong": ["san_pietro", "colosseo", "spagna"], "n2p": {"en": "Which one is the Pantheon?", "it": "Qual è il Pantheon?"}, "p2n": {"en": "What place is this?", "it": "Che posto è questo?"}}, {"id": "quiz-w4-d4", "w": 4, "d": 4, "item": "spagna", "form": "P2N", "wrong": ["trevi", "san_pietro", "pantheon"], "n2p": {"en": "Which one is the Spanish Steps?", "it": "Qual è la Scalinata di Piazza di Spagna?"}, "p2n": {"en": "What place is this?", "it": "Che posto è questo?"}}, {"id": "quiz-w4-d5", "w": 4, "d": 5, "item": "amatriciana", "form": "P2N", "wrong": ["carbonara", "vongole", "cacio_pepe"], "n2p": {"en": "Which one is bucatini all'amatriciana?", "it": "Quali sono i bucatini all'amatriciana?"}, "p2n": {"en": "What dish is this?", "it": "Che piatto è questo?"}}, {"id": "quiz-w4-d6", "w": 4, "d": 6, "item": "taglio_bianca", "form": "N2P", "wrong": ["taglio_patate", "taglio_margherita", "taglio_ripiena"], "n2p": {"en": "Which one is pizza bianca?", "it": "Qual è la pizza bianca?"}, "p2n": {"en": "What dish is this?", "it": "Che piatto è questo?"}}, {"id": "quiz-w4-d7", "w": 4, "d": 7, "item": "marinara", "form": "P2N", "wrong": ["margherita", "napoletana", "capricciosa"], "n2p": {"en": "Which one is pizza marinara?", "it": "Qual è la pizza marinara?"}, "p2n": {"en": "What dish is this?", "it": "Che piatto è questo?"}}]}}</script>
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -181,8 +221,12 @@ async function save(){
   } catch(e){ /* offline: this device keeps its copy and retries on the next action */ }
 }
 function loadScript(src){ return new Promise((ok, no) => { const t = document.createElement('script'); t.src = src; t.onload = ok; t.onerror = no; document.head.appendChild(t); }); }
+/* Rule (Paolo 2026-12-11): learner sentences never show a final full stop, in English or Italian (question and exclamation marks stay; an ellipsis stays).
+   Applied once when the sentences load, so every screen, the voice and the playback use the same text. */
+const noDot = x => String(x).replace(/([^.])\.\s*$/, '$1');
+function noDots(){ (S.learners || []).forEach(l => (l.sentences || []).forEach(s => { s.en = noDot(s.en); s.it = noDot(s.it); if (s.alt) s.alt = s.alt.map(noDot); })); }
 async function boot(){
-  if (!CFG) { mergeLocal(); return start(); }
+  if (!CFG) { noDots(); mergeLocal(); return start(); }
   try { await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js'); }
   catch(e){ app.innerHTML = '<h1>Una frase al giorno</h1><p class="sub">Cannot reach the internet right now. Try again in a moment.</p>'; return; }
   sb = window.supabase.createClient(CFG.url, CFG.key, {auth: {persistSession: true, autoRefreshToken: true}});
@@ -212,7 +256,7 @@ async function loadAll(){
   S.learners = l.data.map(x => ({id: x.id, name: x.name, theme: x.theme, strictness: x.strictness || undefined,
     sentences: s.data.filter(r => r.learner_id === x.id).map(r => ({id: r.id, w: r.week, en: r.en, it: r.it, alt: r.alt || []}))}));
   S.progress = {}; p.data.forEach(r => { S.progress[r.learner_id] = r.data; });
-  mergeLocal(); start();
+  noDots(); mergeLocal(); start();
 }
 let tts = null;
 if (window.claude && window.claude.use) window.claude.use('tts').then(t => { tts = t; }).catch(() => {});
@@ -324,9 +368,11 @@ function weekMap(l, p){
     const score = last ? '<span class="sc ' + (last.score / last.total >= PASS() ? 'ok' : 'no') + '"><span class="lx">Last exam </span>' + Math.round(last.score / last.total * 100) + '%</span>' : '';
     const st = w < p.week ? 'done' : w === p.week ? 'now' : 'next';
     /* stella corner (Paolo 2026-12-11): this week's exam passed in a calendar week with all 7 practice days done = the stella was earned */
-    const won = (p.exams || []).some(e => e.week === w && e.score / e.total >= PASS() && calWeek(e.date).every(d => p.days[d]));
+    const won = (p.exams || []).some(e => e.week === w && e.score / e.total >= PASS() && calWeek(e.date).every(d => dayDone(p, d)) && examsPassedIn(p, calWeek(e.date)));
+    const qt = qprog(p).tests.filter(e => e.week === w), ql = qt[qt.length - 1], qfails = qt.filter(e => e.type === 'week' && e.score / e.total < PASS()).length;
+    const qscore = ql ? '<span class="sc qz ' + (ql.score / ql.total >= PASS() ? 'ok' : 'no') + '">Quiz ' + Math.round(ql.score / ql.total * 100) + '%</span>' : '';
     const sub = st === 'done' ? 'Done' : st === 'now' ? (p.mode === 'monthly' ? 'Monthly exam' : p.mode === 'review' ? 'Review' : '') : '';
-    return '<button type="button" class="wk ' + st + '" data-w="' + w + '"' + (have.has(w) ? '' : ' disabled') + '>' + (won ? MINISTAR : '') + score + '<b>Week ' + w + '</b>' + (sub ? '<span>' + sub + '</span>' : '') + (fails ? '<span class="rep">Repeated ' + fails + (fails > 1 ? ' times' : ' time') + '</span>' : '') + '</button>';
+    return '<button type="button" class="wk ' + st + '" data-w="' + w + '"' + (have.has(w) ? '' : ' disabled') + '>' + (won ? MINISTAR : '') + score + '<b>Week ' + w + '</b>' + (sub ? '<span>' + sub + '</span>' : '') + qscore + (fails ? '<span class="rep">Repeated ' + fails + (fails > 1 ? ' times' : ' time') + '</span>' : '') + (qfails ? '<span class="rep">Quiz repeated ' + qfails + (qfails > 1 ? ' times' : ' time') + '</span>' : '') + '</button>';
   }).join('') + '</div>';
 }
 function aheadNext(l, p){
@@ -384,13 +430,52 @@ function chime(good){
 const CHEERS = ['Bravissimo!', 'Perfetto!', 'Grande!', 'Fantastico!', 'Evviva!', 'Che forza!'];
 const cheer = id => { const c = CHEERS[Math.floor(Math.random() * CHEERS.length)]; return ['virginia', 'lynn', 'rita', 'zaia'].includes(id) ? c.replace('Bravissimo', 'Bravissima') : c; };
 
+
+/* ---------- Italy picture quiz (spec v1.4; Q20 a, Q21 a, Q22 b, Q24 a) ----------
+   One picture question a day, its own week counter per learner, a 7-question test on Friday, a 28-question test in weeks 4, 8, 12.
+   Progress lives inside the learner's progress record: p.quiz = {week, weekStart, mode, days: {date: {q, right}}, tests: [...], review: [], unlocked} */
+const QZ = S.quiz || {items: {}, questions: []};
+const QIMG = /\/admin\/?$/.test(location.pathname) ? '../' : '';
+const qimg = it => QIMG + QZ.items[it].image;
+const qWeekQs = w => QZ.questions.filter(x => x.w === w).sort((a, b) => a.d - b.d);
+const qById = id => QZ.questions.find(x => x.id === id);
+function qprog(p){
+  if (!p.quiz) { const sat = calWeek()[0]; p.quiz = {week: 1, weekStart: p.weekStart > sat ? p.weekStart : sat, mode: 'week', days: {}, tests: [], review: [], unlocked: false}; }
+  return p.quiz;
+}
+const qDay = q => Math.min(7, Math.max(1, daysBetween(q.weekStart, today()) + 1));
+/* question of the day (day 1 = Saturday), or null when no questions are loaded for this quiz week yet */
+function qToday(p){
+  const q = qprog(p), d = qDay(q);
+  if (q.mode === 'review') { const r = q.review.map(qById).filter(Boolean); return r.length ? r[(d - 1) % r.length] : null; }
+  return qWeekQs(q.week).find(x => x.d === d) || null;
+}
+const qMonthWeek = q => q.mode === 'week' && q.week % WPM() === 0;
+const qTestType = q => q.mode === 'review' || qMonthWeek(q) ? 'month' : 'week';
+function qTestSet(q){
+  if (qTestType(q) === 'week') return qWeekQs(q.week);
+  let out = []; for (let w = Math.max(1, q.week - WPM() + 1); w <= q.week; w++) out = out.concat(qWeekQs(w));
+  return out;
+}
+/* the test opens on Friday after the question of the day (or when a grown-up opens it) */
+function qTestReady(p){ const q = qprog(p); return qTestSet(q).length > 0 && (q.unlocked || (daysBetween(q.weekStart, today()) >= 6 && !!q.days[today()])); }
+/* Q20 a: a practice day counts only with both the sentence and the quiz question; when no quiz question is loaded, the sentence alone counts */
+const quizOk = (p, d) => !!qprog(p).days[d] || !qToday(p);
+const dayDone = (p, d) => !!p.days[d] && quizOk(p, d);
+/* Q24 a: the last 10% needs both the sentence exam and the quiz test passed in that Saturday to Friday week */
+function examsPassedIn(p, wk){
+  const sent = (p.exams || []).some(x => wk.includes(x.date) && x.score / x.total >= PASS());
+  const q = qprog(p), quiz = q.tests.some(x => wk.includes(x.date) && x.score / x.total >= PASS()) || !qToday(p);
+  return sent && quiz;
+}
+
 /* ---------- screens ---------- */
 /* Stella bar (Q17 b): this calendar week, Saturday to Friday. Each day with the daily practice finished adds 90/7 % (7 days = 90%);
    a weekly or monthly exam passed this week adds the last 10%. 100% = stella. */
 function stellaBar(p){
   const wk = calWeek();
-  const n = p ? wk.filter(d => p.days[d]).length : 0;
-  const exam = !!p && (p.exams || []).some(x => wk.includes(x.date) && x.score / x.total >= PASS());
+  const n = p ? wk.filter(d => dayDone(p, d)).length : 0;
+  const exam = !!p && examsPassedIn(p, wk);
   const pct = Math.round(n / 7 * 90 + (exam ? 10 : 0));
   return '<span class="sbar" role="progressbar" aria-label="Weekly STELLA" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><span class="bar"><i style="width:' + pct + '%"><b>' + pct + '%</b></i>' + (pct ? '' : '<b class="zero">0%</b>') + '</span></span>';
 }
@@ -399,14 +484,14 @@ function stellaBar(p){
    A day practised more than once keeps its best result. */
 function dotState(p, d, t){
   if (!p || d > t) return 'w';
-  if (!p.days[d]) return d < t && d >= (p.started || p.weekStart) ? 'r' : 'w';
+  if (!dayDone(p, d)) return d < t && d >= (p.started || p.weekStart) ? 'r' : 'w';
   const s = (p.dayScore || {})[d];
   if (s === undefined || s >= 1) return 'g';
   return s >= 0.7 ? 'y' : 'r';
 }
 /* Updates: phones and tablets keep pages open for days, so check for a newer version when the app comes back into view
    and reload it on the home screen only (never in the middle of a practice or exam). */
-const BUILD = '20261211171459';
+const BUILD = '20261211175703';
 let newer = false;
 async function checkUpdate(){
   if (!/^https?:/.test(location.protocol) || newer) return;
@@ -438,24 +523,46 @@ function home(){
 
 function menu(id){
   const l = learner(id), p = prog(id), set = practiceSet(l, p), t = today();
-  const doneToday = !!p.days[t];
+  const doneToday = dayDone(p, t), sentDone = !!p.days[t];
   const label = p.mode === 'monthly' ? 'Monthly exam time' : p.mode === 'review' ? 'Review week, day ' + dayOfWeek(p) + ' of 7' : 'Week ' + p.week + ', day ' + dayOfWeek(p) + ' of 7';
   const examName = p.mode === 'week' && !monthWeek(p) ? 'Weekly exam' : 'Monthly exam';
   const examN = examSet(l, p).length;
   const noSentences = set.length === 0;
   app.innerHTML = '<div class="top"><div><h1 class="hi">Ciao ' + esc(l.name) + '!' + me(id).replace('class="me"', 'class="me inh"') + '</h1>' + (p.mode === 'week' ? '' : '<p class="sub">' + esc(label) + '</p>') + '</div><button class="ghost" id="back">Home</button></div>' + weekMap(l, p) +
-    '<div class="panel"><div class="wkrow"><span class="wkpill">Week ' + p.week + '</span>' + stellaBar(p) + '</div>' + (doneToday ? STAR + '<h2 style="text-align:center">Today is done! You are one day closer to your weekly STELLA</h2>' : (noSentences ? '<p class="sub">New sentences are coming soon. Ask Papà!</p>' : '')) +
-    '<div class="row" style="margin-top:16px">' + (noSentences ? '' : '<button class="go" id="prac" data-n="' + set.length + '">' + (doneToday ? 'Practise again' : 'Go') + '</button>') +
-    (doneToday && aheadNext(l, p) >= 0 ? '<button class="ghost" id="ahead">Learn the next sentence (' + (aheadNext(l, p) + 1) + ' of ' + weekIdx(l, p.week).length + ')</button>' : '') +
+    '<div class="duo"><div class="panel"><div class="wkrow"><span class="wkpill">Week ' + p.week + '</span>' + stellaBar(p) + '</div>' + (doneToday ? STAR + '<h2 style="text-align:center">Today is done! You are one day closer to your weekly STELLA</h2>' : sentDone ? '<h2 style="text-align:center">Now the Italy question!</h2>' : (noSentences ? '<p class="sub">New sentences are coming soon. Ask Papà!</p>' : '')) +
+    '<div class="row" style="margin-top:16px">' + (noSentences ? '' : '<button class="go" id="prac" data-n="' + set.length + '">' + (sentDone ? 'Practise again' : 'Go') + '</button>') +
+    (sentDone && aheadNext(l, p) >= 0 ? '<button class="ghost" id="ahead">Learn the next sentence (' + (aheadNext(l, p) + 1) + ' of ' + weekIdx(l, p.week).length + ')</button>' : '') +
     (examReady(p) && examN ? '<button class="go red" id="exam">' + examName + ' (' + examN + ' sentences)</button>' : '') + '</div>' +
-    '</div>' +
-    (p.exams.length ? '<div class="panel"><h3>My exams</h3><table class="stack"><thead><tr><th>Date</th><th>Exam</th><th>Score</th></tr></thead><tbody>' +
-      p.exams.slice(-6).reverse().map(e => '<tr><td>' + esc(e.date) + '</td><td>' + esc((e.type === 'week' ? 'Weekly, week ' : 'Monthly, to week ') + e.week) + '</td><td>' + Math.round(e.score / e.total * 100) + '% (' + e.score + ' of ' + e.total + ' sentences) ' + (e.score / e.total >= PASS() ? '<span class="pill">Passed</span>' : '<span class="pill r">Try again</span>') + '</td></tr>').join('') + '</tbody></table></div>' : '');
+    '</div>' + quizPanel(id) + '</div>' +
+    (p.exams.length || qprog(p).tests.length ? '<div class="panel"><h3>My exams</h3><table class="stack"><thead><tr><th>Date</th><th>Exam</th><th>Score</th></tr></thead><tbody>' +
+      p.exams.map(e => Object.assign({u: 'sentences', k: 'Sentences'}, e)).concat(qprog(p).tests.map(e => Object.assign({u: 'questions', k: 'Italy quiz'}, e))).sort((a, b) => a.date < b.date ? -1 : 1).slice(-6).reverse().map(e => '<tr><td>' + esc(e.date) + '</td><td>' + esc(e.k + ', ' + (e.type === 'week' ? 'weekly, week ' : 'monthly, to week ') + e.week) + '</td><td>' + Math.round(e.score / e.total * 100) + '% (' + e.score + ' of ' + e.total + ' ' + e.u + ') ' + (e.score / e.total >= PASS() ? '<span class="pill">Passed</span>' : '<span class="pill r">Try again</span>') + '</td></tr>').join('') + '</tbody></table></div>' : '');
   $('#back').onclick = home;
   if ($('#prac')) $('#prac').onclick = () => practice(id);
   if ($('#exam')) $('#exam').onclick = () => exam(id);
   if ($('#ahead')) $('#ahead').onclick = () => ahead(id);
-  app.querySelectorAll('.wk').forEach(b => b.onclick = () => weekView(id, +b.dataset.w));
+  if ($('#qgo')) $('#qgo').onclick = () => quizDaily(id);
+  if ($('#qagain')) $('#qagain').onclick = () => quizDaily(id, true);
+  if ($('#qtest')) $('#qtest').onclick = () => quizTest(id);
+  app.querySelectorAll('.wk').forEach(b => b.onclick = () => WEEK_CHOICE ? weekChoose(id, +b.dataset.w, b) : weekView(id, +b.dataset.w));
+}
+/* Week box options (Paolo 2026-12-11): Learn = the daily page, Practice test = the week's sentences with unlimited practice and no consequences,
+   Take test = the real exam (stella share if passed, otherwise practise more and take it again). When Take test opens follows Q35 (pending). */
+const WEEK_CHOICE = 'off' === 'on'; /* preview only until Paolo answers Q35 */
+function weekChoose(id, w, btn){
+  const l = learner(id), p = prog(id), old = $('.wkchoose');
+  app.querySelectorAll('.wk.sel').forEach(x => x.classList.remove('sel'));
+  if (old) { const same = +old.dataset.w === w; old.remove(); if (same) return; }
+  btn.classList.add('sel');
+  const cur = w === p.week, ready = cur && examReady(p) && examSet(l, p).length;
+  const box = document.createElement('div'); box.className = 'wkchoose panel'; box.dataset.w = w;
+  box.innerHTML = '<h3>Week ' + w + '</h3><div class="row">' +
+    '<button class="go" id="wlearn">Learn</button><button class="go blue" id="wprac2">Practice test</button>' +
+    '<button class="go red" id="wtest"' + (ready ? '' : ' disabled') + '>Take test</button></div>' +
+    (ready ? '' : '<p class="small" style="margin-top:8px">' + (cur ? 'Take test opens on Friday.' : w < p.week ? 'You already passed this week.' : 'Take test opens when you reach this week.') + '</p>');
+  app.querySelector('.wmap').after(box);
+  $('#wlearn').onclick = () => cur ? (box.remove(), btn.classList.remove('sel'), $('.duo').scrollIntoView({behavior: 'smooth', block: 'start'})) : weekView(id, w);
+  $('#wprac2').onclick = () => weekView(id, w);
+  if (ready) $('#wtest').onclick = () => exam(id);
 }
 
 /* Look at any visible week's sentences, listen, and practise them (Q18 b). Practising another week never marks a day or fills the stella. */
@@ -494,9 +601,12 @@ function intro(id, queue, done, early){
   if (!queue.length) return done();
   const i = queue[0], s = l.sentences[i];
   app.innerHTML = '<div class="top"><h2>New sentence!</h2><button class="ghost" id="back">Stop</button></div>' +
-    '<div class="panel">' + me(id) + '<span class="flagp">' + FLAG_EN + '</span><div class="en">' + esc(s.en) + '</div><span class="flagp">' + FLAG_IT + '</span><div class="it" style="margin:12px 0 18px">' + esc(tf(s.it)) + '</div>' +
-    '<div class="row"><button class="say" id="say" aria-label="Listen" title="Listen">' + MEGA + '</button>' + micBtn() + '</div><div id="micfb" class="micfb"></div><p class="sub">Read it, say it out loud, and remember it. Then you will write it.</p>' +
-    '<div class="row" style="margin-top:12px"><button class="go" id="ok">Got it!</button></div></div>';
+    '<div class="panel">' + me(id) + '<div class="steps">' +
+    '<span class="stp">1) Read</span><div class="frow"><span class="flagp">' + FLAG_EN + '</span><div class="en">' + esc(s.en) + '</div></div>' +
+    '<span class="stp">2) Memorize</span><div class="frow"><span class="flagp">' + FLAG_IT + '</span><div class="it">' + esc(tf(s.it)) + '</div></div>' +
+    '<span class="stp">3) Listen</span><div><button class="say" id="say" aria-label="Listen" title="Listen">' + MEGA + '</button></div>' +
+    (SR ? '<span class="stp">4) Repeat</span><div class="reprow">' + micBtn() + '<div id="micfb" class="micfb"></div></div>' : '') +
+    '</div><div class="row" style="margin-top:18px"><button class="go" id="ok">Got it!</button></div></div>';
   $('#back').onclick = () => menu(id);
   $('#say').onclick = () => speak(s.it); wireMic(s);
   $('#ok').onclick = () => { if (!early) p.introduced = Math.max(p.introduced, weekIdx(l, p.week).indexOf(i) + 1); intro(id, queue.slice(1), done, early); };
@@ -532,6 +642,26 @@ const MIC = '<svg class="mega" viewBox="0 0 24 24" aria-hidden="true"><rect x="9
 const micBtn = () => SR ? '<button class="say mic" id="mic" aria-label="Say it, I will check" title="Say it, I will check">' + MIC + '</button>' : '';
 const plainWords = x => String(x).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[’']/g, ' ').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
 function voiceMatch(heard, s){ const h = heard.map(plainWords); return [s.it].concat(s.alt || []).map(plainWords).some(x => h.includes(x)); }
+/* Q34 b (Paolo 2026-12-11): on Try again, the device voice reads back what it heard and the words appear one by one as they are spoken.
+   Word timing comes from the voice's word events; where a voice sends none, a timer reveals the words at speaking pace. */
+function playBack(text, el){
+  const words = text.trim().split(/\s+/).filter(Boolean); if (!el || !words.length) return;
+  el.innerHTML = words.map(w => '<span class="hw">' + esc(w) + '</span>').join(' ');
+  const spans = [...el.querySelectorAll('.hw')]; let shown = 0, timer = null;
+  const show = n => { for (; shown < Math.min(n, spans.length); shown++) spans[shown].classList.add('on'); };
+  const fallback = () => { if (timer) return; timer = setInterval(() => { show(shown + 1); if (shown >= spans.length) clearInterval(timer); }, 420); };
+  if (tts || typeof SpeechSynthesisUtterance === 'undefined') { if (tts) speak(text); show(1); return fallback(); }
+  try {
+    const u = new SpeechSynthesisUtterance(text); u.lang = 'it-IT'; const v = italianVoice(); if (v) u.voice = v; u.rate = .85;
+    const starts = []; let pos = 0; words.forEach(w => { pos = text.indexOf(w, pos); starts.push(pos); pos += w.length; });
+    u.onstart = () => { show(1); setTimeout(() => { if (shown <= 1 && !gotWord) fallback(); }, 700); };
+    let gotWord = false;
+    u.onboundary = e => { if (e.name && e.name !== 'word') return; gotWord = true; show(starts.filter(x => x <= e.charIndex).length); };
+    u.onend = u.onerror = () => { if (gotWord) { if (timer) clearInterval(timer); show(spans.length); } else fallback(); }; /* no word events (or no voice): keep the timer pace */
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
+    setTimeout(() => { if (!shown) { show(1); fallback(); } }, 1500); /* no voice started: still show the words */
+  } catch(e){ show(spans.length); }
+}
 function wireMic(s){
   const b = $('#mic'), fb = $('#micfb'); if (!b || !SR) return;
   b.onclick = () => {
@@ -539,7 +669,9 @@ function wireMic(s){
     const r = new SR(); r.lang = 'it-IT'; r.interimResults = false; r.maxAlternatives = 5;
     b.classList.add('on'); fb.className = 'micfb'; fb.textContent = 'Listening...';
     r.onresult = e => { const heard = [...e.results[0]].map(a => a.transcript); const ok = voiceMatch(heard, s);
-      fb.className = 'micfb ' + (ok ? 'ok' : 'no'); fb.innerHTML = ok ? '&#10003; Bravo! Perfect' : 'Try again. I heard: <i>' + esc(heard[0] || '') + '</i>'; };
+      fb.className = 'micfb ' + (ok ? 'ok' : 'no');
+      if (ok) { fb.innerHTML = '&#10003; Bravo! Perfect'; return; }
+      fb.innerHTML = 'Try again. I heard: <i class="heard"></i>'; playBack(heard[0] || '', fb.querySelector('.heard')); };
     r.onerror = e => { fb.className = 'micfb no'; fb.textContent = e.error === 'not-allowed' || e.error === 'service-not-allowed' ? 'The microphone is off. Ask a grown-up to allow it.' : 'I did not hear you. Try again.'; };
     r.onend = () => { b.classList.remove('on'); if (fb.textContent === 'Listening...') { fb.className = 'micfb no'; fb.textContent = 'I did not hear you. Try again.'; } };
     try { r.start(); } catch(e){ b.classList.remove('on'); }
@@ -548,9 +680,12 @@ function wireMic(s){
 function repeatAloud(id, s, done){
   const voice = canSpeak();
   app.innerHTML = '<div class="top"><span class="pill">Say it out loud</span><button class="ghost" id="back">Stop</button></div>' +
-    '<div class="panel">' + me(id) + '<span class="small">' + esc(s.en) + '</span><div class="it" style="margin:10px 0 16px">' + esc(tf(s.it)) + '</div>' +
-    (voice ? '<div class="row"><button class="say" id="say" aria-label="Listen" title="Listen">' + MEGA + '</button>' + micBtn() + '</div><div id="micfb" class="micfb"></div><p class="sub">Listen, then say it out loud, just like the voice.</p>' : (SR ? '<div class="row">' + micBtn() + '</div><div id="micfb" class="micfb"></div>' : '') + '<p class="sub">Read it out loud, nice and clear.</p>') +
-    '<div class="row" style="margin-top:14px"><button class="go" id="ok">I said it!</button></div></div>';
+    '<div class="panel">' + me(id) + '<div class="steps">' +
+    '<span class="stp">1) Read</span><div class="frow"><span class="flagp">' + FLAG_EN + '</span><div class="en">' + esc(s.en) + '</div></div>' +
+    '<span class="stp">2) Memorize</span><div class="frow"><span class="flagp">' + FLAG_IT + '</span><div class="it">' + esc(tf(s.it)) + '</div></div>' +
+    (voice ? '<span class="stp">3) Listen</span><div><button class="say" id="say" aria-label="Listen" title="Listen">' + MEGA + '</button></div>' : '') +
+    (SR ? '<span class="stp">' + (voice ? '4' : '3') + ') Repeat</span><div class="reprow">' + micBtn() + '<div id="micfb" class="micfb"></div></div>' : '') +
+    '</div><div class="row" style="margin-top:18px"><button class="go" id="ok">Next</button></div></div>';
   $('#back').onclick = () => menu(id);
   if (voice) { $('#say').onclick = () => speak(s.it); speak(s.it); }
   wireMic(s);
@@ -615,11 +750,13 @@ function retype(id, s, done){
 }
 
 async function finishPractice(id, total, mistakes, score){
-  const p = prog(id), t = today(), first = !p.days[t];
+  const p = prog(id), t = today(), first = !dayDone(p, t);
   p.days[t] = true; p.dayScore = p.dayScore || {}; p.dayScore[t] = Math.max(p.dayScore[t] ?? 0, score ?? 1); p.updated = Date.now();
-  app.innerHTML = '<div class="panel" style="text-align:center">' + STAR + '<h2>' + (first ? 'Today is done! You are one day closer to your weekly STELLA' : 'Practice done!') + '</h2><p class="sub">' + total + ' sentence' + (total > 1 ? 's' : '') + ' written perfectly' + (mistakes ? ', after ' + mistakes + ' retry' + (mistakes > 1 ? 's' : '') : ' on the first try') + '.</p><div class="row" style="justify-content:center;margin-top:16px"><button class="go" id="ok">Back</button></div></div>';
+  const quizNext = !quizOk(p, t);
+  app.innerHTML = '<div class="panel" style="text-align:center">' + STAR + '<h2>' + (quizNext ? 'Now the Italy question!' : first ? 'Today is done! You are one day closer to your weekly STELLA' : 'Practice done!') + '</h2><p class="sub">' + total + ' sentence' + (total > 1 ? 's' : '') + ' written perfectly' + (mistakes ? ', after ' + mistakes + ' retry' + (mistakes > 1 ? 's' : '') : ' on the first try') + '.</p><div class="row" style="justify-content:center;margin-top:16px">' + (quizNext ? '<button class="go" id="qnext">Go</button><button class="ghost" id="ok">Back</button>' : '<button class="go" id="ok">Back</button>') + '</div></div>';
   confetti(); chime(true);
   $('#ok').onclick = () => menu(id);
+  if ($('#qnext')) $('#qnext').onclick = () => quizDaily(id);
   await save();
 }
 
@@ -663,17 +800,128 @@ async function finishExam(id, type, score, total, missed){
   await save();
 }
 
+
+/* ---------- Italy quiz screens ---------- */
+function quizPanel(id){
+  const p = prog(id), q = qprog(p), t = today(), qq = qToday(p);
+  const n = calWeek().filter(d => q.days[d]).length;
+  let body;
+  if (!qq) body = '<p class="sub">New Italy questions are coming soon. Ask Papà!</p>';
+  else if (q.days[t]) { const it = QZ.items[qq.item]; body = '<img class="qthumb" src="' + esc(qimg(qq.item)) + '" alt="' + esc(it.en) + '"><p class="qdone">&#10003; ' + esc(tf(it.it)) + '</p><div class="row"><button class="ghost" id="qagain">Play again</button>'; }
+  else body = '<div class="row" style="margin-top:14px"><button class="go" id="qgo">Go</button>';
+  const test = qq && qTestReady(p) ? '<button class="go red" id="qtest">' + (qTestType(q) === 'week' ? 'Weekly quiz test' : 'Monthly quiz test') + ' (' + qTestSet(q).length + ' questions)</button>' : '';
+  return '<div class="panel qpanel"><div class="qhead">' + FLAG_IT + '<h3>Italy quiz</h3>' + (q.week !== p.week || q.mode === 'review' ? '<span class="wkpill">' + (q.mode === 'review' ? 'Quiz review week' : 'Quiz week ' + q.week) + '</span>' : '') + '</div>' +
+    '<p class="small" style="margin:8px 0 0">Quiz days this week: ' + n + ' of 7</p>' + body + (qq ? test + '</div>' : '') + '</div>';
+}
+/* one question on screen. form N2P = name to picture (4 pictures), P2N = picture to name (4 names).
+   Italian only; the question, or the flag button, shows the English (Q22 b). cb(right) after one tap. */
+function quizAsk(id, qq, form, label, cb, keepEn){
+  const it = QZ.items[qq.item], opts = shuffle([qq.item].concat(qq.wrong)), txt = form === 'N2P' ? qq.n2p : qq.p2n;
+  const enOn = !!keepEn;
+  app.innerHTML = '<div class="top"><span class="pill">' + esc(label) + '</span><button class="ghost" id="back">Stop</button></div>' +
+    '<div class="panel qbox"><div class="qtop"><div><button class="qq" id="qq">' + esc(tf(txt.it)) + '</button><span class="qen" ' + (enOn ? '' : 'hidden') + '>' + esc(txt.en) + '</span></div>' +
+    '<button class="enbtn" id="enb" aria-label="Show English" title="Show English">' + FLAG_EN + '</button></div>' +
+    (form === 'N2P'
+      ? '<div class="qgrid">' + opts.map(o => '<button class="qpic qa" data-o="' + esc(o) + '" aria-label="Picture"><img src="' + esc(qimg(o)) + '" alt=""></button>').join('') + '</div>'
+      : '<img class="qbig" src="' + esc(qimg(qq.item)) + '" alt=""><div class="qnames">' + opts.map(o => '<button class="qname qa" data-o="' + esc(o) + '">' + esc(tf(QZ.items[o].it)) + '<span class="qen" ' + (enOn ? '' : 'hidden') + '>' + esc(QZ.items[o].en) + '</span></button>').join('') + '</div>') +
+    '<p class="qmsg" id="qmsg"></p></div>';
+  $('#back').onclick = () => menu(id);
+  const toggle = () => app.querySelectorAll('.qbox .qen').forEach(e => e.hidden = !e.hidden);
+  $('#qq').onclick = toggle; $('#enb').onclick = toggle;
+  app.querySelectorAll('.qa').forEach(b => b.onclick = () => {
+    app.querySelectorAll('.qa').forEach(x => x.disabled = true);
+    cb(b.dataset.o === qq.item, b, () => !app.querySelector('.qbox .qen[hidden]'));
+  });
+}
+function factCard(itemId){
+  const it = QZ.items[itemId];
+  return '<div class="fact"><img src="' + esc(qimg(itemId)) + '" alt="' + esc(it.en) + '"><div class="nmrow"><div class="it">' + esc(tf(it.it)) + '</div><button class="say" id="say" aria-label="Listen" title="Listen">' + MEGA + '</button></div><span class="small">' + esc(it.en) + '</span>' +
+    '<p class="fx">' + esc(it.fact) + '</p></div>';
+}
+/* daily question: a wrong tap highlights the right answer, then the same question comes back reshuffled until it is right */
+function quizDaily(id, replay){
+  const p = prog(id), q = qprog(p), qq = qToday(p);
+  if (!qq) return menu(id);
+  let first = true;
+  const round = keepEn => quizAsk(id, qq, qq.form, replay ? 'Italy question, again' : 'Italy question', (right, btn, enShown) => {
+    if (!right) {
+      first = false; chime(false); btn.classList.add('qwrong');
+      app.querySelector('.qa[data-o="' + qq.item + '"]').classList.add('qright');
+      const m = $('#qmsg'); m.className = 'qmsg no'; m.textContent = 'Not this one. Look at the green one, then try again!';
+      return setTimeout(() => round(enShown()), 1800);
+    }
+    btn.classList.add('qright'); chime(true);
+    const t = today(), was = dayDone(p, t);
+    if (!replay && !q.days[t]) { q.days[t] = {q: qq.id, right: first}; p.updated = Date.now(); }
+    const now = dayDone(p, t), sentNext = !p.days[t];
+    setTimeout(() => {
+      app.innerHTML = '<div class="panel" style="text-align:center">' + (now && !was ? STAR : '') + factCard(qq.item) +
+        '<h2 style="margin-top:14px">' + (replay ? 'Bravo!' : now && !was ? 'Today is done! You are one day closer to your weekly STELLA' : sentNext ? 'Italy question done! Now your sentence.' : cheer(id)) + '</h2>' +
+        '<div class="row" style="justify-content:center;margin-top:12px">' + (sentNext && !replay ? '<button class="go" id="snext">Go</button><button class="ghost" id="ok">Back</button>' : '<button class="go" id="ok">Back</button>') + '</div></div>';
+      if (now && !was) confetti();
+      $('#say').onclick = () => speak(QZ.items[qq.item].it); speak(QZ.items[qq.item].it);
+      $('#ok').onclick = () => { try { speechSynthesis.cancel(); } catch(e){} menu(id); };
+      if ($('#snext')) $('#snext').onclick = () => { try { speechSynthesis.cancel(); } catch(e){} practice(id); };
+      if (!replay) save();
+    }, 500);
+  }, keepEn);
+  round(false);
+}
+/* weekly (7) or monthly (28) test: one try each, N2P or P2N at random (50% each), pass at 80% (6 of 7) */
+function quizTest(id){
+  const p = prog(id), q = qprog(p), set = shuffle(qTestSet(q)), type = qTestType(q), need = Math.ceil(PASS() * set.length - 1e-9);
+  app.innerHTML = '<div class="top"><h2>' + (type === 'week' ? 'Weekly quiz test' : 'Monthly quiz test') + '</h2><button class="ghost" id="back">Not now</button></div><div class="panel"><p>' + set.length + ' questions. One try each, no help. You need ' + need + ' of ' + set.length + ' questions right to pass.</p><div class="row"><button class="go red" id="go">I am ready</button></div></div>';
+  $('#back').onclick = () => menu(id);
+  $('#go').onclick = () => {
+    let k = 0; const answers = [];
+    const step = keepEn => {
+      if (k >= set.length) return finishQuizTest(id, type, answers);
+      const qq = set[k], form = Math.random() < 0.5 ? 'N2P' : 'P2N';
+      quizAsk(id, qq, form, 'Test ' + (k + 1) + ' of ' + set.length, (right, btn, enShown) => { answers.push({q: qq.id, form, right}); k++; btn.classList.add('qpick'); setTimeout(() => step(enShown()), 250); }, keepEn);
+    };
+    step(false);
+  };
+}
+async function finishQuizTest(id, type, answers){
+  const p = prog(id), q = qprog(p), t = today(), total = answers.length, score = answers.filter(a => a.right).length, pass = score / total >= PASS();
+  const missed = answers.filter(a => !a.right).map(a => a.q);
+  q.tests.push({type, week: q.week, date: t, score, total, missed, answers});
+  q.unlocked = false;
+  let msg;
+  if (pass) { q.week++; q.weekStart = satOnOrAfter(t); q.mode = 'week'; q.review = []; msg = type === 'week' ? 'Passed! New Italy questions start ' + startWord(t) + '.' : 'Monthly quiz test passed! New Italy questions start ' + startWord(t) + '.'; }
+  else if (type === 'week') { q.weekStart = satOnOrAfter(t); msg = 'Not this time. You will play this quiz week again, you can do it!'; }
+  else { q.mode = 'review'; q.review = missed.slice(); q.weekStart = satOnOrAfter(t); msg = 'Not this time. One review week on the questions you missed, then try again.'; }
+  p.updated = Date.now();
+  app.innerHTML = '<div class="panel" style="text-align:center">' + (pass ? STAR : '') + '<div class="big" style="color:' + (pass ? 'var(--green)' : 'var(--red)') + '">' + Math.round(score / total * 100) + '%</div><p class="sub">' + score + ' of ' + total + ' questions right</p><h2 style="margin-top:12px">' + esc(msg) + '</h2>' +
+    (missed.length ? '<div style="text-align:left;margin-top:18px"><h3>Remember these</h3><div class="misslist">' + missed.map(k => { const it = QZ.items[qById(k).item]; return '<div><img src="' + esc(qimg(qById(k).item)) + '" alt=""><span class="it" style="font-size:18px">' + esc(tf(it.it)) + '</span></div>'; }).join('') + '</div></div>' : '') +
+    '<div class="row" style="justify-content:center;margin-top:16px"><button class="go" id="ok">Back</button></div></div>';
+  if (pass) confetti();
+  $('#ok').onclick = () => menu(id);
+  await save();
+}
+/* Picture credits (CC BY and CC BY-SA need the author named), linked from the footer */
+function credits(){
+  const back = () => (sb && !S.learners.length) ? login('') : start();
+  app.innerHTML = '<div class="top"><div><h1>Picture credits</h1></div><button class="ghost" id="back">Back</button></div><div class="panel"><table class="stack cred"><thead><tr><th></th><th>Picture</th><th>Credit</th></tr></thead><tbody>' +
+    Object.keys(QZ.items).sort((a, b) => QZ.items[a].it.localeCompare(QZ.items[b].it)).map(k => { const it = QZ.items[k], c = it.credit || {};
+      return '<tr><td><img src="' + esc(qimg(k)) + '" alt=""></td><td data-l="Picture">' + esc(tf(it.it)) + '</td><td data-l="Credit">' + esc(c.credit_line || '') +
+        (/^https:/.test(c.page_url || '') ? ' . <a href="' + esc(c.page_url) + '" target="_blank" rel="noopener">Source</a>' : '') + (/^https:/.test(c.license_url || '') ? ' . <a href="' + esc(c.license_url) + '" target="_blank" rel="noopener">' + esc(c.license || 'License') + '</a>' : '') + '</td></tr>'; }).join('') +
+    '</tbody></table></div>';
+  $('#back').onclick = back; window.scrollTo(0, 0);
+}
+$('#credl').onclick = e => { e.preventDefault(); credits(); };
+
 function grown(){
   const wk = calWeek();
   app.innerHTML = '<div class="top"><div><h1>Admin</h1></div><a class="ghost btnlink" href="/">Kids\' page</a></div>' +
-    '<div class="panel"><table class="stack"><thead><tr><th>Learner</th><th>Where</th><th>Practice days this week (Mon to Sun)</th><th>Last exam</th><th></th></tr></thead><tbody>' +
+    '<div class="panel"><table class="stack"><thead><tr><th>Learner</th><th>Where</th><th>This week, Saturday to Friday (first tick sentence, second tick Italy quiz)</th><th>Last exam</th><th>Italy quiz</th><th></th></tr></thead><tbody>' +
     S.learners.map(l => { const p = S.progress[l.id]; const e = p && p.exams[p.exams.length - 1];
-      return '<tr><td><b>' + esc(l.name) + '</b></td><td>' + (p ? esc(p.mode === 'week' ? 'Week ' + p.week + ', day ' + dayOfWeek(p) : p.mode === 'monthly' ? 'Monthly exam due (week ' + p.week + ')' : 'Review week, day ' + dayOfWeek(p)) : 'Not started') + '</td><td>' + (p ? wk.filter(d => p.days[d]).length : 0) + ' of 7 days</td><td>' + (e ? esc(e.date) + ', ' + Math.round(e.score / e.total * 100) + '% (' + e.score + ' of ' + e.total + ' sentences)' : 'None yet') + '</td><td>' + (!p || !examReady(p) ? '<button class="ghost" data-u="' + esc(l.id) + '">Open exam now</button>' : '') + '</td></tr>'; }).join('') +
+      return '<tr><td><b>' + esc(l.name) + '</b></td><td>' + (p ? esc(p.mode === 'week' ? 'Week ' + p.week + ', day ' + dayOfWeek(p) : p.mode === 'monthly' ? 'Monthly exam due (week ' + p.week + ')' : 'Review week, day ' + dayOfWeek(p)) : 'Not started') + '</td><td>' + wk.map((d, i) => '<span class="adm"><b>' + 'SSMTWTF'[i] + '</b> ' + (p && p.days[d] ? '&#10003;' : '.') + (p && qprog(p).days[d] ? '&#10003;' : '.') + '</span>').join('') + '<br>' + (p ? wk.filter(d => dayDone(p, d)).length : 0) + ' of 7 days done</td><td>' + (e ? esc(e.date) + ', ' + Math.round(e.score / e.total * 100) + '% (' + e.score + ' of ' + e.total + ' sentences)' : 'None yet') + '</td><td>' + (p ? (() => { const q = qprog(p), e2 = q.tests[q.tests.length - 1]; return esc((q.mode === 'review' ? 'Review week' : 'Quiz week ' + q.week) + (e2 ? ', last test ' + e2.date + ', ' + Math.round(e2.score / e2.total * 100) + '% (' + e2.score + ' of ' + e2.total + ' questions)' : '')); })() : 'Not started') + '</td><td>' + (!p || !examReady(p) || !qTestReady(p) ? '<button class="ghost" data-u="' + esc(l.id) + '">Open exam now</button>' : '') + '</td></tr>'; }).join('') +
     '</tbody></table><p class="small" style="margin-top:14px">Saved: first names, practice days and exam scores only. Sentence lists are edited with Claude.</p></div>';
-  app.querySelectorAll('[data-u]').forEach(b => b.onclick = async () => { const p = prog(b.dataset.u); p.unlocked = true; p.updated = Date.now(); grown(); await save(); });
+  app.querySelectorAll('[data-u]').forEach(b => b.onclick = async () => { const p = prog(b.dataset.u); p.unlocked = true; qprog(p).unlocked = true; p.updated = Date.now(); grown(); await save(); });
 }
 
-if (window.__UNA_TEST) window.__UNA_TEST = {voiceMatch, plainWords, norm, mark, allowed, S, stellaBar, tf, dotState, fixWeek, examReady, newCount};
+if (window.__UNA_TEST) window.__UNA_TEST = {noDot, playBack, voiceMatch, plainWords, norm, mark, allowed, S, stellaBar, tf, dotState, fixWeek, examReady, newCount, QZ, qprog, qToday, qTestReady, qTestSet, qTestType, dayDone, examsPassedIn, prog};
 boot();
 }
 </script>
