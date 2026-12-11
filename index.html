@@ -104,19 +104,26 @@ main > .top .pill{background:var(--card)}
 .who .sbar{margin-top:0;flex:1 1 120px}.who .sbar .bar{margin:0}
 .legend{margin-top:12px;gap:6px 16px;font-size:14px}
 .foot{margin-top:8px}
-/* full-screen home (Paolo 2026-12-11): designed for a 14-inch laptop; cards fill the screen height, wide content, legend on the right */
-main:has(.homegrid){max-width:1500px;min-height:calc(100dvh - 40px);display:flex;flex-direction:column;padding-top:10px;padding-bottom:6px}main:has(.homegrid) .top.home{margin:0 0 8px}
-main:has(.homegrid) + .copy{max-width:1500px}
-.homegrid{flex:1;display:grid;gap:12px;grid-template-rows:1fr auto}
-.homegrid .cards{grid-auto-rows:1fr;gap:clamp(8px,1.4vh,14px)}
-.homegrid .who{grid-template-columns:clamp(48px,min(12vh,12vw),116px) minmax(0,1fr);gap:clamp(12px,2vw,28px);padding:clamp(6px,1vh,14px) clamp(14px,2vw,28px)}
-.homegrid .who svg{width:clamp(48px,min(12vh,12vw),116px);height:clamp(48px,min(12vh,12vw),116px)}
-.homegrid .who h3{font-size:clamp(19px,min(4.4vh,5.5vw),40px)}.homegrid .who .small{font-size:clamp(14px,min(2.3vh,3.6vw),20px)}
-.homegrid .who .dots{gap:clamp(4px,.8vh,8px)}.homegrid .who .dot{width:clamp(22px,min(5.4vh,6.2vw),50px);height:clamp(22px,min(5.4vh,6.2vw),50px);font-size:clamp(11px,min(2.4vh,2.8vw),20px)}
-.homegrid .who .row2{gap:clamp(6px,1vh,12px) clamp(12px,2vw,32px);margin-top:clamp(2px,.5vh,8px)}
-.homegrid .who .sbar .bar{height:clamp(22px,min(4.4vh,5vw),40px);max-width:560px}.homegrid .who .sbar .bar i b,.homegrid .who .sbar .bar b.zero{font-size:clamp(12px,min(2.4vh,3vw),20px)}
-.homegrid .legend{margin-top:0}
-@media (min-width:900px){.homegrid{grid-template-columns:minmax(0,1fr) 230px;grid-template-rows:1fr}.homegrid .legend{flex-direction:column;align-self:center;gap:14px;font-size:16px}.homegrid .legend .dot{width:22px;height:22px;flex:none}}
+/* home (Paolo 2026-12-11): cards take 70% of the screen height on a laptop, centred, no legend, labels under the day dots, week name above the stella bar */
+main:has(.homegrid){max-width:1240px;padding-top:10px}
+main:has(.homegrid) + .copy{max-width:1240px}
+main:has(.homegrid) .top.home{margin:0 0 10px}
+.pre{margin:2px 0 0;color:var(--onpage);font-weight:800;font-size:15px}
+.homegrid .cards{grid-auto-rows:1fr;gap:clamp(8px,1.2vh,14px)}
+@media (min-width:821px){.homegrid .cards{height:70vh}}
+.homegrid .who{grid-template-columns:clamp(48px,min(10vh,12vw),100px) minmax(0,1fr);gap:clamp(12px,2vw,28px);padding:clamp(4px,.8vh,12px) clamp(14px,2vw,28px)}
+.homegrid .who svg{width:clamp(48px,min(10vh,12vw),100px);height:clamp(48px,min(10vh,12vw),100px)}
+.homegrid .who h3{font-size:clamp(19px,min(3.2vh,5.5vw),32px);line-height:1.05}
+.homegrid .who .row2{display:flex;align-items:flex-start;gap:8px clamp(14px,2.4vw,40px);flex-wrap:wrap;margin-top:clamp(2px,.5vh,8px)}
+.homegrid .who .dots{gap:0;flex-wrap:nowrap}
+.day{display:flex;flex-direction:column;align-items:center;gap:2px;width:clamp(36px,6.4vw,96px)}
+.day .lab{font-size:clamp(10px,1.7vh,14px);font-weight:800;color:var(--soft);white-space:nowrap;line-height:1.15;min-height:1.15em}
+.homegrid .who .dot{width:clamp(24px,min(4vh,6vw),42px);height:clamp(24px,min(4vh,6vw),42px);font-size:clamp(11px,min(2vh,2.8vw),18px)}
+.wkcol{flex:1 1 220px;display:flex;flex-direction:column;gap:3px;min-width:180px;align-self:center}
+.wkcol .sbar{flex:none}
+.wklab{font-family:Fredoka,sans-serif;font-weight:700;font-size:clamp(14px,2.2vh,20px);color:var(--ink)}
+.homegrid .who .sbar .bar{height:clamp(22px,min(3.8vh,5vw),36px);max-width:none}.homegrid .who .sbar .bar i b,.homegrid .who .sbar .bar b.zero{font-size:clamp(12px,min(2.2vh,3vw),18px)}
+@media (max-width:820px){.day{width:auto;flex:1 1 0;min-width:0}.homegrid .who{padding:5px 12px}.homegrid .who h3{font-size:19px}.homegrid .who .row2{gap:4px;margin-top:2px}.homegrid .who .dots{flex:1 1 100%}.day .lab{white-space:normal;text-align:center;font-size:8.5px;min-height:2.2em;line-height:1.1}.wkcol{min-width:0;gap:2px}.wklab{font-size:14px}.homegrid .who .sbar .bar{height:20px}}
 .tip{color:var(--soft);font-size:14px;margin:6px 0 0}
 @media (prefers-reduced-motion:reduce){.pop,.conf i{animation:none}.conf{display:none}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--soft);font-weight:800}}
@@ -272,7 +279,16 @@ function prog(id){
 }
 /* A learner who starts mid-week warms up until Saturday: week 1 starts on the first Saturday on or after the start date,
    and the first weekly exam is that week's Friday. Sentences still arrive one per day from the start date (at most 7 in week 1). */
+/* Launch (Paolo 2026-12-11, decision card: launch Saturday Dec 12): everything before is practice.
+   Progress started before the launch day is reset to a fresh week 1 the first time the app opens on or after it. */
+const LAUNCH = '2026-12-12';
+let resetDone = false;
 function fixWeek(p){
+  if (today() >= LAUNCH && (p.started || p.weekStart) < LAUNCH) {
+    for (const k of Object.keys(p)) delete p[k];
+    Object.assign(p, {week: 1, weekStart: satOnOrAfter(today()), started: today(), mode: 'week', introduced: 0, days: {}, exams: [], review: [], unlocked: false, updated: Date.now()});
+    resetDone = true;
+  }
   if (!p.started) p.started = [p.weekStart].concat(Object.keys(p.days || {})).sort()[0];
   if (parse(p.weekStart).getDay() !== 6) p.weekStart = satOnOrAfter(p.weekStart);
   return p;
@@ -377,7 +393,7 @@ function dotState(p, d, t){
 }
 /* Updates: phones and tablets keep pages open for days, so check for a newer version when the app comes back into view
    and reload it on the home screen only (never in the middle of a practice or exam). */
-const BUILD = '20261211125414';
+const BUILD = '20261211141301';
 let newer = false;
 async function checkUpdate(){
   if (!/^https?:/.test(location.protocol) || newer) return;
@@ -389,17 +405,21 @@ setInterval(checkUpdate, 15 * 60 * 1000);
 /* Admin dashboard lives at /admin (Paolo 2026-12-10): same family password, no Grown-ups button on the home page */
 const ADMIN = /\/admin\/?$/.test(location.pathname) || location.hash === '#admin';
 function start(){ return ADMIN ? grown() : home(); }
+/* labels under the day dots (Paolo 2026-12-11) replace the legend: green = check mark, yellow = Almost there, red = Practice more!, white = none */
+const DOTLAB = {g: '&#10003;', y: 'Almost there', r: 'Practice more!', w: ''};
 function home(){
   if (newer) { location.reload(); return; }
   const wk = calWeek(), t = today();
-  app.innerHTML = '<div class="top home"><div><h1>Una frase al giorno</h1></div></div>' +
+  app.innerHTML = '<div class="top home"><div><h1>Una frase al giorno</h1>' + (today() < LAUNCH ? '<p class="pre">Practice days: week 1 starts on Saturday, December 12</p>' : '') + '</div></div>' +
     '<div class="homegrid"><div class="cards">' + S.learners.map(l => {
-      const p = S.progress[l.id];
+      const p = S.progress[l.id] ? prog(l.id) : null;
       const status = !p ? 'Week 1' : p.mode === 'monthly' ? 'Monthly exam is waiting!' : p.mode === 'review' ? 'Review week before the monthly exam' : 'Week ' + p.week + (examReady(p) ? ' . Exam ready!' : '');
       return '<button class="who" data-id="' + esc(l.id) + '">' + (ICON[l.theme] || ICON.travel) +
-        '<span><span class="nm"><h3>' + esc(l.name) + '</h3><span class="small">' + esc(status) + '</span></span>' +
-        '<span class="row2"><span class="dots">' + wk.map((d, i) => '<span class="dot ' + dotState(p, d, t) + (d === t ? ' today' : '') + '" title="' + d + '">' + 'SSMTWTF'[i] + '</span>').join('') + '</span>' + stellaBar(p) + '</span></span></button>';
-    }).join('') + '</div><div class="legend"><span><i class="dot g"></i>100% ready for the weekly STELLA test</span><span><i class="dot y"></i>Almost there</span><span><i class="dot w"></i>Not started yet</span><span><i class="dot r"></i>Practice more!</span></div></div>';
+        '<span><span class="nm"><h3>' + esc(l.name) + '</h3></span>' +
+        '<span class="row2"><span class="dots">' + wk.map((d, i) => { const st = dotState(p, d, t); return '<span class="day"><span class="dot ' + st + (d === t ? ' today' : '') + '" title="' + d + '">' + 'SSMTWTF'[i] + '</span><span class="lab">' + (DOTLAB[st] || '') + '</span></span>'; }).join('') + '</span>' +
+        '<span class="wkcol"><span class="wklab">' + esc(status) + '</span>' + stellaBar(p) + '</span></span></span></button>';
+    }).join('') + '</div></div>';
+  if (resetDone) { resetDone = false; save(); }
   app.querySelectorAll('.who').forEach(b => b.onclick = () => { if (dirty) save(); menu(b.dataset.id); });
 }
 
@@ -411,8 +431,8 @@ function menu(id){
   const examN = examSet(l, p).length;
   const noSentences = set.length === 0;
   app.innerHTML = '<div class="top"><div><h1>Ciao ' + esc(l.name) + '!</h1>' + (p.mode === 'week' ? '' : '<p class="sub">' + esc(label) + '</p>') + '</div><button class="ghost" id="back">Home</button></div>' + weekMap(l, p) +
-    '<div class="panel">' + me(id) + '<div class="wkrow"><span class="wkpill">Week ' + p.week + '</span>' + stellaBar(p) + '</div>' + (doneToday ? STAR + '<h2 style="text-align:center">Today is done! You are one day closer to your weekly STELLA</h2>' : '<h2>Today\'s practice</h2><p class="sub">' + (noSentences ? 'New sentences are coming soon. Ask Papà!' : set.length + ' sentence' + (set.length > 1 ? 's' : '') + ' to write perfectly.') + '</p>') +
-    '<div class="row" style="margin-top:16px">' + (noSentences ? '' : '<button class="go" id="prac">' + (doneToday ? 'Practise again' : 'Start practice') + '</button>') +
+    '<div class="panel">' + me(id) + '<div class="wkrow"><span class="wkpill">Week ' + p.week + '</span>' + stellaBar(p) + '</div>' + (doneToday ? STAR + '<h2 style="text-align:center">Today is done! You are one day closer to your weekly STELLA</h2>' : '<h2>Today\'s practice</h2>' + (noSentences ? '<p class="sub">New sentences are coming soon. Ask Papà!</p>' : '')) +
+    '<div class="row" style="margin-top:16px">' + (noSentences ? '' : '<button class="go" id="prac" data-n="' + set.length + '">' + (doneToday ? 'Practise again' : 'Start practice') + '</button>') +
     (doneToday && aheadNext(l, p) >= 0 ? '<button class="ghost" id="ahead">Learn the next sentence (' + (aheadNext(l, p) + 1) + ' of ' + weekIdx(l, p.week).length + ')</button>' : '') +
     (examReady(p) && examN ? '<button class="go red" id="exam">' + examName + ' (' + examN + ' sentences)</button>' : '') + '</div>' +
     '</div>' +
