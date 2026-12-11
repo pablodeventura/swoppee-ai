@@ -128,6 +128,7 @@ main:has(.homegrid) .top.home{margin:0 0 10px}
 .hi{display:flex;align-items:center;gap:14px}.me.inh{float:none;margin:0}.me.inh svg{width:clamp(48px,7vw,64px);height:clamp(48px,7vw,64px)}
 .flagp{display:inline-flex}.flag-ic{width:42px;height:28px;border-radius:5px;border:2px solid var(--line);display:block;overflow:hidden}th .flag-ic{width:33px;height:22px}
 .say .mega{width:26px;height:26px;display:block}.say{display:inline-flex;align-items:center;justify-content:center;min-width:52px}
+.say.mic{margin-left:8px}.say.mic.on{background:var(--red);color:#fff}.micfb{min-height:1.4em;margin:8px 0 0;font-weight:800;color:var(--soft)}.micfb.ok{color:var(--green)}.micfb.no{color:var(--red)}
 .tip{color:var(--soft);font-size:14px;margin:6px 0 0}
 @media (prefers-reduced-motion:reduce){.pop,.conf i{animation:none}.conf{display:none}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--soft);font-weight:800}}
@@ -405,7 +406,7 @@ function dotState(p, d, t){
 }
 /* Updates: phones and tablets keep pages open for days, so check for a newer version when the app comes back into view
    and reload it on the home screen only (never in the middle of a practice or exam). */
-const BUILD = '20261211170839';
+const BUILD = '20261211171459';
 let newer = false;
 async function checkUpdate(){
   if (!/^https?:/.test(location.protocol) || newer) return;
@@ -494,10 +495,10 @@ function intro(id, queue, done, early){
   const i = queue[0], s = l.sentences[i];
   app.innerHTML = '<div class="top"><h2>New sentence!</h2><button class="ghost" id="back">Stop</button></div>' +
     '<div class="panel">' + me(id) + '<span class="flagp">' + FLAG_EN + '</span><div class="en">' + esc(s.en) + '</div><span class="flagp">' + FLAG_IT + '</span><div class="it" style="margin:12px 0 18px">' + esc(tf(s.it)) + '</div>' +
-    '<div class="row"><button class="say" id="say" aria-label="Listen" title="Listen">' + MEGA + '</button></div><p class="sub">Read it, say it out loud, and remember it. Then you will write it.</p>' +
+    '<div class="row"><button class="say" id="say" aria-label="Listen" title="Listen">' + MEGA + '</button>' + micBtn() + '</div><div id="micfb" class="micfb"></div><p class="sub">Read it, say it out loud, and remember it. Then you will write it.</p>' +
     '<div class="row" style="margin-top:12px"><button class="go" id="ok">Got it!</button></div></div>';
   $('#back').onclick = () => menu(id);
-  $('#say').onclick = () => speak(s.it);
+  $('#say').onclick = () => speak(s.it); wireMic(s);
   $('#ok').onclick = () => { if (!early) p.introduced = Math.max(p.introduced, weekIdx(l, p.week).indexOf(i) + 1); intro(id, queue.slice(1), done, early); };
 }
 
@@ -523,14 +524,36 @@ function drill(id, queue, total, onFinish){
   step();
 }
 
+/* Voice check (Q33 voice check, Paolo 2026-12-11): after listening, the learner presses the microphone and says the sentence.
+   The browser's own speech recognition turns it into words (it-IT); we compare words only, ignoring punctuation, capitals and accents.
+   Nothing is stored or sent by this app; the browser maker may process the audio to recognise it. It never counts toward the stella. */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const MIC = '<svg class="mega" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M6 11a6 6 0 0012 0M12 17v4M8.5 21h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+const micBtn = () => SR ? '<button class="say mic" id="mic" aria-label="Say it, I will check" title="Say it, I will check">' + MIC + '</button>' : '';
+const plainWords = x => String(x).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[’']/g, ' ').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
+function voiceMatch(heard, s){ const h = heard.map(plainWords); return [s.it].concat(s.alt || []).map(plainWords).some(x => h.includes(x)); }
+function wireMic(s){
+  const b = $('#mic'), fb = $('#micfb'); if (!b || !SR) return;
+  b.onclick = () => {
+    try { speechSynthesis.cancel(); } catch(e){}
+    const r = new SR(); r.lang = 'it-IT'; r.interimResults = false; r.maxAlternatives = 5;
+    b.classList.add('on'); fb.className = 'micfb'; fb.textContent = 'Listening...';
+    r.onresult = e => { const heard = [...e.results[0]].map(a => a.transcript); const ok = voiceMatch(heard, s);
+      fb.className = 'micfb ' + (ok ? 'ok' : 'no'); fb.innerHTML = ok ? '&#10003; Bravo! Perfect' : 'Try again. I heard: <i>' + esc(heard[0] || '') + '</i>'; };
+    r.onerror = e => { fb.className = 'micfb no'; fb.textContent = e.error === 'not-allowed' || e.error === 'service-not-allowed' ? 'The microphone is off. Ask a grown-up to allow it.' : 'I did not hear you. Try again.'; };
+    r.onend = () => { b.classList.remove('on'); if (fb.textContent === 'Listening...') { fb.className = 'micfb no'; fb.textContent = 'I did not hear you. Try again.'; } };
+    try { r.start(); } catch(e){ b.classList.remove('on'); }
+  };
+}
 function repeatAloud(id, s, done){
   const voice = canSpeak();
   app.innerHTML = '<div class="top"><span class="pill">Say it out loud</span><button class="ghost" id="back">Stop</button></div>' +
     '<div class="panel">' + me(id) + '<span class="small">' + esc(s.en) + '</span><div class="it" style="margin:10px 0 16px">' + esc(tf(s.it)) + '</div>' +
-    (voice ? '<div class="row"><button class="say" id="say" aria-label="Listen" title="Listen">' + MEGA + '</button></div><p class="sub">Listen, then say it out loud, just like the voice.</p>' : '<p class="sub">Read it out loud, nice and clear.</p>') +
+    (voice ? '<div class="row"><button class="say" id="say" aria-label="Listen" title="Listen">' + MEGA + '</button>' + micBtn() + '</div><div id="micfb" class="micfb"></div><p class="sub">Listen, then say it out loud, just like the voice.</p>' : (SR ? '<div class="row">' + micBtn() + '</div><div id="micfb" class="micfb"></div>' : '') + '<p class="sub">Read it out loud, nice and clear.</p>') +
     '<div class="row" style="margin-top:14px"><button class="go" id="ok">I said it!</button></div></div>';
   $('#back').onclick = () => menu(id);
   if (voice) { $('#say').onclick = () => speak(s.it); speak(s.it); }
+  wireMic(s);
   $('#ok').onclick = () => { try { speechSynthesis.cancel(); } catch(e){} done(); };
 }
 
@@ -650,7 +673,7 @@ function grown(){
   app.querySelectorAll('[data-u]').forEach(b => b.onclick = async () => { const p = prog(b.dataset.u); p.unlocked = true; p.updated = Date.now(); grown(); await save(); });
 }
 
-if (window.__UNA_TEST) window.__UNA_TEST = {norm, mark, allowed, S, stellaBar, tf, dotState, fixWeek, examReady, newCount};
+if (window.__UNA_TEST) window.__UNA_TEST = {voiceMatch, plainWords, norm, mark, allowed, S, stellaBar, tf, dotState, fixWeek, examReady, newCount};
 boot();
 }
 </script>
