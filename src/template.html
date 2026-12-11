@@ -69,7 +69,7 @@ input.ok{border-color:var(--green)}input.bad{border-color:var(--red)}
 .fb.good{background:var(--wash)}.fb.bad{background:var(--rwash)}
 .fb b{font-family:Fredoka,sans-serif;font-size:24px}
 .typed s{color:var(--red);text-decoration-thickness:2px}
-.it mark{background:var(--gold);color:#3a2a00;border-radius:6px;padding:0 3px}
+.it mark{background:var(--red);color:#fff;border-radius:6px;padding:0 3px}
 .times{display:flex;gap:8px;margin:10px 0}
 .times span{width:34px;height:34px;border-radius:50%;border:3px solid var(--line);display:grid;place-items:center;font-weight:800}
 .times span.on{background:var(--green);border-color:var(--green);color:#fff}
@@ -310,7 +310,7 @@ function chime(good){
   } catch(e){}
 }
 const CHEERS = ['Bravissimo!', 'Perfetto!', 'Grande!', 'Fantastico!', 'Evviva!', 'Che forza!'];
-const cheer = id => { const c = CHEERS[Math.floor(Math.random() * CHEERS.length)]; return id === 'virginia' || id === 'lynn' ? c.replace('Bravissimo', 'Bravissima') : c; };
+const cheer = id => { const c = CHEERS[Math.floor(Math.random() * CHEERS.length)]; return ['virginia', 'lynn', 'rita', 'zaia'].includes(id) ? c.replace('Bravissimo', 'Bravissima') : c; };
 
 /* ---------- screens ---------- */
 /* Stella bar (Q17 b): this calendar week, Monday to Sunday. Each day with the daily practice finished adds 90/7 % (7 days = 90%);
@@ -474,9 +474,11 @@ function ask(id, s, frac, kind, cb, examMode){
     if (answered) return cb(inp.dataset.right === '1');
     if (!inp.value.trim()) return;
     answered = true; const res = mark(inp.value, s, allowed(id)), right = res !== 'wrong'; inp.dataset.right = right ? '1' : '0';
+    /* Exams (Paolo 2026-12-10): English only, one try, no answer shown and no feedback until the end-of-exam summary */
+    if (examMode) return cb(right);
     inp.readOnly = true; inp.classList.add(right ? 'ok' : 'bad'); chime(right);
     if (res === 'right') { confetti(); $('#fb').innerHTML = '<div class="fb good pop"><b>' + cheer(id) + '</b><div class="it">' + esc(tf(s.it)) + '</div></div>'; }
-    else if (right) { const d = diff(inp.value, tf(s.it)); $('#fb').innerHTML = '<div class="fb good pop"><b>' + cheer(id) + '</b><div class="small" style="margin:4px 0">Counted as right. Watch the spelling of the yellow words:</div><div class="it">' + d.target + '</div></div>'; }
+    else if (right) { const d = diff(inp.value, tf(s.it)); $('#fb').innerHTML = '<div class="fb good pop"><b>' + cheer(id) + '</b><div class="small" style="margin:4px 0">Counted as right. Watch the spelling of the red words:</div><div class="it">' + d.target + '</div></div>'; }
     else { $('#conf').innerHTML = ''; const d = diff(inp.value, tf(s.it)); $('#fb').innerHTML = '<div class="fb bad"><b>Not quite!</b><div class="typed small" style="margin:6px 0">You wrote: ' + d.typed + '</div><div class="it">' + d.target + '</div></div>'; }
     $('#chk').textContent = examMode || right ? 'Next' : 'Practise it 3 times';
     $('#chk').focus();
@@ -506,7 +508,7 @@ function retype(id, s, done){
       e.preventDefault();
       if (!inp.value.trim()) return;
       if (isRight(inp.value, s)) { n++; chime(true); if (n >= need) return done(); draw(); }
-      else { chime(false); inp.classList.add('bad'); const d = diff(inp.value, tf(s.it)); $('#fb').innerHTML = '<div class="fb bad typed">Almost! Check the yellow words: <div class="it">' + d.target + '</div></div>'; inp.select(); }
+      else { chime(false); inp.classList.add('bad'); const d = diff(inp.value, tf(s.it)); $('#fb').innerHTML = '<div class="fb bad typed">Almost! Check the red words: <div class="it">' + d.target + '</div></div>'; inp.select(); }
     };
   };
   draw();
