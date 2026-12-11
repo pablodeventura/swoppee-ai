@@ -559,7 +559,8 @@ function qPlanIds(p){
   else if (!lock) qWeekQs(q.week).filter(x => x.d === d).forEach(x => add(x.id));
   Object.keys(again).filter(k => again[k] <= t).sort((a, b) => again[a] < again[b] ? -1 : again[a] > again[b] ? 1 : a < b ? -1 : 1).forEach(add);
   const last = qSeenBefore(q, t);
-  if (q.mode === 'week' && !lock) qWeekQs(q.week).filter(x => !(x.id in last)).forEach(x => add(x.id)); /* this week's questions not seen yet (missed days first, then later days) */
+  const rank = x => x.d >= 1 && x.d <= d ? 0 : x.d === 0 ? 1 : 2; /* missed days first, then the week's extra questions (d 0), then later days */
+  if (q.mode === 'week' && !lock) qWeekQs(q.week).filter(x => !(x.id in last)).sort((a, b) => rank(a) - rank(b) || a.d - b.d).forEach(x => add(x.id)); /* this week's questions not seen yet */
   Object.keys(last).sort((a, b) => last[a] < last[b] ? -1 : last[a] > last[b] ? 1 : a < b ? -1 : 1).forEach(add);
   for (let w = (q.mode === 'week' ? q.week : q.week + 1) - 1; w >= 1 && out.length < QPD; w--) qWeekQs(w).forEach(x => add(x.id));
   return out;
@@ -587,9 +588,13 @@ function qAheadList(p){
 }
 const qMonthWeek = q => q.mode === 'week' && q.week % WPM() === 0;
 const qTestType = q => q.mode === 'review' || qMonthWeek(q) ? 'month' : 'week';
+/* Spec v1.9: the Friday quiz challenge asks 7 questions picked at random from the week's items (one per item; the form is drawn at random when asked).
+   Monthly challenge: 7 per week of the month (judgement 2026-12-11, the bank grew to about 22 questions a week; before it was all 28). */
+const QTN = 7;
+function qPick(w){ const by = {}; qWeekQs(w).forEach(x => { (by[x.item] = by[x.item] || []).push(x); }); return shuffle(Object.values(by)).slice(0, QTN).map(g => g[Math.floor(Math.random() * g.length)]); }
 function qTestSet(q){
-  if (qTestType(q) === 'week') return qWeekQs(q.week);
-  let out = []; for (let w = Math.max(1, q.week - WPM() + 1); w <= q.week; w++) out = out.concat(qWeekQs(w));
+  if (qTestType(q) === 'week') return qPick(q.week);
+  let out = []; for (let w = Math.max(1, q.week - WPM() + 1); w <= q.week; w++) out = out.concat(qPick(w));
   return out;
 }
 /* the test opens on Friday after the question of the day (or when a grown-up opens it) */
