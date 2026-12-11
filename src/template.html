@@ -14,11 +14,11 @@
    COLOUR and TYPE: Italian flag green #009246 and red #ce2b37 on warm white, gold star #ffc72c; Fredoka titles, Nunito body.
    LAYOUT: one centered column, max 720px, huge tap targets, stacks naturally on phones. */
 :root{color-scheme:light dark;
---bg:light-dark(#fffaf0,#14201a);--card:light-dark(#ffffff,#1e2d25);--ink:light-dark(#1d2a22,#f3efe4);--soft:light-dark(#5c6b62,#b9c3bc);
+--bg:light-dark(#fffaf0,#14201a);--page:light-dark(#0b5fae,#14201a);--onpage:light-dark(#ffffff,#f3efe4);--card:light-dark(#ffffff,#1e2d25);--ink:light-dark(#1d2a22,#f3efe4);--soft:light-dark(#5c6b62,#b9c3bc);
 --green:light-dark(#009246,#3cc47c);--red:light-dark(#ce2b37,#ff6b74);--gold:#ffc72c;--line:light-dark(#e7e0cf,#33463b);--wash:light-dark(#eaf6ee,#203a2b);--rwash:light-dark(#fdeced,#3b2224)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--page);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
 .flag{height:8px;background:linear-gradient(90deg,var(--green) 0 33.3%,#fff 33.3% 66.6%,var(--red) 66.6%)}
 main{max-width:720px;margin:0 auto;padding:20px max(4vw,14px) 60px}
 h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
@@ -47,7 +47,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .wk b{font-family:Fredoka,sans-serif;font-size:18px;color:var(--ink)}
 .wk.done{background:var(--wash);border-color:var(--green)}.wk.done b + span::before{content:'\2713  '}
 .wk.now{border-color:var(--gold);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 40%,transparent)}.wk.now span{color:var(--ink);font-weight:800}
-.wk.next{opacity:.6}
+.wk.next{border-style:dashed}.wk.next b{color:var(--soft)}
 .wk .sc{font-size:12px;font-weight:800;border-radius:99px;padding:1px 8px;justify-self:start;background:var(--line);color:var(--soft)}.wk .sc.ok{background:var(--green);color:#fff}.wk .sc.no{background:var(--red);color:#fff}
 .wk .rep{color:var(--red);font-weight:800;font-size:12px}
 .panel{background:var(--card);border:3px solid var(--line);border-radius:28px;padding:clamp(18px,4vw,30px);margin-top:16px}
@@ -82,6 +82,12 @@ th{color:var(--soft);font-weight:800}
 .conf{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9}
 .conf i{position:absolute;top:-20px;width:10px;height:16px;border-radius:3px;animation:fall 1.4s ease-in forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+/* page background is azzurro (Paolo 2026-12-10): anything sitting directly on it is white */
+main > h1, main > .wm, main > .small, main > .top h1, main > .top h2, main > .top .sub, main > .top .wm, main > .top .small{color:var(--onpage)}
+main > .top .ghost{color:var(--onpage);border-color:color-mix(in srgb,var(--onpage) 60%,transparent)}
+main > .bar{background:color-mix(in srgb,var(--onpage) 35%,transparent)}
+main > .top .pill{background:var(--card)}
+.wm{color:var(--onpage)}
 @media (prefers-reduced-motion:reduce){.pop,.conf i{animation:none}.conf{display:none}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--soft);font-weight:800}}
 </style>
