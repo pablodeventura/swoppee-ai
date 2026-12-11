@@ -105,10 +105,10 @@ main > .top .pill{background:var(--card)}
 .legend{margin-top:12px;gap:6px 16px;font-size:14px}
 .foot{margin-top:8px}
 /* home (Paolo 2026-12-11): cards take 70% of the screen height on a laptop, centred, no legend, labels under the day dots, week name above the stella bar */
-main:has(.homegrid){max-width:1240px;padding-top:10px}
-main:has(.homegrid) + .copy{max-width:1240px}
+main:has(.homegrid){max-width:1240px;padding:10px min(4vw,40px) 8px}
+main:has(.homegrid) + .copy{max-width:1240px;padding:0 min(4vw,40px) 12px}
 main:has(.homegrid) .top.home{margin:0 0 10px}
-.pre{margin:2px 0 0;color:var(--onpage);font-weight:800;font-size:15px}
+.pre{margin:2px 0 0;color:var(--onpage);font-weight:800;font-size:15px}@media (max-width:820px){.pre{font-size:13px}main:has(.homegrid) .top.home h1{font-size:26px}}
 .homegrid .cards{grid-auto-rows:1fr;gap:clamp(8px,1.2vh,14px)}
 @media (min-width:821px){.homegrid .cards{height:70vh}}
 .homegrid .who{grid-template-columns:clamp(48px,min(10vh,12vw),100px) minmax(0,1fr);gap:clamp(12px,2vw,28px);padding:clamp(4px,.8vh,12px) clamp(14px,2vw,28px)}
@@ -116,10 +116,11 @@ main:has(.homegrid) .top.home{margin:0 0 10px}
 .homegrid .who h3{font-size:clamp(19px,min(3.2vh,5.5vw),32px);line-height:1.05}
 .homegrid .who .row2{display:flex;align-items:flex-start;gap:8px clamp(14px,2.4vw,40px);flex-wrap:wrap;margin-top:clamp(2px,.5vh,8px)}
 .homegrid .who .dots{gap:0;flex-wrap:nowrap}
-.day{display:flex;flex-direction:column;align-items:center;gap:2px;width:clamp(36px,6.4vw,96px)}
+.day{display:flex;flex-direction:column;align-items:center;gap:2px;width:clamp(36px,5.6vw,90px)}
 .day .lab{font-size:clamp(10px,1.7vh,14px);font-weight:800;color:var(--soft);white-space:nowrap;line-height:1.15;min-height:1.15em}
 .homegrid .who .dot{width:clamp(24px,min(4vh,6vw),42px);height:clamp(24px,min(4vh,6vw),42px);font-size:clamp(11px,min(2vh,2.8vw),18px)}
-.wkcol{flex:1 1 220px;display:flex;flex-direction:column;gap:3px;min-width:180px;align-self:center}
+.wkcol{flex:1 1 0;display:flex;flex-direction:column;gap:3px;min-width:150px;align-self:center}
+@media (min-width:821px){.homegrid .who .row2{flex-wrap:nowrap}.homegrid .who .dots{flex:none}}
 .wkcol .sbar{flex:none}
 .wklab{font-family:Fredoka,sans-serif;font-weight:700;font-size:clamp(14px,2.2vh,20px);color:var(--ink)}
 .homegrid .who .sbar .bar{height:clamp(22px,min(3.8vh,5vw),36px);max-width:none}.homegrid .who .sbar .bar i b,.homegrid .who .sbar .bar b.zero{font-size:clamp(12px,min(2.2vh,3vw),18px)}
@@ -398,7 +399,7 @@ function dotState(p, d, t){
 }
 /* Updates: phones and tablets keep pages open for days, so check for a newer version when the app comes back into view
    and reload it on the home screen only (never in the middle of a practice or exam). */
-const BUILD = '20261211144021';
+const BUILD = '20261211162345';
 let newer = false;
 async function checkUpdate(){
   if (!/^https?:/.test(location.protocol) || newer) return;
