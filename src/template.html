@@ -20,7 +20,7 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--page);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
 .flag{height:8px;background:linear-gradient(90deg,var(--green) 0 33.3%,#fff 33.3% 66.6%,var(--red) 66.6%)}
-main{max-width:720px;margin:0 auto;padding:20px max(4vw,14px) 60px}
+main{max-width:720px;margin:0 auto;padding:14px max(4vw,14px) 40px}
 h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
 h1{font-size:clamp(32px,7vw,46px)}h2{font-size:clamp(26px,5vw,34px)}h3{font-size:22px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0 22px;flex-wrap:wrap}
@@ -43,16 +43,17 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .btnlink{display:inline-grid;place-items:center;min-height:48px;padding:10px 20px;border-radius:16px;font-weight:800;text-decoration:none}
 .legend{display:flex;flex-wrap:wrap;gap:10px 20px;margin-top:18px;color:var(--onpage);font-weight:700;font-size:15px}.legend span{display:flex;align-items:center;gap:8px}.legend .dot{width:18px;height:18px;display:inline-block}
 .dot.today{outline:2px solid var(--green);outline-offset:2px}
-.wmap{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:2px 2px 6px}
+.wmap{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:1fr;gap:8px;padding:2px 2px 6px}.wmap .wk{align-content:start;min-height:58px}
 .me{float:right;margin:-6px -6px 8px 12px}.me svg{width:56px;height:56px;display:block}
-.panel>.sbar{margin-bottom:18px}
+.panel>.sbar{margin-bottom:18px}.wkrow{display:flex;align-items:center;gap:10px;margin-bottom:18px}.wkrow .sbar{margin:0;flex:1 1 auto}.wkrow .sbar .bar{margin:0}.wkpill{font-family:Fredoka,sans-serif;font-weight:700;font-size:17px;white-space:nowrap;padding:3px 12px;border-radius:12px;border:3px solid var(--gold);background:light-dark(#fff1b8,#4a3d12);color:var(--ink)}
 .wk{text-align:left;font:inherit;cursor:pointer;border:3px solid var(--line);border-radius:18px;padding:8px 12px;display:grid;gap:2px;font-size:14px;color:var(--soft);background:var(--card)}
 .wk b{font-family:Fredoka,sans-serif;font-size:18px;color:var(--ink)}
-.wk.done{background:var(--wash);border-color:var(--green)}.wk.done b + span::before{content:'\2713  '}
-.wk.now{border-color:var(--gold);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 40%,transparent)}.wk.now span{color:var(--ink);font-weight:800}
+.wk.done{background:light-dark(#c8ecd4,#1f4a30);border-color:var(--green)}.wk.done b + span::before{content:'\2713  '}
+.wk.now{background:light-dark(#fff1b8,#4a3d12);border-color:var(--gold);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 40%,transparent)}.wk.now span{color:var(--ink);font-weight:800}
 .wk.next{border-style:dashed}.wk.next b{color:var(--soft)}
 .wk .sc{font-size:12px;font-weight:800;border-radius:99px;padding:1px 8px;justify-self:start;background:var(--line);color:var(--soft)}.wk .sc.ok{background:var(--green);color:#fff}.wk .sc.no{background:var(--red);color:#fff}
 .wk .rep{color:var(--red);font-weight:800;font-size:12px}
+.wk b{white-space:nowrap}.wk{position:relative}.ministar{position:absolute;top:-9px;right:-7px;width:28px;height:28px;filter:drop-shadow(0 1px 1px #0004)}@media (max-width:520px){.wmap{gap:6px}.wk{padding:6px 8px;border-radius:14px}.wk b{font-size:16px}.wk .lx{display:none}.wk .sc{padding:1px 6px}}
 .panel{background:var(--card);border:3px solid var(--line);border-radius:28px;padding:clamp(18px,4vw,30px);margin-top:16px}
 .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
 .pill{display:inline-block;background:var(--wash);color:var(--green);border-radius:999px;padding:4px 12px;font-weight:800;font-size:15px}
@@ -91,6 +92,18 @@ main > .top .ghost{color:var(--onpage);border-color:color-mix(in srgb,var(--onpa
 main > .bar{background:color-mix(in srgb,var(--onpage) 35%,transparent)}
 main > .top .pill{background:var(--card)}
 .wm{color:var(--onpage)}
+.copy{max-width:720px;margin:0 auto;padding:0 max(4vw,14px) 12px;font-size:12px;color:var(--onpage);opacity:.75;text-align:left}
+/* compact home: all learner cards fit on a small screen without scrolling (Paolo 2026-12-10) */
+.top.home{margin:0 0 12px}.top.home h1{font-size:clamp(28px,6vw,38px)}
+.cards{gap:8px}
+.who{grid-template-columns:48px minmax(0,1fr);gap:12px;padding:8px 14px;border-radius:18px}
+.who svg{width:48px;height:48px}
+.who .nm{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.who h3{font-size:19px}
+.who .row2{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;margin-top:4px}
+.who .dots{margin-top:0;gap:4px}.who .dot{width:22px;height:22px;font-size:11px}
+.who .sbar{margin-top:0;flex:1 1 120px}.who .sbar .bar{margin:0}
+.legend{margin-top:12px;gap:6px 16px;font-size:14px}
+.foot{margin-top:8px}
 @media (prefers-reduced-motion:reduce){.pop,.conf i{animation:none}.conf{display:none}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--soft);font-weight:800}}
 </style>
@@ -98,6 +111,7 @@ main > .top .pill{background:var(--card)}
 <body>
 <div class="flag"></div>
 <main id="app"><h1>Una frase al giorno</h1><p class="sub">Loading...</p></main>
+<footer class="copy">&copy; 2026 Venturini Chaos</footer>
 <div class="conf" id="conf"></div>
 <script type="application/json" id="state">__STATE__</script>
 <script>
@@ -115,6 +129,8 @@ const iso = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.get
 const parse = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
 function today(){ try { const t = localStorage.getItem('una-frase-today'); if (t) return t; } catch(e){} return iso(new Date()); }
 const daysBetween = (a, b) => Math.round((parse(b) - parse(a)) / 864e5);
+/* Weeks run Saturday to Friday, weekly exams on Friday (Paolo 2026-12-11) */
+function satOnOrAfter(s){ const d = parse(s); d.setDate(d.getDate() + (6 - d.getDay() + 7) % 7); return iso(d); }
 
 /* ---------- storage: family website database (Supabase) when configured, plus this device's copy ---------- */
 let dirty = false, sb = null;
@@ -149,7 +165,7 @@ async function boot(){
   loadAll();
 }
 function login(err){
-  app.innerHTML = '<p class="wm">Venturini Chaos</p><h1>Una frase al giorno</h1><div class="panel"><h2>Family password</h2><p class="sub">Type it once on this device.</p>' +
+  app.innerHTML = '<h1>Una frase al giorno</h1><div class="panel"><h2>Family password</h2><p class="sub">Type it once on this device.</p>' +
     '<form id="f" autocomplete="on"><input type="password" id="pw" autocomplete="current-password" aria-label="Family password" style="width:100%;font:600 22px Nunito,sans-serif;padding:14px 16px;border-radius:16px;border:3px solid var(--line);background:var(--bg);color:var(--ink)">' +
     '<p class="small" id="err" style="color:var(--red)">' + esc(err) + '</p><button class="go" id="chk">Enter</button></form></div>';
   $('#pw').focus();
@@ -237,18 +253,28 @@ function diff(typed, target){
 /* ---------- learner progress ---------- */
 const learner = id => S.learners.find(l => l.id === id);
 function prog(id){
-  if (!S.progress[id]) S.progress[id] = {week: 1, weekStart: today(), mode: 'week', introduced: 0, days: {}, exams: [], review: [], unlocked: false, updated: Date.now()};
-  return S.progress[id];
+  if (!S.progress[id]) S.progress[id] = {week: 1, weekStart: satOnOrAfter(today()), started: today(), mode: 'week', introduced: 0, days: {}, exams: [], review: [], unlocked: false, updated: Date.now()};
+  return fixWeek(S.progress[id]);
+}
+/* A learner who starts mid-week warms up until Saturday: week 1 starts on the first Saturday on or after the start date,
+   and the first weekly exam is that week's Friday. Sentences still arrive one per day from the start date (at most 7 in week 1). */
+function fixWeek(p){
+  if (!p.started) p.started = [p.weekStart].concat(Object.keys(p.days || {})).sort()[0];
+  if (parse(p.weekStart).getDay() !== 6) p.weekStart = satOnOrAfter(p.weekStart);
+  return p;
 }
 const weekIdx = (l, w) => l.sentences.map((s, i) => s.w === w ? i : -1).filter(i => i >= 0);
 const dayOfWeek = p => Math.min(7, Math.max(1, daysBetween(p.weekStart, today()) + 1));
+/* how many of this week's sentences are open today: one per day from Saturday, or from the start date in week 1 */
+const newCount = p => Math.min(7, Math.max(1, daysBetween(p.week === 1 && p.started && p.started < p.weekStart ? p.started : p.weekStart, today()) + 1));
 function practiceSet(l, p){
   if (p.mode === 'review') return p.review.map(k => l.sentences.findIndex(s => s.id === k)).filter(i => i >= 0);
   const idx = weekIdx(l, p.week);
-  return idx.slice(0, Math.max(dayOfWeek(p), p.introduced));
+  return idx.slice(0, Math.max(newCount(p), p.introduced));
 }
 /* Practise ahead (Paolo 2026-12-10): after today's practice, a learner may learn the next sentences of the current week, one at a time.
    It never marks a day done (no stella progress) and never adds to the daily practice: each day still asks for the sentences up to that day. */
+/* Week map colours (Paolo 2026-12-11): yellow = week in progress, green = exam passed */
 /* Week map: one stop per week loaded for this learner (grows as new weeks are added to the sentence lists) */
 function weekMap(l, p){
   const have = new Set(l.sentences.map(s => s.w)), last = Math.max(8, p.week + 4); /* 8 week boxes, more as the learner moves on (Paolo 2026-12-10) */
@@ -256,21 +282,23 @@ function weekMap(l, p){
   return '<div class="wmap" aria-label="My weeks">' + weeks.map(w => {
     const fails = (p.exams || []).filter(e => e.type === 'week' && e.week === w && e.score / e.total < PASS()).length;
     const last = (p.exams || []).filter(e => e.week === w).pop();
-    const score = last ? '<span class="sc ' + (last.score / last.total >= PASS() ? 'ok' : 'no') + '">Last exam ' + Math.round(last.score / last.total * 100) + '%</span>' : '';
+    const score = last ? '<span class="sc ' + (last.score / last.total >= PASS() ? 'ok' : 'no') + '"><span class="lx">Last exam </span>' + Math.round(last.score / last.total * 100) + '%</span>' : '';
     const st = w < p.week ? 'done' : w === p.week ? 'now' : 'next';
-    const sub = st === 'done' ? 'Done' : st === 'now' ? (p.mode === 'monthly' ? 'Monthly exam' : p.mode === 'review' ? 'Review' : 'You are here') : '';
-    return '<button type="button" class="wk ' + st + '" data-w="' + w + '"' + (have.has(w) ? '' : ' disabled') + '>' + score + '<b>Week ' + w + '</b>' + (sub ? '<span>' + sub + '</span>' : '') + (fails ? '<span class="rep">Repeated ' + fails + (fails > 1 ? ' times' : ' time') + '</span>' : '') + '</button>';
+    /* stella corner (Paolo 2026-12-11): this week's exam passed in a calendar week with all 7 practice days done = the stella was earned */
+    const won = (p.exams || []).some(e => e.week === w && e.score / e.total >= PASS() && calWeek(e.date).every(d => p.days[d]));
+    const sub = st === 'done' ? 'Done' : st === 'now' ? (p.mode === 'monthly' ? 'Monthly exam' : p.mode === 'review' ? 'Review' : '') : '';
+    return '<button type="button" class="wk ' + st + '" data-w="' + w + '"' + (have.has(w) ? '' : ' disabled') + '>' + (won ? MINISTAR : '') + score + '<b>Week ' + w + '</b>' + (sub ? '<span>' + sub + '</span>' : '') + (fails ? '<span class="rep">Repeated ' + fails + (fails > 1 ? ' times' : ' time') + '</span>' : '') + '</button>';
   }).join('') + '</div>';
 }
 function aheadNext(l, p){
   if (p.mode !== 'week') return -1;
   const wk = weekIdx(l, p.week), a = p.ahead && p.ahead.week === p.week ? p.ahead.n : 0;
-  const k = Math.max(dayOfWeek(p), p.introduced, a);
+  const k = Math.max(newCount(p), p.introduced, a);
   return k < wk.length ? k : -1;
 }
 /* Q19 a: in the last week of each 4-week month the monthly exam (28 sentences) replaces the weekly exam */
 const monthWeek = p => p.mode === 'week' && p.week % WPM() === 0;
-function examReady(p){ return p.unlocked || p.mode === 'monthly' || dayOfWeek(p) >= 7; }
+function examReady(p){ return p.unlocked || p.mode === 'monthly' || daysBetween(p.weekStart, today()) >= 6; } /* Friday or later */
 function examSet(l, p){
   if (p.mode === 'monthly' || p.mode === 'review' || monthWeek(p)) {
     const first = p.week - WPM() + 1; let out = [];
@@ -279,21 +307,22 @@ function examSet(l, p){
   }
   return weekIdx(l, p.week).concat(p.week > 1 ? weekIdx(l, p.week - 1) : []);
 }
-function calWeek(){ const t = parse(today()); const mon = new Date(t); mon.setDate(t.getDate() - ((t.getDay() + 6) % 7)); return [...Array(7)].map((_, i) => { const d = new Date(mon); d.setDate(mon.getDate() + i); return iso(d); }); }
+function calWeek(d){ const t = parse(d || today()); const sat = new Date(t); sat.setDate(t.getDate() - ((t.getDay() + 1) % 7)); return [...Array(7)].map((_, i) => { const d = new Date(sat); d.setDate(sat.getDate() + i); return iso(d); }); }
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
 /* ---------- pictures ---------- */
 const ICON = {
   soccer: '<svg viewBox="0 0 72 72" aria-hidden="true"><defs><clipPath id="bc"><circle cx="36" cy="35" r="28.5"/></clipPath></defs><circle cx="36" cy="38" r="30" fill="#00000018"/><circle cx="36" cy="35" r="30" fill="#fff"/><g clip-path="url(#bc)" fill="#1d2a22" stroke="#1d2a22" stroke-width="2.5" stroke-linejoin="round"><path d="M36 25l9.5 6.9-3.6 11.1H30.1l-3.6-11.1z"/><path d="M36 25V14M45.5 31.9l10.5-3.4M41.9 43l6.5 8.9M30.1 43l-6.5 8.9M26.5 31.9L16 28.5" fill="none"/><path d="M29 3l14 0 3 11h-20zM68 22l-2 16-10-5 1-12zM56 66l-15 2 2-12 9-3zM16 66l-6-14 9-1 6 9zM4 22l9-1 3 9-11 8z"/></g><circle cx="36" cy="35" r="29" fill="none" stroke="#1d2a22" stroke-width="3"/></svg>',
   dance: '<svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="38" r="30" fill="#00000018"/><circle cx="36" cy="35" r="30" fill="#ffd9e2"/><circle cx="36" cy="16" r="6" fill="#1d2a22"/><path d="M36 22v14M28 26l8 4 8-4" stroke="#1d2a22" stroke-width="3" stroke-linecap="round"/><path d="M18 44q18-14 36 0q-18 6-36 0z" fill="#ce2b37"/><path d="M33 47l-5 14M39 47l5 14" stroke="#1d2a22" stroke-width="3" stroke-linecap="round"/></svg>',
-  skate: '<svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="38" r="30" fill="#00000018"/><circle cx="36" cy="35" r="30" fill="#dff1fb"/><path d="M24 14h15v20q13 3 15 12v5H22z" fill="#fff" stroke="#1d2a22" stroke-width="3" stroke-linejoin="round"/><path d="M39 22h-7M39 28h-7M41 34l-5 4" stroke="#ce2b37" stroke-width="2.5" stroke-linecap="round"/><path d="M22 51h32" stroke="#1d2a22" stroke-width="3"/><path d="M27 51v6M48 51v6" stroke="#9aa5ad" stroke-width="3"/><path d="M16 59h40q5 0 6-5" stroke="#9aa5ad" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg>',
+  skate: '<svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="38" r="30" fill="#00000018"/><circle cx="36" cy="35" r="30" fill="#dff1fb"/><g transform="translate(4 16) scale(.6)"><path d="M24 14h15v20q13 3 15 12v5H22z" fill="#fff" stroke="#1d2a22" stroke-width="4" stroke-linejoin="round"/><path d="M39 22h-7M39 28h-7M41 34l-5 4" stroke="#ce2b37" stroke-width="3" stroke-linecap="round"/><path d="M22 51h32" stroke="#1d2a22" stroke-width="4"/><path d="M27 51v6M48 51v6" stroke="#9aa5ad" stroke-width="4"/><path d="M16 59h40q5 0 6-5" stroke="#9aa5ad" stroke-width="4.5" fill="none" stroke-linecap="round"/></g><g transform="translate(26 22) scale(.6)"><path d="M24 14h15v20q13 3 15 12v5H22z" fill="#fff" stroke="#1d2a22" stroke-width="4" stroke-linejoin="round"/><path d="M39 22h-7M39 28h-7M41 34l-5 4" stroke="#ce2b37" stroke-width="3" stroke-linecap="round"/><path d="M22 51h32" stroke="#1d2a22" stroke-width="4"/><path d="M27 51v6M48 51v6" stroke="#9aa5ad" stroke-width="4"/><path d="M16 59h40q5 0 6-5" stroke="#9aa5ad" stroke-width="4.5" fill="none" stroke-linecap="round"/></g></svg>',
   horse: '<svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="38" r="30" fill="#00000018"/><circle cx="36" cy="35" r="30" fill="#f3e6d3"/><path d="M40 12l3 5q12 4 13 22l1 17H35l3-13q-7 3-13 4-6 0-7-5 0-4 5-7l9-9 2-9z" fill="#8a5a33" stroke="#1d2a22" stroke-width="3" stroke-linejoin="round"/><path d="M43 17q-3 10 4 16q-2 9 3 16" stroke="#1d2a22" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="36" cy="27" r="2.5" fill="#1d2a22"/><circle cx="22" cy="40" r="1.6" fill="#1d2a22"/></svg>',
-  sicily: '<svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="38" r="30" fill="#00000018"/><circle cx="36" cy="35" r="30" fill="#bfe3f5"/><path d="M10 27l6-2 5 1 6-2 6 1 5-1 6 1 6-1 5-1 5-3 4 0-2 4-3 5-2 5 1 5-2 5 0 5-3 5-4 1-3-3-5-3-6-2-6-2-6-1-5-3-4-3-5-2-3-3-2-3z" fill="#ffc72c" stroke="#1d2a22" stroke-width="3" stroke-linejoin="round"/><path d="M46 36l4-7 4 7z" fill="#8a5a33" stroke="#1d2a22" stroke-width="2" stroke-linejoin="round"/></svg>',
-  gloves: '<svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="38" r="30" fill="#00000018"/><circle cx="36" cy="35" r="30" fill="#e6f5c8"/><path d="M22 60V40l-6-8c-2-3 1-6 4-4l4 4V18a3 3 0 016 0v12V14a3 3 0 016 0v16V15a3 3 0 016 0v15V19a3 3 0 016 0v23c0 8-3 12-5 18z" fill="#fff" stroke="#1d2a22" stroke-width="3" stroke-linejoin="round"/><path d="M22 52h27" stroke="#009246" stroke-width="5"/><path d="M22 58h26" stroke="#1d2a22" stroke-width="3"/><path d="M30 34v8M36 34v8M42 34v8" stroke="#9aa5ad" stroke-width="2" stroke-linecap="round"/></svg>',
+  sicily: '<svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="38" r="30" fill="#00000018"/><circle cx="36" cy="35" r="30" fill="#bfe3f5"/><path d="M10.8 15.2 15.2 12.6 19.6 12.1 26.2 10.6 33.6 9.0 40.2 12.1 40.7 16.8 34.1 17.8 35.0 20.4 35.4 24.6 39.4 27.2 42.4 32.9 46.0 35.5 51.2 36.0 49.9 37.6 54.3 40.2 59.2 42.8 61.4 45.4 60.9 47.0 59.2 45.4 55.6 43.3 52.6 47.0 55.2 50.6 50.8 56.8 48.6 55.8 49.9 52.7 51.2 51.1 50.4 49.0 48.6 45.4 45.1 42.8 42.4 41.8 39.8 39.7 35.4 38.6 31.9 35.0 26.2 30.8 25.3 27.7 23.1 24.6 19.1 23.0 15.2 25.6 13.0 26.2 10.8 24.1 9.4 19.9z" fill="#fff" stroke-width="2" stroke="#1d2a22" stroke-linejoin="round"/><path d="M16.0 40.7 20.4 39.7 22.6 41.2 22.2 50.6 19.6 51.1 16.9 51.1 16.9 45.9z" fill="#fff" stroke-width="2" stroke="#1d2a22" stroke-linejoin="round"/><path d="M34.5 57.4 38.5 55.3 48.6 54.8 46.4 58.9 46.4 63.1 41.6 61.5 35.0 58.4z" fill="#ce2b37" stroke-width="2" stroke="#1d2a22" stroke-linejoin="round"/></svg>',
+  gloves: '<svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="38" r="30" fill="#00000018"/><circle cx="36" cy="35" r="30" fill="#e6f5c8"/><g transform="translate(3 14) scale(.62) rotate(-10 36 36)"><path d="M22 60V40l-6-8c-2-3 1-6 4-4l4 4V18a3 3 0 016 0v12V14a3 3 0 016 0v16V15a3 3 0 016 0v15V19a3 3 0 016 0v23c0 8-3 12-5 18z" fill="#fff" stroke="#1d2a22" stroke-width="4" stroke-linejoin="round"/><path d="M22 52h27" stroke="#009246" stroke-width="6"/><path d="M30 34v8M36 34v8M42 34v8" stroke="#9aa5ad" stroke-width="2.5" stroke-linecap="round"/></g><g transform="translate(69 14) scale(-.62 .62) rotate(-10 36 36)"><path d="M22 60V40l-6-8c-2-3 1-6 4-4l4 4V18a3 3 0 016 0v12V14a3 3 0 016 0v16V15a3 3 0 016 0v15V19a3 3 0 016 0v23c0 8-3 12-5 18z" fill="#fff" stroke="#1d2a22" stroke-width="4" stroke-linejoin="round"/><path d="M22 52h27" stroke="#009246" stroke-width="6"/><path d="M30 34v8M36 34v8M42 34v8" stroke="#9aa5ad" stroke-width="2.5" stroke-linecap="round"/></g></svg>',
   travel: '<svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="38" r="30" fill="#00000018"/><circle cx="36" cy="35" r="30" fill="#e6f5c8"/><path d="M22 50h28l-3-22H25z" fill="#009246"/><path d="M29 28q7-12 14 0" stroke="#1d2a22" stroke-width="3" fill="none"/><path d="M24 40h24" stroke="#fff" stroke-width="3"/><path d="M26 50l-2 6M46 50l2 6" stroke="#1d2a22" stroke-width="3"/></svg>'
 };
 /* the learner's own picture, top right of the white card */
 const me = id => { const l = learner(id); return '<span class="me" aria-hidden="true">' + (ICON[l && l.theme] || ICON.travel) + '</span>'; };
+const MINISTAR = '<svg class="ministar" viewBox="0 0 100 100" role="img" aria-label="STELLA earned"><path d="M50 6l13 28 30 3-23 20 7 30-27-16-27 16 7-30L7 37l30-3z" fill="#ffc72c" stroke="#d99a00" stroke-width="6" stroke-linejoin="round"/></svg>';
 const STAR = '<svg class="star pop" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6l13 28 30 3-23 20 7 30-27-16-27 16 7-30L7 37l30-3z" fill="#ffc72c" stroke="#d99a00" stroke-width="4" stroke-linejoin="round"/><circle cx="40" cy="45" r="4" fill="#5a4100"/><circle cx="60" cy="45" r="4" fill="#5a4100"/><path d="M40 58q10 9 20 0" stroke="#5a4100" stroke-width="4" fill="none" stroke-linecap="round"/></svg>';
 function confetti(){
   const c = $('#conf'); const cols = ['#009246', '#ce2b37', '#ffc72c', '#ffffff'];
@@ -313,7 +342,7 @@ const CHEERS = ['Bravissimo!', 'Perfetto!', 'Grande!', 'Fantastico!', 'Evviva!',
 const cheer = id => { const c = CHEERS[Math.floor(Math.random() * CHEERS.length)]; return ['virginia', 'lynn', 'rita', 'zaia'].includes(id) ? c.replace('Bravissimo', 'Bravissima') : c; };
 
 /* ---------- screens ---------- */
-/* Stella bar (Q17 b): this calendar week, Monday to Sunday. Each day with the daily practice finished adds 90/7 % (7 days = 90%);
+/* Stella bar (Q17 b): this calendar week, Saturday to Friday. Each day with the daily practice finished adds 90/7 % (7 days = 90%);
    a weekly or monthly exam passed this week adds the last 10%. 100% = stella. */
 function stellaBar(p){
   const wk = calWeek();
@@ -327,7 +356,7 @@ function stellaBar(p){
    A day practised more than once keeps its best result. */
 function dotState(p, d, t){
   if (!p || d > t) return 'w';
-  if (!p.days[d]) return d < t && d >= p.weekStart ? 'r' : 'w';
+  if (!p.days[d]) return d < t && d >= (p.started || p.weekStart) ? 'r' : 'w';
   const s = (p.dayScore || {})[d];
   if (s === undefined || s >= 1) return 'g';
   return s >= 0.7 ? 'y' : 'r';
@@ -349,13 +378,13 @@ function start(){ return ADMIN ? grown() : home(); }
 function home(){
   if (newer) { location.reload(); return; }
   const wk = calWeek(), t = today();
-  app.innerHTML = '<div class="top"><div><p class="wm">Venturini Chaos</p><h1>Una frase al giorno</h1></div></div>' +
+  app.innerHTML = '<div class="top home"><div><h1>Una frase al giorno</h1></div></div>' +
     '<div class="cards">' + S.learners.map(l => {
       const p = S.progress[l.id];
-      const status = !p ? 'Tap to start week 1' : p.mode === 'monthly' ? 'Monthly exam is waiting!' : p.mode === 'review' ? 'Review week before the monthly exam' : 'Week ' + p.week + ', day ' + dayOfWeek(p) + (examReady(p) ? ' . Exam ready!' : '');
+      const status = !p ? 'Week 1' : p.mode === 'monthly' ? 'Monthly exam is waiting!' : p.mode === 'review' ? 'Review week before the monthly exam' : 'Week ' + p.week + (examReady(p) ? ' . Exam ready!' : '');
       return '<button class="who" data-id="' + esc(l.id) + '">' + (ICON[l.theme] || ICON.travel) +
-        '<span><h3>' + esc(l.name) + '</h3><span class="small">' + esc(status) + '</span>' +
-        '<span class="dots">' + wk.map((d, i) => '<span class="dot ' + dotState(p, d, t) + (d === t ? ' today' : '') + '" title="' + d + '">' + 'MTWTFSS'[i] + '</span>').join('') + '</span>' + stellaBar(p) + '</span></button>';
+        '<span><span class="nm"><h3>' + esc(l.name) + '</h3><span class="small">' + esc(status) + '</span></span>' +
+        '<span class="row2"><span class="dots">' + wk.map((d, i) => '<span class="dot ' + dotState(p, d, t) + (d === t ? ' today' : '') + '" title="' + d + '">' + 'SSMTWTF'[i] + '</span>').join('') + '</span>' + stellaBar(p) + '</span></span></button>';
     }).join('') + '</div><div class="legend"><span><i class="dot g"></i>100% ready for the weekly STELLA test</span><span><i class="dot y"></i>Almost there</span><span><i class="dot w"></i>Not started yet</span><span><i class="dot r"></i>Practice more!</span></div><p class="foot">Accent? Type <b>&#39;</b> after the letter, like <b>tutu&#39;</b></p>';
   app.querySelectorAll('.who').forEach(b => b.onclick = () => { if (dirty) save(); menu(b.dataset.id); });
 }
@@ -368,7 +397,7 @@ function menu(id){
   const examN = examSet(l, p).length;
   const noSentences = set.length === 0;
   app.innerHTML = '<div class="top"><div><h1>Ciao ' + esc(l.name) + '!</h1>' + (p.mode === 'week' ? '' : '<p class="sub">' + esc(label) + '</p>') + '</div><button class="ghost" id="back">Home</button></div>' + weekMap(l, p) +
-    '<div class="panel">' + me(id) + stellaBar(p) + (doneToday ? STAR + '<h2 style="text-align:center">Today is done! You are one day closer to your weekly STELLA</h2>' : '<h2>Today\'s practice</h2><p class="sub">' + (noSentences ? 'New sentences are coming soon. Ask Papà!' : set.length + ' sentence' + (set.length > 1 ? 's' : '') + ' to write perfectly.') + '</p>') +
+    '<div class="panel">' + me(id) + '<div class="wkrow"><span class="wkpill">Week ' + p.week + '</span>' + stellaBar(p) + '</div>' + (doneToday ? STAR + '<h2 style="text-align:center">Today is done! You are one day closer to your weekly STELLA</h2>' : '<h2>Today\'s practice</h2><p class="sub">' + (noSentences ? 'New sentences are coming soon. Ask Papà!' : set.length + ' sentence' + (set.length > 1 ? 's' : '') + ' to write perfectly.') + '</p>') +
     '<div class="row" style="margin-top:16px">' + (noSentences ? '' : '<button class="go" id="prac">' + (doneToday ? 'Practise again' : 'Start practice') + '</button>') +
     (doneToday && aheadNext(l, p) >= 0 ? '<button class="ghost" id="ahead">Learn the next sentence (' + (aheadNext(l, p) + 1) + ' of ' + weekIdx(l, p.week).length + ')</button>' : '') +
     (examReady(p) && examN ? '<button class="go red" id="exam">' + examName + ' (' + examN + ' sentences)</button>' : '') + '</div>' +
@@ -540,6 +569,7 @@ function exam(id){
   };
 }
 
+const startWord = t => satOnOrAfter(t) === t ? 'today' : 'on Saturday';
 async function finishExam(id, type, score, total, missed){
   const l = learner(id), p = prog(id), pass = score / total >= PASS(), t = today();
   const missedIds = missed.map(i => l.sentences[i].id);
@@ -548,11 +578,11 @@ async function finishExam(id, type, score, total, missed){
   let msg;
   if (type === 'week') {
     if (pass && p.week % WPM() === 0) { p.mode = 'monthly'; msg = 'Passed! Now the big monthly exam.'; }
-    else if (pass) { p.week++; p.weekStart = t; p.introduced = 0; p.mode = 'week'; msg = 'Passed! New sentences start today.'; }
-    else { p.weekStart = t; p.introduced = weekIdx(l, p.week).length; msg = 'Not this time. You will practise this week again, you can do it!'; }
+    else if (pass) { p.week++; p.weekStart = satOnOrAfter(t); p.introduced = 0; p.mode = 'week'; msg = 'Passed! New sentences start ' + startWord(t) + '.'; }
+    else { p.weekStart = satOnOrAfter(t); p.introduced = weekIdx(l, p.week).length; msg = 'Not this time. You will practise this week again, you can do it!'; }
   } else {
-    if (pass) { p.week++; p.weekStart = t; p.introduced = 0; p.mode = 'week'; p.review = []; msg = 'Monthly exam passed! New sentences start today.'; }
-    else { p.mode = 'review'; p.review = missedIds.slice(); p.weekStart = t; msg = 'Not this time. One review week on the sentences you missed, then try again.'; }
+    if (pass) { p.week++; p.weekStart = satOnOrAfter(t); p.introduced = 0; p.mode = 'week'; p.review = []; msg = 'Monthly exam passed! New sentences start ' + startWord(t) + '.'; }
+    else { p.mode = 'review'; p.review = missedIds.slice(); p.weekStart = satOnOrAfter(t); msg = 'Not this time. One review week on the sentences you missed, then try again.'; }
   }
   p.updated = Date.now();
   app.innerHTML = '<div class="panel" style="text-align:center">' + (pass ? STAR : '') + '<div class="big" style="color:' + (pass ? 'var(--green)' : 'var(--red)') + '">' + Math.round(score / total * 100) + '%</div><p class="sub">' + score + ' of ' + total + ' sentences right</p><h2 style="margin-top:12px">' + esc(msg) + '</h2>' +
@@ -565,7 +595,7 @@ async function finishExam(id, type, score, total, missed){
 
 function grown(){
   const wk = calWeek();
-  app.innerHTML = '<div class="top"><div><p class="wm">Venturini Chaos</p><h1>Admin</h1></div><a class="ghost btnlink" href="/">Kids\' page</a></div>' +
+  app.innerHTML = '<div class="top"><div><h1>Admin</h1></div><a class="ghost btnlink" href="/">Kids\' page</a></div>' +
     '<div class="panel"><table class="stack"><thead><tr><th>Learner</th><th>Where</th><th>Practice days this week (Mon to Sun)</th><th>Last exam</th><th></th></tr></thead><tbody>' +
     S.learners.map(l => { const p = S.progress[l.id]; const e = p && p.exams[p.exams.length - 1];
       return '<tr><td><b>' + esc(l.name) + '</b></td><td>' + (p ? esc(p.mode === 'week' ? 'Week ' + p.week + ', day ' + dayOfWeek(p) : p.mode === 'monthly' ? 'Monthly exam due (week ' + p.week + ')' : 'Review week, day ' + dayOfWeek(p)) : 'Not started') + '</td><td>' + (p ? wk.filter(d => p.days[d]).length : 0) + ' of 7 days</td><td>' + (e ? esc(e.date) + ', ' + Math.round(e.score / e.total * 100) + '% (' + e.score + ' of ' + e.total + ' sentences)' : 'None yet') + '</td><td>' + (!p || !examReady(p) ? '<button class="ghost" data-u="' + esc(l.id) + '">Open exam now</button>' : '') + '</td></tr>'; }).join('') +
@@ -573,7 +603,7 @@ function grown(){
   app.querySelectorAll('[data-u]').forEach(b => b.onclick = async () => { const p = prog(b.dataset.u); p.unlocked = true; p.updated = Date.now(); grown(); await save(); });
 }
 
-if (window.__UNA_TEST) window.__UNA_TEST = {norm, mark, allowed, S, stellaBar, tf, dotState};
+if (window.__UNA_TEST) window.__UNA_TEST = {norm, mark, allowed, S, stellaBar, tf, dotState, fixWeek, examReady, newCount};
 boot();
 }
 </script>
