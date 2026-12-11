@@ -124,6 +124,7 @@ main:has(.homegrid) .top.home{margin:0 0 10px}
 .wklab{font-family:Fredoka,sans-serif;font-weight:700;font-size:clamp(14px,2.2vh,20px);color:var(--ink)}
 .homegrid .who .sbar .bar{height:clamp(22px,min(3.8vh,5vw),36px);max-width:none}.homegrid .who .sbar .bar i b,.homegrid .who .sbar .bar b.zero{font-size:clamp(12px,min(2.2vh,3vw),18px)}
 @media (max-width:820px){.day{width:auto;flex:1 1 0;min-width:0}.homegrid .who{padding:5px 12px}.homegrid .who h3{font-size:19px}.homegrid .who .row2{gap:4px;margin-top:2px}.homegrid .who .dots{flex:1 1 100%}.day .lab{white-space:normal;text-align:center;font-size:8.5px;min-height:2.2em;line-height:1.1}.wkcol{min-width:0;gap:2px}.wklab{font-size:14px}.homegrid .who .sbar .bar{height:20px}}
+.hi{display:flex;align-items:center;gap:14px}.me.inh{float:none;margin:0}.me.inh svg{width:clamp(48px,7vw,64px);height:clamp(48px,7vw,64px)}
 .tip{color:var(--soft);font-size:14px;margin:6px 0 0}
 @media (prefers-reduced-motion:reduce){.pop,.conf i{animation:none}.conf{display:none}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--soft);font-weight:800}}
@@ -243,7 +244,11 @@ function lev(a, b){
   return prev[m];
 }
 /* letters forgiven per sentence for this learner's week (Q4: lenient at first, stricter over time) */
+/* Q32 c (Paolo 2026-12-11): a letter slip counts as wrong in practice and in exams, so no letters are forgiven.
+   This replaces Q9 (2 slips forgiven in weeks 1 to 4) and Q32 b. Punctuation and capitals are still ignored (Q4). */
+const NO_SLIPS = true;
 function allowed(id){
+  if (NO_SLIPS) return 0;
   const p = S.progress[id], w = p ? p.week : 1;
   const rules = (learner(id).strictness || S.settings.strictness).slice().sort((x, y) => x.fromWeek - y.fromWeek);
   let n = 0; for (const r of rules) if (w >= r.fromWeek) n = r.letters; return n;
@@ -430,8 +435,8 @@ function menu(id){
   const examName = p.mode === 'week' && !monthWeek(p) ? 'Weekly exam' : 'Monthly exam';
   const examN = examSet(l, p).length;
   const noSentences = set.length === 0;
-  app.innerHTML = '<div class="top"><div><h1>Ciao ' + esc(l.name) + '!</h1>' + (p.mode === 'week' ? '' : '<p class="sub">' + esc(label) + '</p>') + '</div><button class="ghost" id="back">Home</button></div>' + weekMap(l, p) +
-    '<div class="panel">' + me(id) + '<div class="wkrow"><span class="wkpill">Week ' + p.week + '</span>' + stellaBar(p) + '</div>' + (doneToday ? STAR + '<h2 style="text-align:center">Today is done! You are one day closer to your weekly STELLA</h2>' : '<h2>Today\'s practice</h2>' + (noSentences ? '<p class="sub">New sentences are coming soon. Ask Papà!</p>' : '')) +
+  app.innerHTML = '<div class="top"><div><h1 class="hi">Ciao ' + esc(l.name) + '!' + me(id).replace('class="me"', 'class="me inh"') + '</h1>' + (p.mode === 'week' ? '' : '<p class="sub">' + esc(label) + '</p>') + '</div><button class="ghost" id="back">Home</button></div>' + weekMap(l, p) +
+    '<div class="panel"><div class="wkrow"><span class="wkpill">Week ' + p.week + '</span>' + stellaBar(p) + '</div>' + (doneToday ? STAR + '<h2 style="text-align:center">Today is done! You are one day closer to your weekly STELLA</h2>' : '<h2>Today\'s practice</h2>' + (noSentences ? '<p class="sub">New sentences are coming soon. Ask Papà!</p>' : '')) +
     '<div class="row" style="margin-top:16px">' + (noSentences ? '' : '<button class="go" id="prac" data-n="' + set.length + '">' + (doneToday ? 'Practise again' : 'Start practice') + '</button>') +
     (doneToday && aheadNext(l, p) >= 0 ? '<button class="ghost" id="ahead">Learn the next sentence (' + (aheadNext(l, p) + 1) + ' of ' + weekIdx(l, p.week).length + ')</button>' : '') +
     (examReady(p) && examN ? '<button class="go red" id="exam">' + examName + ' (' + examN + ' sentences)</button>' : '') + '</div>' +
@@ -502,7 +507,7 @@ function drill(id, queue, total, onFinish){
   const step = () => {
     if (!queue.length) return onFinish ? onFinish() : finishPractice(id, total, mistakes, (total - missed.size) / total);
     ask(id, l.sentences[queue[0]], (total - queue.length) / total, 'Practice', (right, res) => {
-      if (res === 'close') missed.add(queue[0]); /* Q32 b: a forgiven slip passes but is not right first time (no green dot) */
+      if (res === 'close') missed.add(queue[0]); /* only reachable if slips are forgiven again (Q32 c sets none) */
       const i = queue.shift();
       if (right) { firstTry++; repeatAloud(id, l.sentences[i], step); }
       else { mistakes++; missed.add(i); retype(id, l.sentences[i], () => { queue.push(i); step(); }); }
