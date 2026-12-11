@@ -438,7 +438,8 @@ function drill(id, queue, total, onFinish){
   let firstTry = 0, mistakes = 0; const missed = new Set();
   const step = () => {
     if (!queue.length) return onFinish ? onFinish() : finishPractice(id, total, mistakes, (total - missed.size) / total);
-    ask(id, l.sentences[queue[0]], (total - queue.length) / total, 'Practice', right => {
+    ask(id, l.sentences[queue[0]], (total - queue.length) / total, 'Practice', (right, res) => {
+      if (res === 'close') missed.add(queue[0]); /* Q32 b: a forgiven slip passes but is not right first time (no green dot) */
       const i = queue.shift();
       if (right) { firstTry++; repeatAloud(id, l.sentences[i], step); }
       else { mistakes++; missed.add(i); retype(id, l.sentences[i], () => { queue.push(i); step(); }); }
@@ -471,9 +472,9 @@ function ask(id, s, frac, kind, cb, examMode){
   let answered = false;
   $('#f').onsubmit = e => {
     e.preventDefault();
-    if (answered) return cb(inp.dataset.right === '1');
+    if (answered) return cb(inp.dataset.right === '1', inp.dataset.res);
     if (!inp.value.trim()) return;
-    answered = true; const res = mark(inp.value, s, allowed(id)), right = res !== 'wrong'; inp.dataset.right = right ? '1' : '0';
+    answered = true; const res = mark(inp.value, s, allowed(id)), right = res !== 'wrong'; inp.dataset.right = right ? '1' : '0'; inp.dataset.res = res;
     /* Exams (Paolo 2026-12-10): English only, one try, no answer shown and no feedback until the end-of-exam summary */
     if (examMode) return cb(right);
     inp.readOnly = true; inp.classList.add(right ? 'ok' : 'bad'); chime(right);
