@@ -38,12 +38,15 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .who svg{width:72px;height:72px}
 .dots{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
 .dot{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;background:var(--line);color:var(--soft)}
-.dot.on{background:var(--gold);color:#5a4100}
+.dot.w{background:#fff;color:var(--soft);box-shadow:inset 0 0 0 2px var(--line)}.dot.g{background:var(--green);color:#fff}.dot.y{background:var(--gold);color:#5a4100}.dot.r{background:var(--red);color:#fff}
+.ask{margin:0 0 8px;font-weight:800;color:var(--soft)}.foot{color:var(--onpage);margin-top:14px;font-size:15px}.wk:disabled{cursor:default}
+.btnlink{display:inline-grid;place-items:center;min-height:48px;padding:10px 20px;border-radius:16px;font-weight:800;text-decoration:none}
+.legend{display:flex;flex-wrap:wrap;gap:10px 20px;margin-top:18px;color:var(--onpage);font-weight:700;font-size:15px}.legend span{display:flex;align-items:center;gap:8px}.legend .dot{width:18px;height:18px;display:inline-block}
 .dot.today{outline:2px solid var(--green);outline-offset:2px}
-.wmap{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px}
+.wmap{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:2px 2px 6px}
 .me{float:right;margin:-6px -6px 8px 12px}.me svg{width:56px;height:56px;display:block}
 .panel>.sbar{margin-bottom:18px}
-.wk{text-align:left;font:inherit;cursor:pointer;flex:0 0 auto;min-width:96px;border:3px solid var(--line);border-radius:18px;padding:8px 12px;display:grid;gap:2px;font-size:14px;color:var(--soft);background:var(--card)}
+.wk{text-align:left;font:inherit;cursor:pointer;border:3px solid var(--line);border-radius:18px;padding:8px 12px;display:grid;gap:2px;font-size:14px;color:var(--soft);background:var(--card)}
 .wk b{font-family:Fredoka,sans-serif;font-size:18px;color:var(--ink)}
 .wk.done{background:var(--wash);border-color:var(--green)}.wk.done b + span::before{content:'\2713  '}
 .wk.now{border-color:var(--gold);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 40%,transparent)}.wk.now span{color:var(--ink);font-weight:800}
@@ -55,7 +58,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .pill{display:inline-block;background:var(--wash);color:var(--green);border-radius:999px;padding:4px 12px;font-weight:800;font-size:15px}
 .pill.r{background:var(--rwash);color:var(--red)}
 .bar{height:14px;background:var(--line);border-radius:99px;overflow:hidden;margin:6px 0 18px}
-.sbar{display:block;margin-top:10px}.sbar .bar{display:block;margin:4px 0 0;max-width:260px}.bar i{display:block;height:100%;background:var(--green);border-radius:99px;transition:width .4s}
+.sbar{display:block;margin-top:10px}.sbar .bar{display:block;position:relative;height:22px;margin:4px 0 0;max-width:280px}.sbar .bar i{min-width:0;position:relative}.sbar .bar i b{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:12px;font-weight:800}.sbar .bar i[style="width:0%"] b{display:none}.sbar .bar .zero{position:absolute;left:10px;top:0;line-height:22px;font-size:12px;color:var(--soft)}.bar i{display:block;height:100%;background:var(--green);border-radius:99px;transition:width .4s}
 .en{font-family:Fredoka,sans-serif;font-size:clamp(26px,6vw,36px);font-weight:600;margin:12px 0 18px;line-height:1.2}
 .it{font-family:Fredoka,sans-serif;font-size:clamp(24px,5.5vw,32px);font-weight:600;color:var(--green);line-height:1.2}
 input[type=text]{width:100%;font:600 22px/1.3 Nunito,sans-serif;padding:14px 16px;border-radius:16px;border:3px solid var(--line);background:var(--bg);color:var(--ink)}
@@ -137,7 +140,7 @@ async function save(){
 }
 function loadScript(src){ return new Promise((ok, no) => { const t = document.createElement('script'); t.src = src; t.onload = ok; t.onerror = no; document.head.appendChild(t); }); }
 async function boot(){
-  if (!CFG) { mergeLocal(); return home(); }
+  if (!CFG) { mergeLocal(); return start(); }
   try { await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js'); }
   catch(e){ app.innerHTML = '<h1>Una frase al giorno</h1><p class="sub">Cannot reach the internet right now. Try again in a moment.</p>'; return; }
   sb = window.supabase.createClient(CFG.url, CFG.key, {auth: {persistSession: true, autoRefreshToken: true}});
@@ -167,7 +170,7 @@ async function loadAll(){
   S.learners = l.data.map(x => ({id: x.id, name: x.name, theme: x.theme, strictness: x.strictness || undefined,
     sentences: s.data.filter(r => r.learner_id === x.id).map(r => ({id: r.id, w: r.week, en: r.en, it: r.it, alt: r.alt || []}))}));
   S.progress = {}; p.data.forEach(r => { S.progress[r.learner_id] = r.data; });
-  mergeLocal(); home();
+  mergeLocal(); start();
 }
 let tts = null;
 if (window.claude && window.claude.use) window.claude.use('tts').then(t => { tts = t; }).catch(() => {});
@@ -248,15 +251,15 @@ function practiceSet(l, p){
    It never marks a day done (no stella progress) and never adds to the daily practice: each day still asks for the sentences up to that day. */
 /* Week map: one stop per week loaded for this learner (grows as new weeks are added to the sentence lists) */
 function weekMap(l, p){
-  const weeks = [...new Set(l.sentences.map(s => s.w))].filter(w => w <= p.week + 4).sort((a, b) => a - b); /* all past weeks, up to 4 ahead (Paolo 2026-12-10) */
-  if (!weeks.length) return '';
+  const have = new Set(l.sentences.map(s => s.w)), last = Math.max(8, p.week + 4); /* 8 week boxes, more as the learner moves on (Paolo 2026-12-10) */
+  const weeks = [...Array(last)].map((_, k) => k + 1);
   return '<div class="wmap" aria-label="My weeks">' + weeks.map(w => {
     const fails = (p.exams || []).filter(e => e.type === 'week' && e.week === w && e.score / e.total < PASS()).length;
     const last = (p.exams || []).filter(e => e.week === w).pop();
-    const score = last ? '<span class="sc ' + (last.score / last.total >= PASS() ? 'ok' : 'no') + '">Last exam ' + Math.round(last.score / last.total * 100) + '%</span>' : '<span class="sc">No exam yet</span>';
+    const score = last ? '<span class="sc ' + (last.score / last.total >= PASS() ? 'ok' : 'no') + '">Last exam ' + Math.round(last.score / last.total * 100) + '%</span>' : '';
     const st = w < p.week ? 'done' : w === p.week ? 'now' : 'next';
-    const sub = st === 'done' ? 'Done' : st === 'now' ? (p.mode === 'monthly' ? 'Monthly exam' : p.mode === 'review' ? 'Review' : 'You are here') : 'Coming';
-    return '<button type="button" class="wk ' + st + '" data-w="' + w + '">' + score + '<b>Week ' + w + '</b><span>' + sub + '</span>' + (fails ? '<span class="rep">Repeated ' + fails + (fails > 1 ? ' times' : ' time') + '</span>' : '') + '</button>';
+    const sub = st === 'done' ? 'Done' : st === 'now' ? (p.mode === 'monthly' ? 'Monthly exam' : p.mode === 'review' ? 'Review' : 'You are here') : '';
+    return '<button type="button" class="wk ' + st + '" data-w="' + w + '"' + (have.has(w) ? '' : ' disabled') + '>' + score + '<b>Week ' + w + '</b>' + (sub ? '<span>' + sub + '</span>' : '') + (fails ? '<span class="rep">Repeated ' + fails + (fails > 1 ? ' times' : ' time') + '</span>' : '') + '</button>';
   }).join('') + '</div>';
 }
 function aheadNext(l, p){
@@ -285,6 +288,8 @@ const ICON = {
   dance: '<svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="38" r="30" fill="#00000018"/><circle cx="36" cy="35" r="30" fill="#ffd9e2"/><circle cx="36" cy="16" r="6" fill="#1d2a22"/><path d="M36 22v14M28 26l8 4 8-4" stroke="#1d2a22" stroke-width="3" stroke-linecap="round"/><path d="M18 44q18-14 36 0q-18 6-36 0z" fill="#ce2b37"/><path d="M33 47l-5 14M39 47l5 14" stroke="#1d2a22" stroke-width="3" stroke-linecap="round"/></svg>',
   skate: '<svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="38" r="30" fill="#00000018"/><circle cx="36" cy="35" r="30" fill="#dff1fb"/><path d="M24 14h15v20q13 3 15 12v5H22z" fill="#fff" stroke="#1d2a22" stroke-width="3" stroke-linejoin="round"/><path d="M39 22h-7M39 28h-7M41 34l-5 4" stroke="#ce2b37" stroke-width="2.5" stroke-linecap="round"/><path d="M22 51h32" stroke="#1d2a22" stroke-width="3"/><path d="M27 51v6M48 51v6" stroke="#9aa5ad" stroke-width="3"/><path d="M16 59h40q5 0 6-5" stroke="#9aa5ad" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg>',
   horse: '<svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="38" r="30" fill="#00000018"/><circle cx="36" cy="35" r="30" fill="#f3e6d3"/><path d="M40 12l3 5q12 4 13 22l1 17H35l3-13q-7 3-13 4-6 0-7-5 0-4 5-7l9-9 2-9z" fill="#8a5a33" stroke="#1d2a22" stroke-width="3" stroke-linejoin="round"/><path d="M43 17q-3 10 4 16q-2 9 3 16" stroke="#1d2a22" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="36" cy="27" r="2.5" fill="#1d2a22"/><circle cx="22" cy="40" r="1.6" fill="#1d2a22"/></svg>',
+  sicily: '<svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="38" r="30" fill="#00000018"/><circle cx="36" cy="35" r="30" fill="#bfe3f5"/><path d="M10 27l6-2 5 1 6-2 6 1 5-1 6 1 6-1 5-1 5-3 4 0-2 4-3 5-2 5 1 5-2 5 0 5-3 5-4 1-3-3-5-3-6-2-6-2-6-1-5-3-4-3-5-2-3-3-2-3z" fill="#ffc72c" stroke="#1d2a22" stroke-width="3" stroke-linejoin="round"/><path d="M46 36l4-7 4 7z" fill="#8a5a33" stroke="#1d2a22" stroke-width="2" stroke-linejoin="round"/></svg>',
+  gloves: '<svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="38" r="30" fill="#00000018"/><circle cx="36" cy="35" r="30" fill="#e6f5c8"/><path d="M22 60V40l-6-8c-2-3 1-6 4-4l4 4V18a3 3 0 016 0v12V14a3 3 0 016 0v16V15a3 3 0 016 0v15V19a3 3 0 016 0v23c0 8-3 12-5 18z" fill="#fff" stroke="#1d2a22" stroke-width="3" stroke-linejoin="round"/><path d="M22 52h27" stroke="#009246" stroke-width="5"/><path d="M22 58h26" stroke="#1d2a22" stroke-width="3"/><path d="M30 34v8M36 34v8M42 34v8" stroke="#9aa5ad" stroke-width="2" stroke-linecap="round"/></svg>',
   travel: '<svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="38" r="30" fill="#00000018"/><circle cx="36" cy="35" r="30" fill="#e6f5c8"/><path d="M22 50h28l-3-22H25z" fill="#009246"/><path d="M29 28q7-12 14 0" stroke="#1d2a22" stroke-width="3" fill="none"/><path d="M24 40h24" stroke="#fff" stroke-width="3"/><path d="M26 50l-2 6M46 50l2 6" stroke="#1d2a22" stroke-width="3"/></svg>'
 };
 /* the learner's own picture, top right of the white card */
@@ -315,7 +320,17 @@ function stellaBar(p){
   const n = p ? wk.filter(d => p.days[d]).length : 0;
   const exam = !!p && (p.exams || []).some(x => wk.includes(x.date) && x.score / x.total >= PASS());
   const pct = Math.round(n / 7 * 90 + (exam ? 10 : 0));
-  return '<span class="sbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><span class="small"><b>Stella this week: ' + pct + '%</b> (' + n + ' of 7 days, exam ' + (exam ? 'passed' : 'not passed yet') + ')' + (pct === 100 ? ' . Stella earned!' : '') + '</span><span class="bar"><i style="width:' + pct + '%"></i></span></span>';
+  return '<span class="sbar" role="progressbar" aria-label="Weekly STELLA" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><span class="bar"><i style="width:' + pct + '%"><b>' + pct + '%</b></i>' + (pct ? '' : '<b class="zero">0%</b>') + '</span></span>';
+}
+/* Dot colours (Paolo 2026-12-10): white = not started yet (future, or today not done); green = done with every sentence right first time;
+   yellow = done with at least 70% (percentage of the day's sentences right first time); red = practice more (below 70%, or a past day missed).
+   A day practised more than once keeps its best result. */
+function dotState(p, d, t){
+  if (!p || d > t) return 'w';
+  if (!p.days[d]) return d < t && d >= p.weekStart ? 'r' : 'w';
+  const s = (p.dayScore || {})[d];
+  if (s === undefined || s >= 1) return 'g';
+  return s >= 0.7 ? 'y' : 'r';
 }
 /* Updates: phones and tablets keep pages open for days, so check for a newer version when the app comes back into view
    and reload it on the home screen only (never in the middle of a practice or exam). */
@@ -328,19 +343,21 @@ async function checkUpdate(){
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) checkUpdate(); });
 setInterval(checkUpdate, 15 * 60 * 1000);
+/* Admin dashboard lives at /admin (Paolo 2026-12-10): same family password, no Grown-ups button on the home page */
+const ADMIN = /\/admin\/?$/.test(location.pathname) || location.hash === '#admin';
+function start(){ return ADMIN ? grown() : home(); }
 function home(){
   if (newer) { location.reload(); return; }
   const wk = calWeek(), t = today();
-  app.innerHTML = '<div class="top"><div><p class="wm">Venturini Chaos</p><h1>Una frase al giorno</h1><p class="sub">One sentence a day. Who is practising?</p></div><button class="ghost" id="grown">Grown-ups</button></div>' +
+  app.innerHTML = '<div class="top"><div><p class="wm">Venturini Chaos</p><h1>Una frase al giorno</h1></div></div>' +
     '<div class="cards">' + S.learners.map(l => {
       const p = S.progress[l.id];
       const status = !p ? 'Tap to start week 1' : p.mode === 'monthly' ? 'Monthly exam is waiting!' : p.mode === 'review' ? 'Review week before the monthly exam' : 'Week ' + p.week + ', day ' + dayOfWeek(p) + (examReady(p) ? ' . Exam ready!' : '');
       return '<button class="who" data-id="' + esc(l.id) + '">' + (ICON[l.theme] || ICON.travel) +
         '<span><h3>' + esc(l.name) + '</h3><span class="small">' + esc(status) + '</span>' +
-        '<span class="dots">' + wk.map((d, i) => '<span class="dot' + (p && p.days[d] ? ' on' : '') + (d === t ? ' today' : '') + '" title="' + d + '">' + 'MTWTFSS'[i] + '</span>').join('') + '</span>' + stellaBar(p) + '</span></button>';
-    }).join('') + '</div><p class="small" style="margin-top:18px">Gold dots are days with the daily practice finished, Monday to Sunday.</p>';
+        '<span class="dots">' + wk.map((d, i) => '<span class="dot ' + dotState(p, d, t) + (d === t ? ' today' : '') + '" title="' + d + '">' + 'MTWTFSS'[i] + '</span>').join('') + '</span>' + stellaBar(p) + '</span></button>';
+    }).join('') + '</div><div class="legend"><span><i class="dot g"></i>100% ready for the weekly STELLA test</span><span><i class="dot y"></i>Almost there</span><span><i class="dot w"></i>Not started yet</span><span><i class="dot r"></i>Practice more!</span></div><p class="foot">Accent? Type <b>&#39;</b> after the letter, like <b>tutu&#39;</b></p>';
   app.querySelectorAll('.who').forEach(b => b.onclick = () => { if (dirty) save(); menu(b.dataset.id); });
-  $('#grown').onclick = grown;
 }
 
 function menu(id){
@@ -350,12 +367,12 @@ function menu(id){
   const examName = p.mode === 'week' && !monthWeek(p) ? 'Weekly exam' : 'Monthly exam';
   const examN = examSet(l, p).length;
   const noSentences = set.length === 0;
-  app.innerHTML = '<div class="top"><div><h1>Ciao ' + esc(l.name) + '!</h1><p class="sub">' + esc(label) + '</p></div><button class="ghost" id="back">Home</button></div>' + weekMap(l, p) +
-    '<div class="panel">' + me(id) + stellaBar(p) + (doneToday ? STAR + '<h2 style="text-align:center">Today is done! You are one day closer to your weekly STELLA</h2><p class="sub" style="text-align:center">You can practise again any time.</p>' : '<h2>Today\'s practice</h2><p class="sub">' + (noSentences ? 'New sentences are coming soon. Ask Papà!' : set.length + ' sentence' + (set.length > 1 ? 's' : '') + ' to write perfectly.') + '</p>') +
+  app.innerHTML = '<div class="top"><div><h1>Ciao ' + esc(l.name) + '!</h1>' + (p.mode === 'week' ? '' : '<p class="sub">' + esc(label) + '</p>') + '</div><button class="ghost" id="back">Home</button></div>' + weekMap(l, p) +
+    '<div class="panel">' + me(id) + stellaBar(p) + (doneToday ? STAR + '<h2 style="text-align:center">Today is done! You are one day closer to your weekly STELLA</h2>' : '<h2>Today\'s practice</h2><p class="sub">' + (noSentences ? 'New sentences are coming soon. Ask Papà!' : set.length + ' sentence' + (set.length > 1 ? 's' : '') + ' to write perfectly.') + '</p>') +
     '<div class="row" style="margin-top:16px">' + (noSentences ? '' : '<button class="go" id="prac">' + (doneToday ? 'Practise again' : 'Start practice') + '</button>') +
     (doneToday && aheadNext(l, p) >= 0 ? '<button class="ghost" id="ahead">Learn the next sentence (' + (aheadNext(l, p) + 1) + ' of ' + weekIdx(l, p.week).length + ')</button>' : '') +
     (examReady(p) && examN ? '<button class="go red" id="exam">' + examName + ' (' + examN + ' sentences)</button>' : '') + '</div>' +
-    (examReady(p) ? '' : '<p class="small" style="margin-top:14px">The ' + (monthWeek(p) ? 'monthly' : 'weekly') + ' exam opens on day 7.</p>') + '</div>' +
+    '</div>' +
     (p.exams.length ? '<div class="panel"><h3>My exams</h3><table class="stack"><thead><tr><th>Date</th><th>Exam</th><th>Score</th></tr></thead><tbody>' +
       p.exams.slice(-6).reverse().map(e => '<tr><td>' + esc(e.date) + '</td><td>' + esc((e.type === 'week' ? 'Weekly, week ' : 'Monthly, to week ') + e.week) + '</td><td>' + Math.round(e.score / e.total * 100) + '% (' + e.score + ' of ' + e.total + ' sentences) ' + (e.score / e.total >= PASS() ? '<span class="pill">Passed</span>' : '<span class="pill r">Try again</span>') + '</td></tr>').join('') + '</tbody></table></div>' : '');
   $('#back').onclick = home;
@@ -418,13 +435,13 @@ function practice(id){
 
 function drill(id, queue, total, onFinish){
   const l = learner(id), p = prog(id);
-  let firstTry = 0, mistakes = 0;
+  let firstTry = 0, mistakes = 0; const missed = new Set();
   const step = () => {
-    if (!queue.length) return onFinish ? onFinish() : finishPractice(id, total, mistakes);
+    if (!queue.length) return onFinish ? onFinish() : finishPractice(id, total, mistakes, (total - missed.size) / total);
     ask(id, l.sentences[queue[0]], (total - queue.length) / total, 'Practice', right => {
       const i = queue.shift();
       if (right) { firstTry++; repeatAloud(id, l.sentences[i], step); }
-      else { mistakes++; retype(id, l.sentences[i], () => { queue.push(i); step(); }); }
+      else { mistakes++; missed.add(i); retype(id, l.sentences[i], () => { queue.push(i); step(); }); }
     });
   };
   step();
@@ -444,9 +461,9 @@ function repeatAloud(id, s, done){
 function ask(id, s, frac, kind, cb, examMode){
   app.innerHTML = '<div class="top"><span class="pill">' + esc(kind) + '</span><button class="ghost" id="back">Stop</button></div>' +
     '<div class="bar"><i style="width:' + Math.round(frac * 100) + '%"></i></div>' +
-    '<div class="panel">' + me(id) + '<span class="small">Write it in Italian</span><div class="en">' + esc(s.en) + '</div>' +
+    '<div class="panel">' + me(id) + '<div class="en">' + esc(s.en) + '</div><p class="ask">Come si dice in italiano?</p>' +
     '<form id="f" autocomplete="off"><input type="text" id="in" autocapitalize="sentences" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Your Italian sentence">' +
-    '<div class="acc"><button type="button" data-c="&#39;" aria-label="Type an apostrophe">&#39;</button><span class="small">Accent? Type <b>&#39;</b> after the letter, like <b>tutu&#39;</b></span></div>' +
+    '<div class="acc"><button type="button" data-c="&#39;" aria-label="Type an apostrophe">&#39;</button></div>' +
     '<div id="fb"></div><button class="go" id="chk">Check</button></form></div>';
   const inp = $('#in'); inp.focus();
   accents(inp);
@@ -480,7 +497,7 @@ function retype(id, s, done){
       '<div class="panel">' + me(id) + '<span class="small">' + esc(s.en) + '</span><div class="it" style="margin:10px 0 6px">' + esc(tf(s.it)) + '</div><button class="say" id="say">Listen</button>' +
       '<div class="times">' + [...Array(need)].map((_, k) => '<span class="' + (k < n ? 'on' : '') + '">' + (k + 1) + '</span>').join('') + '</div>' +
       '<form id="f" autocomplete="off"><input type="text" id="in" autocapitalize="sentences" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Copy the Italian sentence">' +
-      '<div class="acc"><button type="button" data-c="&#39;" aria-label="Type an apostrophe">&#39;</button><span class="small">Accent? Type <b>&#39;</b> after the letter, like <b>tutu&#39;</b></span></div>' +
+      '<div class="acc"><button type="button" data-c="&#39;" aria-label="Type an apostrophe">&#39;</button></div>' +
       '<div id="fb"></div><button class="go" id="chk">Check</button></form></div>';
     const inp = $('#in'); inp.focus(); accents(inp);
     $('#back').onclick = () => menu(id);
@@ -495,9 +512,9 @@ function retype(id, s, done){
   draw();
 }
 
-async function finishPractice(id, total, mistakes){
+async function finishPractice(id, total, mistakes, score){
   const p = prog(id), t = today(), first = !p.days[t];
-  p.days[t] = true; p.updated = Date.now();
+  p.days[t] = true; p.dayScore = p.dayScore || {}; p.dayScore[t] = Math.max(p.dayScore[t] ?? 0, score ?? 1); p.updated = Date.now();
   app.innerHTML = '<div class="panel" style="text-align:center">' + STAR + '<h2>' + (first ? 'Today is done! You are one day closer to your weekly STELLA' : 'Practice done!') + '</h2><p class="sub">' + total + ' sentence' + (total > 1 ? 's' : '') + ' written perfectly' + (mistakes ? ', after ' + mistakes + ' retry' + (mistakes > 1 ? 's' : '') : ' on the first try') + '.</p><div class="row" style="justify-content:center;margin-top:16px"><button class="go" id="ok">Back</button></div></div>';
   confetti(); chime(true);
   $('#ok').onclick = () => menu(id);
@@ -545,16 +562,15 @@ async function finishExam(id, type, score, total, missed){
 
 function grown(){
   const wk = calWeek();
-  app.innerHTML = '<div class="top"><div><h1>Grown-ups</h1><p class="sub">Progress and stella check</p></div><button class="ghost" id="back">Home</button></div>' +
+  app.innerHTML = '<div class="top"><div><p class="wm">Venturini Chaos</p><h1>Admin</h1></div><a class="ghost btnlink" href="/">Kids\' page</a></div>' +
     '<div class="panel"><table class="stack"><thead><tr><th>Learner</th><th>Where</th><th>Practice days this week (Mon to Sun)</th><th>Last exam</th><th></th></tr></thead><tbody>' +
     S.learners.map(l => { const p = S.progress[l.id]; const e = p && p.exams[p.exams.length - 1];
       return '<tr><td><b>' + esc(l.name) + '</b></td><td>' + (p ? esc(p.mode === 'week' ? 'Week ' + p.week + ', day ' + dayOfWeek(p) : p.mode === 'monthly' ? 'Monthly exam due (week ' + p.week + ')' : 'Review week, day ' + dayOfWeek(p)) : 'Not started') + '</td><td>' + (p ? wk.filter(d => p.days[d]).length : 0) + ' of 7 days</td><td>' + (e ? esc(e.date) + ', ' + Math.round(e.score / e.total * 100) + '% (' + e.score + ' of ' + e.total + ' sentences)' : 'None yet') + '</td><td>' + (!p || !examReady(p) ? '<button class="ghost" data-u="' + esc(l.id) + '">Open exam now</button>' : '') + '</td></tr>'; }).join('') +
     '</tbody></table><p class="small" style="margin-top:14px">Saved: first names, practice days and exam scores only. Sentence lists are edited with Claude.</p></div>';
-  $('#back').onclick = home;
   app.querySelectorAll('[data-u]').forEach(b => b.onclick = async () => { const p = prog(b.dataset.u); p.unlocked = true; p.updated = Date.now(); grown(); await save(); });
 }
 
-if (window.__UNA_TEST) window.__UNA_TEST = {norm, mark, allowed, S, stellaBar, tf};
+if (window.__UNA_TEST) window.__UNA_TEST = {norm, mark, allowed, S, stellaBar, tf, dotState};
 boot();
 }
 </script>
