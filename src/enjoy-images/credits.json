@@ -1,0 +1,30 @@
+{
+ "pineapple-pizza": {
+  "title": "Hawaiian Pizza",
+  "creator": "@joefoodie",
+  "license": "CC BY 2.0",
+  "license_url": "https://creativecommons.org/licenses/by/2.0/",
+  "page_url": "https://www.flickr.com/photos/98178986@N00/3674305002"
+ },
+ "ketchup-spaghetti": {
+  "title": "Just ketchup",
+  "creator": "OiMax",
+  "license": "CC BY 2.0",
+  "license_url": "https://creativecommons.org/licenses/by/2.0/",
+  "page_url": "https://www.flickr.com/photos/72396314@N00/3723087329"
+ },
+ "fettuccine-alfredo": {
+  "title": "Fettuccine Alfredo",
+  "creator": "TheGirlsNY",
+  "license": "CC BY-SA 2.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/2.0/",
+  "page_url": "https://www.flickr.com/photos/55768440@N00/5443715086"
+ },
+ "cappuccino": {
+  "title": "Le Creuset Cappuccino cup",
+  "creator": "Schill",
+  "license": "CC BY 2.0",
+  "license_url": "https://creativecommons.org/licenses/by/2.0/",
+  "page_url": "https://www.flickr.com/photos/12289718@N00/16685129395"
+ }
+}

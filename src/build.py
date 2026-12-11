@@ -27,6 +27,9 @@ if cfg: state["backend"] = cfg
 # Italy picture quiz (same bank for every learner): quiz.json beside this file, or quiz/quiz.json
 for qp in (d / 'quiz.json', d / 'quiz' / 'quiz.json'):
     if qp.exists(): state["quiz"] = json.loads(qp.read_text()); break
+# Enjoy page photos (Paolo 2026-12-11): credits for the photos in enjoy-images/
+ep = d / 'enjoy-images' / 'credits.json'
+if ep.exists(): state["enjoy"] = json.loads(ep.read_text())
 import hashlib, time
 build_id = time.strftime('%Y%m%d%H%M%S')
 out = (d / 'template.html').read_text().replace('__BUILD__', build_id).replace('__WEEKCHOICE__', 'off' if '--noweekchoice' in sys.argv else 'on').replace('__STATE__', json.dumps(state, ensure_ascii=False).replace('<', '\\u003c'))

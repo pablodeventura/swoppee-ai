@@ -212,11 +212,33 @@ main:has(.go1){max-width:900px}main:has(.go1) + .copy{max-width:900px}
 .homegrid .who.simple>*{align-self:center;margin-top:0;margin-bottom:0}.homegrid .who.simple{align-content:center}
 @media (max-width:820px){.homegrid .cards:has(.simple){grid-auto-rows:auto;height:auto}}
 @media (max-width:520px){.homegrid .who.simple{grid-template-columns:auto minmax(0,1fr);gap:4px 12px}.who.simple .mcol{grid-column:1 / -1}}
+/* Paolo 2026-12-11: sign-out door, module brackets, two buttons, wide Enjoy page with photos */
+.door{position:fixed;top:12px;right:12px;z-index:50;width:48px;height:48px;padding:4px;border-radius:14px;background:var(--card);border:3px solid var(--line);box-shadow:0 3px 0 #0003;cursor:pointer;display:grid;place-items:center}.door[hidden]{display:none}.door svg{width:34px;height:34px}
+body.in main > .top{padding-right:58px}main > .top:has(.hi){flex-wrap:nowrap;align-items:flex-start}main > .top:has(.hi) > div{min-width:0}main > .top:has(.hi) .ghost{flex:none;margin-top:6px}body.in main > h1:first-child{padding-right:58px}
+.wmap{display:flex;gap:10px;align-items:stretch;grid-template-columns:none}.mgrp{position:relative;flex:1 1 0;min-width:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:1fr;gap:8px;padding:30px 8px 8px;border:3px solid color-mix(in srgb,var(--onpage) 70%,transparent);border-radius:20px}
+.mglab{position:absolute;top:4px;left:14px;font-family:Fredoka,sans-serif;font-weight:700;font-size:15px;color:var(--onpage)}.more{flex:none;align-self:center;width:28px;color:var(--onpage);opacity:.85}.more svg{width:28px;height:42px;display:block}
+@media (max-width:820px){.wmap{display:flex;overflow-x:auto;grid-auto-flow:unset}.mgrp{flex:0 0 auto;grid-template-columns:repeat(4,78px)}}
+.hi > span{display:inline}.hi .modbtn{all:unset;cursor:pointer}.modeng{color:var(--onpage);opacity:.85;margin:4px 0 0;font-weight:700}.hi .rms{margin-left:10px}
+.two{display:grid;grid-template-columns:2fr 1fr;gap:16px}.two .gobig span{font-size:clamp(24px,3.4vw,38px);letter-spacing:0;line-height:1.15;text-align:left}.gobig.lazy{background:var(--red);box-shadow:0 6px 0 color-mix(in srgb,var(--red) 60%,#000)}.gobig.lazy span{text-align:center}
+@media (max-width:640px){.two{grid-template-columns:1fr}}
+@media (min-width:821px){main:has(.enjoy){max-width:70vw}main:has(.enjoy) + .copy{max-width:70vw}}
+.enjoy .fakes{grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px}.fake img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;display:block}.fake{padding:10px;font-size:18px}
+.smile{width:150px;height:150px}.wob{animation:wob 1.6s ease-in-out infinite}@keyframes wob{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg) scale(1.05)}}
+@media (prefers-reduced-motion:reduce){.wob{animation:none}}
+@media (max-width:520px){.hi{font-size:28px;gap:8px}.hi .me.inh svg{width:40px;height:40px}}
+.micfb .right{display:block;margin-top:6px;color:var(--ink);font-weight:700}.micfb .miss{color:var(--red);text-decoration:underline;text-decoration-thickness:3px;font-size:1.15em}
+/* Paolo 2026-12-11: steps 1 to 4 as numbered pills in one aligned column with arrows down between them; wider card on laptops */
+.steps{row-gap:40px;column-gap:24px;align-items:center}.steps > .stp{position:relative;justify-self:stretch;text-align:center;background:var(--green);color:#fff;border-radius:14px;padding:9px 16px;font-size:19px;box-shadow:0 3px 0 color-mix(in srgb,var(--green) 60%,#000)}
+.steps > .stp::after{content:'';position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:10px;border-left:11px solid transparent;border-right:11px solid transparent;border-top:16px solid var(--green)}.steps > .stp:last-of-type::after{display:none}
+@media (min-width:821px){main:has(.steps){max-width:70vw}main:has(.steps) + .copy{max-width:70vw}}
+@media (max-width:520px){.steps{row-gap:32px;column-gap:10px}.steps > .stp{font-size:14px;padding:7px 8px}.steps > .stp::after{margin-top:7px;border-top-width:12px}}
+.go1 .row .ghost{background:var(--card);color:var(--ink);border-color:var(--card);box-shadow:0 3px 0 #0003}
 </style>
 </head>
 <body>
 <div class="flag"></div>
 <main id="app"><h1>Una frase al giorno</h1><p class="sub">Loading...</p></main>
+<button class="door" id="door" hidden aria-label="Sign out" title="Sign out"></button>
 <footer class="copy">&copy; 2026 Venturini Chaos<a href="#credits" id="credl">Picture credits</a></footer>
 <div class="conf" id="conf"></div>
 <script type="application/json" id="state">__STATE__</script>
@@ -266,29 +288,23 @@ function loadScript(src){ return new Promise((ok, no) => { const t = document.cr
 const noDot = x => String(x).replace(/([^.])\.\s*$/, '$1');
 function noDots(){ (S.learners || []).forEach(l => (l.sentences || []).forEach(s => { s.en = noDot(s.en); s.it = noDot(s.it); if (s.alt) s.alt = s.alt.map(noDot); })); }
 async function boot(){
-  if (!CFG) { noDots(); mergeLocal(); return ADMIN ? start() : entry(start); }
+  if (!CFG) { noDots(); mergeLocal(); return start(); }
   try { await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js'); }
   catch(e){ app.innerHTML = '<h1>Una frase al giorno</h1><p class="sub">Cannot reach the internet right now. Try again in a moment.</p>'; return; }
   sb = window.supabase.createClient(CFG.url, CFG.key, {auth: {persistSession: true, autoRefreshToken: true}});
   const { data } = await sb.auth.getSession();
   const go = () => (data && data.session) ? loadAll() : login('');
-  return ADMIN ? go() : entry(go);
-}
-/* Entry page (Paolo 2026-12-11): Sì leads to the family password (or straight in on a device already signed in); No shows the fake-Italy page.
-   Public page: no family content on it. */
-function entry(yes){
-  app.innerHTML = '<h1>Una frase al giorno</h1><div class="panel ask1"><div class="qhead">' + PASSPORT + '<h2>Lo vuoi il passaporto Italiano?</h2></div>' +
-    '<div class="yn"><button class="go yes" id="si">Sì!</button><button class="go red no" id="nope">No</button></div></div>';
-  $('#si').onclick = yes;
-  $('#nope').onclick = () => fakeItaly(() => entry(yes), yes);
+  return go();
 }
 function login(err){
+  signedOut = true; doorShow(false);
   app.innerHTML = '<h1>Una frase al giorno</h1><div class="panel"><h2>Family password</h2><p class="sub">Type it once on this device.</p>' +
     '<form id="f" autocomplete="on"><input type="password" id="pw" autocomplete="current-password" aria-label="Family password" style="width:100%;font:600 22px Nunito,sans-serif;padding:14px 16px;border-radius:16px;border:3px solid var(--line);background:var(--bg);color:var(--ink)">' +
     '<p class="small" id="err" style="color:var(--red)">' + esc(err) + '</p><button class="go" id="chk">Enter</button></form></div>';
   $('#pw').focus();
   $('#f').onsubmit = async e => {
     e.preventDefault(); $('#chk').disabled = true;
+    if (!sb) { signedOut = false; return start(); } /* private preview only: no backend, no real password */
     const { error } = await sb.auth.signInWithPassword({email: CFG.email, password: $('#pw').value});
     if (error) return login('That is not the family password.');
     loadAll();
@@ -417,7 +433,7 @@ function weekMap(l, p){
   /* 8 week boxes on one line (Paolo 2026-12-11): the current Module and the one before it (Modules 1 and 2 at the start) */
   const have = new Set(l.sentences.map(s => s.w)), m0 = Math.floor((p.week - 1) / WPM()) * WPM(), first = Math.max(1, m0 - WPM() + 1);
   const weeks = [...Array(2 * WPM())].map((_, k) => first + k);
-  return '<div class="wmap" aria-label="My weeks">' + weeks.map(w => {
+  const box = w => {
     const fails = (p.exams || []).filter(e => e.type === 'week' && e.week === w && e.score / e.total < PASS()).length;
     const last = (p.exams || []).filter(e => e.week === w).pop();
     const score = last ? '<span class="sc ' + (last.score / last.total >= PASS() ? 'ok' : 'no') + '"><span class="lx">Last exam </span>' + Math.round(last.score / last.total * 100) + '%</span>' : '';
@@ -429,8 +445,13 @@ function weekMap(l, p){
     const sub = st === 'done' ? 'Done' : st === 'now' ? (p.mode === 'monthly' ? 'Monthly exam' : p.mode === 'review' ? 'Review' : '') : '';
     if (st === 'next') return '<button type="button" class="wk next locked" data-w="' + w + '" aria-label="Week ' + w + ', locked"><b>Week ' + w + '</b><span class="lk" aria-hidden="true">&#128274;</span></button>';
     return '<button type="button" class="wk ' + st + '" data-w="' + w + '"' + (have.has(w) ? '' : ' disabled') + '>' + (won ? MINISTAR : '') + score + '<b>Week ' + w + '</b>' + (sub ? '<span>' + sub + '</span>' : '') + qscore + (fails ? '<span class="rep">Repeated ' + fails + (fails > 1 ? ' times' : ' time') + '</span>' : '') + (qfails ? '<span class="rep">Quiz repeated ' + qfails + (qfails > 1 ? ' times' : ' time') + '</span>' : '') + '</button>';
-  }).join('') + '</div>';
+  };
+  /* Paolo 2026-12-11: each Modulo visually brackets its 4 weeks, then an arrow to more modules (not clickable yet) */
+  const mods = [0, 1].map(k => weeks.slice(k * WPM(), (k + 1) * WPM()));
+  return '<div class="wmap" aria-label="My weeks">' + mods.map(ws => '<div class="mgrp" role="group" aria-label="Modulo ' + Math.ceil(ws[0] / WPM()) + '"><span class="mglab">Modulo ' + Math.ceil(ws[0] / WPM()) + '</span>' + ws.map(box).join('') + '</div>').join('') +
+    '<span class="more" role="img" aria-label="More modules coming">' + ARROW + '</span></div>';
 }
+const ARROW = '<svg viewBox="0 0 40 60" aria-hidden="true"><path d="M8 6l24 24-24 24" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function aheadNext(l, p){
   if (p.mode !== 'week' || sentLocked(p)) return -1;
   const wk = weekIdx(l, p.week), a = p.ahead && p.ahead.week === p.week ? p.ahead.n : 0;
@@ -629,7 +650,39 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) chec
 setInterval(checkUpdate, 15 * 60 * 1000);
 /* Admin dashboard lives at /admin (Paolo 2026-12-10): same family password, no Grown-ups button on the home page */
 const ADMIN = /\/admin\/?$/.test(location.pathname) || location.hash === '#admin';
-function start(){ return ADMIN ? grown() : home(); }
+/* Browser back arrow (Paolo 2026-12-11): every app page is a browser history entry, so Back shows the previous swoppee page.
+   An exercise is one entry; Back during it returns to the page it started from. */
+let signedOut = false, navPop = false;
+const ROUTES = {home: () => home(), menu: id => menu(id), weekView: (id, w) => weekView(id, w), dayView: (id, k) => dayView(id, k), enjoy: id => fakeItaly(id), credits: () => credits(), grown: () => grown(), run: id => menu(id)};
+function route(r, a){
+  const st = {r, a}, cur = history.state;
+  try {
+    if (navPop) { navPop = false; history.replaceState(st, ''); return; }
+    if (cur && cur.r === r && JSON.stringify(cur.a) === JSON.stringify(a)) return;
+    if (!cur || !cur.r || cur.r === 'run') history.replaceState(st, ''); else history.pushState(st, '');
+  } catch(e){}
+}
+function inRun(id){ try { const s = history.state; if (!s || s.r !== 'run') history.pushState({r: 'run', a: [id]}, ''); } catch(e){} }
+window.addEventListener('popstate', e => {
+  const st = e.state;
+  if (signedOut) { if (sb) return login(''); }
+  if (!st || !ROUTES[st.r]) return;
+  if (dirty) save();
+  try { speechSynthesis.cancel(); } catch(x){}
+  const a = st.a || [];
+  if (['menu', 'weekView', 'dayView', 'enjoy', 'run'].includes(st.r) && !learner(a[0])) return home();
+  navPop = true; ROUTES[st.r](...a); navPop = false;
+});
+/* Sign-out door (Paolo 2026-12-11): top right of every page once signed in; saves, signs out, clears this device's copy, back to the password page */
+const DOOR = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 4h18v32H8z" fill="#8a5a2b" stroke="#4d2f12" stroke-width="2.5" stroke-linejoin="round"/><path d="M26 4l8 4v28l-8 0" fill="#c58a4b" stroke="#4d2f12" stroke-width="2.5" stroke-linejoin="round"/><circle cx="21" cy="21" r="2" fill="#ffd36b"/></svg>';
+function doorShow(on){ const d = $('#door'); if (d) d.hidden = !on; document.body.classList.toggle('in', !!on); }
+async function signOut(){
+  if (dirty) await save();
+  if (sb) { try { await sb.auth.signOut(); } catch(e){} if (!dirty) { try { localStorage.removeItem(LS); } catch(e){} } S.learners = []; S.progress = {}; }
+  try { history.replaceState(null, ''); } catch(e){}
+  login('');
+}
+function start(){ signedOut = false; doorShow(true); return ADMIN ? grown() : home(); }
 /* labels under the day dots (Paolo 2026-12-11) replace the legend: green = check mark, yellow = Almost there, red = Practice more!, white = none */
 const DOTLAB = {g: '&#10003;', y: 'Almost there', r: 'Practice more!', w: ''};
 /* Home (Paolo 2026-12-11): names, icons and one bar each = progress through the current Module (4 weeks, ends with the monthly test).
@@ -672,16 +725,18 @@ function monthBar(p){
 }
 function home(){
   if (newer) { location.reload(); return; }
+  route('home', []);
   app.innerHTML = '<div class="top home"><div><h1>Una frase al giorno</h1></div></div>' +
     '<div class="homegrid"><div class="cards">' + S.learners.map(l => {
       const p = S.progress[l.id] ? prog(l.id) : null;
-      return '<button class="who simple" data-id="' + esc(l.id) + '">' + (ICON[l.theme] || ICON.travel) + '<h3>' + esc(l.name) + '</h3><span class="mcol"><span class="mlab">Modulo ' + moduleNo(p) + ': ' + esc(modName(moduleNo(p))) + modMark(moduleNo(p)) + '</span>' + monthBar(p) + '</span></button>';
+      return '<button class="who simple" data-id="' + esc(l.id) + '">' + (ICON[l.theme] || ICON.travel) + '<h3>' + esc(l.name) + '</h3><span class="mcol"><span class="mlab">Modulo ' + moduleNo(p) + modMark(moduleNo(p)) + '</span>' + monthBar(p) + '</span></button>';
     }).join('') + '</div></div>';
   if (resetDone) { resetDone = false; save(); }
   app.querySelectorAll('.who').forEach(b => b.onclick = () => { if (dirty) save(); menu(b.dataset.id); });
 }
 
 function menu(id){
+  route('menu', [id]);
   const l = learner(id), p = prog(id), set = practiceSet(l, p), t = today();
   const doneToday = dayDone(p, t), sentDone = !!p.days[t];
   const label = p.mode === 'monthly' ? 'Monthly exam time' : p.mode === 'review' ? 'Review week, day ' + dayOfWeek(p) + ' of 7' : 'Week ' + p.week + ', day ' + dayOfWeek(p) + ' of 7';
@@ -692,13 +747,13 @@ function menu(id){
      that starts the one exercise: today's quiz question, then the sentences with quiz review questions in between.
      Tapping a week box shows its options; tapping a day shows that day's quiz question and sentence (looking only, never counted). */
   const qp = qprog(p), qq = qPlanIds(p).length ? qToday(p) || qById(qPlanIds(p)[0]) : null, qtest = qq && qTestReady(p), wk = calWeek();
-  app.innerHTML = '<div class="top"><div><h1 class="hi">Ciao ' + esc(l.name) + '!' + me(id).replace('class="me"', 'class="me inh"') + '</h1>' + (p.mode === 'week' ? '' : '<p class="sub">' + esc(label) + '</p>') + '</div><button class="ghost" id="back">Home</button></div>' +
-    '<div class="modline"><button class="modbtn" id="modb" aria-label="Show English">Modulo ' + moduleNo(p) + ': ' + esc(modName(moduleNo(p))) + '</button>' + modMark(moduleNo(p)) + (MODULES[moduleNo(p)] ? '<span class="qen" id="moden" hidden>' + esc(MODULES[moduleNo(p)].en) + '</span>' : '') + '</div>' +
+  const mn = moduleNo(p), mtxt = MODULES[mn] ? MODULES[mn].it : '', mend = /[!?.]$/.test(mtxt) ? '' : '!';
+  app.innerHTML = '<div class="top"><div><h1 class="hi"><span>Ciao ' + esc(l.name) + '!' + (mtxt ? ' <button class="modbtn" id="modb" aria-label="Show English">' + esc(mtxt + mend) + '</button>' : '') + modMark(mn) + '</span>' + me(id).replace('class="me"', 'class="me inh"') + '</h1>' + (MODULES[mn] ? '<p class="qen modeng" id="moden" hidden>' + esc(MODULES[mn].en) + '</p>' : '') + (p.mode === 'week' ? '' : '<p class="sub">' + esc(label) + '</p>') + '</div><button class="ghost" id="back">Home</button></div>' +
     weekMap(l, p) +
     '<div class="ldays dots" aria-label="This week">' + wk.map((d, i) => { const st = dotState(p, d, t); return '<button type="button" class="day" data-k="' + (i + 1) + '"><span class="dot ' + st + (d === t ? ' today' : '') + '" title="' + d + '">' + 'SSMTWTF'[i] + '</span><span class="lab">' + (DOTLAB[st] || '') + '</span></button>'; }).join('') + '</div>' +
     (sentLocked(p) ? '<p class="lockmsg">&#128274; Week ' + p.week + ' opens when you pass the Italy quiz test. Until then you practise last week\'s sentences.</p>' : quizLocked(p) ? '<p class="lockmsg">&#128274; New Italy questions open when you pass the sentence exam.</p>' : '') +
     '<div class="go1">' + (doneToday ? '<div class="mbmsg">' + STAR + '<h2>Today is done! You are one day closer to your weekly STELLA</h2></div>' : (noSentences && !qq ? '<p class="sub">New sentences are coming soon. Ask Papà!</p>' : '')) +
-    (noSentences && !qq ? '' : '<button class="gobig" id="prac" data-n="' + set.length + '" aria-label="' + (doneToday ? 'Play again' : 'Go') + '">' + ITALYMAP + PASSPORT + '<span>GO!</span></button>') +
+    (noSentences && !qq ? '' : '<div class="two"><button class="gobig" id="prac" data-n="' + set.length + '">' + ITALYMAP + PASSPORT + '<span>Lo vuoi il passaporto italiano?</span></button><button class="gobig lazy" id="nope"><span>No, I am lazy!</span></button></div>') +
     ((sentDone && aheadNext(l, p) >= 0) || (quizOk(p, t) && qAheadList(p).length) || (examReady(p) && examN) || qtest ? '<div class="row" style="margin-top:16px;justify-content:center">' +
       (sentDone && aheadNext(l, p) >= 0 ? '<button class="ghost" id="ahead">Learn the next sentence (' + (aheadNext(l, p) + 1) + ' of ' + weekIdx(l, p.week).length + ')</button>' : '') +
       (quizOk(p, t) && qAheadList(p).length ? '<button class="ghost" id="qahead">Next Italy questions (' + Math.min(QPD, qAheadList(p).length) + ')</button>' : '') +
@@ -709,7 +764,8 @@ function menu(id){
       p.exams.map(e => Object.assign({u: 'sentences', k: 'Sentences'}, e)).concat(qprog(p).tests.map(e => Object.assign({u: 'questions', k: 'Italy quiz'}, e))).sort((a, b) => a.date < b.date ? -1 : 1).slice(-6).reverse().map(e => '<tr><td>' + esc(e.date) + '</td><td>' + esc(e.k + ', ' + (e.type === 'week' ? 'weekly, week ' : 'monthly, to week ') + e.week) + '</td><td>' + Math.round(e.score / e.total * 100) + '% (' + e.score + ' of ' + e.total + ' ' + e.u + ') ' + (e.score / e.total >= PASS() ? '<span class="pill">Passed</span>' : '<span class="pill r">Try again</span>') + '</td></tr>').join('') + '</tbody></table></div>' : '');
   $('#back').onclick = home;
   if ($('#prac')) $('#prac').onclick = () => passportYes(id);
-  $('#modb').onclick = () => { const e = $('#moden'); if (e) e.hidden = !e.hidden; };
+  if ($('#nope')) $('#nope').onclick = () => fakeItaly(id);
+  if ($('#modb')) $('#modb').onclick = () => { const e = $('#moden'); if (e) e.hidden = !e.hidden; };
   app.querySelectorAll('.ldays .day').forEach(b => b.onclick = () => dayView(id, +b.dataset.k));
   if ($('#exam')) $('#exam').onclick = () => exam(id);
   if ($('#ahead')) $('#ahead').onclick = () => ahead(id);
@@ -747,6 +803,7 @@ function weekChoose(id, w, btn){
 
 /* Look at any visible week's sentences, listen, and practise them (Q18 b). Practising another week never marks a day or fills the stella. */
 function weekView(id, w){
+  route('weekView', [id, w]);
   const l = learner(id), p = prog(id), idx = weekIdx(l, w);
   const head = w < p.week ? 'Done. Look back any time.' : w === p.week ? 'This is your week.' : 'Coming soon. Have a sneak peek!';
   app.innerHTML = '<div class="top"><div><h1>Week ' + w + '</h1><p class="sub">' + head + '</p></div><button class="ghost" id="back">Back</button></div>' +
@@ -777,6 +834,7 @@ function ahead(id){
 }
 
 function intro(id, queue, done, early){
+  inRun(id);
   const l = learner(id), p = prog(id);
   if (!queue.length) return done();
   const i = queue[0], s = l.sentences[i];
@@ -810,6 +868,7 @@ function passportYes(id){
 }
 
 function drill(id, queue, total, onFinish, mix){
+  inRun(id);
   const l = learner(id), p = prog(id);
   let firstTry = 0, mistakes = 0, n = 0; const missed = new Set(), mixed = new Set();
   const step = () => {
@@ -819,7 +878,7 @@ function drill(id, queue, total, onFinish, mix){
     ask(id, l.sentences[queue[0]], (total - queue.length) / total, 'Practice', (right, res) => {
       if (res === 'close') missed.add(queue[0]); /* only reachable if slips are forgiven again (Q32 c sets none) */
       const i = queue.shift();
-      if (right) { firstTry++; repeatAloud(id, l.sentences[i], step); }
+      if (right) { firstTry++; step(); } /* Paolo 2026-12-11: no second screen with the same sentence after a right answer; listen and repeat sit on the answer screen */
       else { mistakes++; missed.add(i); retype(id, l.sentences[i], () => { queue.push(i); step(); }); }
     });
   };
@@ -831,28 +890,52 @@ function drill(id, queue, total, onFinish, mix){
    Nothing is stored or sent by this app; the browser maker may process the audio to recognise it. It never counts toward the stella. */
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 const MIC = '<svg class="mega" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M6 11a6 6 0 0012 0M12 17v4M8.5 21h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
-const micBtn = () => SR ? '<button class="say mic" id="mic" aria-label="Say it, I will check" title="Say it, I will check">' + MIC + '</button>' : '';
+const micBtn = () => SR ? '<button type="button" class="say mic" id="mic" aria-label="Say it, I will check" title="Say it, I will check">' + MIC + '</button>' : '';
 const plainWords = x => String(x).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[’']/g, ' ').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
 function voiceMatch(heard, s){ const h = heard.map(plainWords); return [s.it].concat(s.alt || []).map(plainWords).some(x => h.includes(x)); }
 /* Q34 b (Paolo 2026-12-11): on Try again, the device voice reads back what it heard and the words appear one by one as they are spoken.
    Word timing comes from the voice's word events; where a voice sends none, a timer reveals the words at speaking pace. */
-function playBack(text, el){
+function playBack(text, el, pre, then){
   const words = text.trim().split(/\s+/).filter(Boolean); if (!el || !words.length) return;
   el.innerHTML = words.map(w => '<span class="hw">' + esc(w) + '</span>').join(' ');
   const spans = [...el.querySelectorAll('.hw')]; let shown = 0, timer = null;
   const show = n => { for (; shown < Math.min(n, spans.length); shown++) spans[shown].classList.add('on'); };
   const fallback = () => { if (timer) return; timer = setInterval(() => { show(shown + 1); if (shown >= spans.length) clearInterval(timer); }, 420); };
-  if (tts || typeof SpeechSynthesisUtterance === 'undefined') { if (tts) speak(text); show(1); return fallback(); }
+  if (tts || typeof SpeechSynthesisUtterance === 'undefined') { if (tts) speak((pre ? pre + ' ' : '') + text); show(1); fallback(); if (then) setTimeout(then, 900 + 420 * words.length); return; }
   try {
     const u = new SpeechSynthesisUtterance(text); u.lang = 'it-IT'; const v = italianVoice(); if (v) u.voice = v; u.rate = .85;
     const starts = []; let pos = 0; words.forEach(w => { pos = text.indexOf(w, pos); starts.push(pos); pos += w.length; });
     u.onstart = () => { show(1); setTimeout(() => { if (shown <= 1 && !gotWord) fallback(); }, 700); };
     let gotWord = false;
     u.onboundary = e => { if (e.name && e.name !== 'word') return; gotWord = true; show(starts.filter(x => x <= e.charIndex).length); };
-    u.onend = u.onerror = () => { if (gotWord) { if (timer) clearInterval(timer); show(spans.length); } else fallback(); }; /* no word events (or no voice): keep the timer pace */
-    speechSynthesis.cancel(); speechSynthesis.speak(u);
+    u.onend = u.onerror = () => { if (gotWord) { if (timer) clearInterval(timer); show(spans.length); } else fallback(); if (then) { const f = then; then = null; f(); } }; /* no word events (or no voice): keep the timer pace */
+    speechSynthesis.cancel(); if (pre) speechSynthesis.speak(itUtter(pre, .9)); speechSynthesis.speak(u);
     setTimeout(() => { if (!shown) { show(1); fallback(); } }, 1500); /* no voice started: still show the words */
   } catch(e){ show(spans.length); }
+}
+function itUtter(text, rate, pitch){ const u = new SpeechSynthesisUtterance(text); u.lang = 'it-IT'; const v = italianVoice(); if (v) u.voice = v; u.rate = rate || .85; if (pitch) u.pitch = pitch; return u; }
+/* Paolo 2026-12-11: on a wrong try, say and show "Riprova, ho sentito: ... La frase invece è: ...", stressing the words that were wrong or missing.
+   The closest accepted sentence (main or alternative) is compared word by word with what was heard (longest common sequence of words). */
+function voiceDiff(heard, s){
+  const hk = plainWords(heard).split(' ').filter(Boolean);
+  const best = [s.it].concat(s.alt || []).map(x => {
+    const words = String(x).trim().split(/\s+/), tok = [];
+    words.forEach((w, i) => plainWords(w).split(' ').filter(Boolean).forEach(k => tok.push({k, i})));
+    const n = tok.length, m = hk.length, L = [...Array(n + 1)].map(() => new Array(m + 1).fill(0));
+    for (let a = n - 1; a >= 0; a--) for (let b = m - 1; b >= 0; b--) L[a][b] = tok[a].k === hk[b] ? L[a + 1][b + 1] + 1 : Math.max(L[a + 1][b], L[a][b + 1]);
+    const good = new Set(); let a = 0, b = 0;
+    while (a < n && b < m) { if (tok[a].k === hk[b]) { good.add(a); a++; b++; } else if (L[a + 1][b] >= L[a][b + 1]) a++; else b++; }
+    const bad = words.map((w, i) => tok.some((x, j) => x.i === i && !good.has(j)));
+    return {words, bad, score: L[0][0] / Math.max(1, n)};
+  }).sort((x, y) => y.score - x.score)[0];
+  return best;
+}
+function speakStressed(d){
+  try {
+    const runs = []; d.words.forEach((w, i) => { const last = runs[runs.length - 1]; if (last && last.bad === d.bad[i]) last.t += ' ' + w; else runs.push({t: w, bad: d.bad[i]}); });
+    speechSynthesis.speak(itUtter('La frase invece è:', .9));
+    runs.forEach(r => speechSynthesis.speak(r.bad ? itUtter(r.t, .55, 1.35) : itUtter(r.t, .85)));
+  } catch(e){}
 }
 function wireMic(s){
   const b = $('#mic'), fb = $('#micfb'); if (!b || !SR) return;
@@ -863,7 +946,9 @@ function wireMic(s){
     r.onresult = e => { const heard = [...e.results[0]].map(a => a.transcript); const ok = voiceMatch(heard, s);
       fb.className = 'micfb ' + (ok ? 'ok' : 'no');
       if (ok) { fb.innerHTML = '&#10003; Bravo! Perfect'; return; }
-      fb.innerHTML = 'Try again. I heard: <i class="heard"></i>'; playBack(heard[0] || '', fb.querySelector('.heard')); };
+      const d = voiceDiff(heard[0] || '', s);
+      fb.innerHTML = 'Riprova, ho sentito: <i class="heard"></i><span class="right">La frase invece è: ' + d.words.map((w, i) => d.bad[i] ? '<b class="miss">' + esc(w) + '</b>' : esc(w)).join(' ') + '</span>';
+      playBack(heard[0] || '', fb.querySelector('.heard'), 'Riprova, ho sentito:', tts ? () => speak('La frase invece è: ' + d.words.join(' ')) : () => speakStressed(d)); };
     r.onerror = e => { fb.className = 'micfb no'; fb.textContent = e.error === 'not-allowed' || e.error === 'service-not-allowed' ? 'The microphone is off. Ask a grown-up to allow it.' : 'I did not hear you. Try again.'; };
     r.onend = () => { b.classList.remove('on'); if (fb.textContent === 'Listening...') { fb.className = 'micfb no'; fb.textContent = 'I did not hear you. Try again.'; } };
     try { r.start(); } catch(e){ b.classList.remove('on'); }
@@ -907,6 +992,12 @@ function ask(id, s, frac, kind, cb, examMode){
     if (res === 'right') { confetti(); $('#fb').innerHTML = '<div class="fb good pop"><b>' + cheer(id) + '</b><div class="it">' + esc(tf(s.it)) + '</div></div>'; }
     else if (right) { const d = diff(inp.value, tf(s.it)); $('#fb').innerHTML = '<div class="fb good pop"><b>' + cheer(id) + '</b><div class="small" style="margin:4px 0">Counted as right. Watch the spelling of the red words:</div><div class="it">' + d.target + '</div></div>'; }
     else { $('#conf').innerHTML = ''; const d = diff(inp.value, tf(s.it)); $('#fb').innerHTML = '<div class="fb bad"><b>Not quite!</b><div class="typed small" style="margin:6px 0">You wrote: ' + d.typed + '</div><div class="it">' + d.target + '</div></div>'; }
+    if (right) { /* listen and repeat on the same screen (Q15, Q33), optional */
+      const voice = canSpeak();
+      $('#fb').firstChild.insertAdjacentHTML('beforeend', (voice || SR ? '<div class="reprow" style="margin-top:10px">' + (voice ? '<button type="button" class="say" id="say" aria-label="Listen" title="Listen">' + MEGA + '</button>' : '') + (SR ? micBtn() + '<div id="micfb" class="micfb"></div>' : '') + '</div>' : ''));
+      if (voice) { $('#say').onclick = () => speak(s.it); speak(s.it); }
+      wireMic(s);
+    }
     $('#chk').textContent = examMode || right ? 'Next' : 'Practise it 3 times';
     $('#chk').focus();
   };
@@ -953,6 +1044,7 @@ async function finishPractice(id, total, mistakes, score){
 }
 
 function exam(id){
+  inRun(id);
   const l = learner(id), p = prog(id), set = shuffle(examSet(l, p));
   const type = p.mode === 'week' && !monthWeek(p) ? 'week' : 'month';
   app.innerHTML = '<div class="top"><h2>' + (type === 'week' ? 'Weekly exam' : 'Monthly exam') + '</h2><button class="ghost" id="back">Not now</button></div><div class="panel"><p>' + set.length + ' sentences. One try each, no help. You need ' + Math.round(PASS() * 100) + '% (percentage of sentences right) to pass.</p><div class="row"><button class="go red" id="go">I am ready</button></div></div>';
@@ -1048,6 +1140,7 @@ const tomorrow = () => { const d = parse(today()); d.setDate(d.getDate() + 1); r
 function qMark(q, qid, right){ q.again = q.again || {}; if (right) delete q.again[qid]; else q.again[qid] = tomorrow(); }
 /* today's next Italy question. then = where to go after it (inside the sentences); without it, Next goes to the sentences or the next question */
 function quizDaily(id, then){
+  inRun(id);
   const l = learner(id), p = prog(id), qq = qPending(p);
   if (!qq) return then ? then() : menu(id);
   const t = today(), k = qDoneCount(p) + 1, n = qPlanIds(p).length;
@@ -1073,6 +1166,7 @@ function quizDaily(id, then){
 }
 /* learn ahead: the next questions of this week, one try each, never counted (only "due again" is updated) */
 function quizAhead(id){
+  inRun(id);
   const p = prog(id), q = qprog(p), list = qAheadList(p).slice(0, QPD);
   if (!list.length) return menu(id);
   let k = 0;
@@ -1095,6 +1189,7 @@ function quizAhead(id){
 }
 /* weekly (7) or monthly (28) test: one try each, N2P or P2N at random (50% each), pass at 80% (6 of 7) */
 function quizTest(id){
+  inRun(id);
   const p = prog(id), q = qprog(p), set = shuffle(qTestSet(q)), type = qTestType(q), need = Math.ceil(PASS() * set.length - 1e-9);
   app.innerHTML = '<div class="top"><h2>' + (type === 'week' ? 'Weekly quiz test' : 'Monthly quiz test') + '</h2><button class="ghost" id="back">Not now</button></div><div class="panel"><p>' + set.length + ' questions. One try each, no help. You need ' + need + ' of ' + set.length + ' questions right to pass.</p><div class="row"><button class="go red" id="go">I am ready</button></div></div>';
   $('#back').onclick = () => menu(id);
@@ -1127,6 +1222,7 @@ async function finishQuizTest(id, type, answers){
 }
 /* Day view (Paolo 2026-12-11): that day's quiz question and sentence, with the previous and next days of the week. Looking only: never marks a day. */
 function dayView(id, k){
+  route('dayView', [id, k]);
   const l = learner(id), p = prog(id), q = qprog(p), sw = sentLocked(p) ? p.week - 1 : p.week, qw = quizLocked(p) ? q.week - 1 : q.week, idx = weekIdx(l, sw), si = idx[k - 1], qq = qWeekQs(qw).find(x => x.d === k);
   const s = si !== undefined ? l.sentences[si] : null, it = qq ? QZ.items[qq.item] : null;
   const names = ['Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
@@ -1141,30 +1237,39 @@ function dayView(id, k){
   if ($('#nextd')) $('#nextd').onclick = () => dayView(id, k + 1);
   window.scrollTo(0, 0);
 }
-/* No (Paolo 2026-12-11): fake copies of Italian food, art and places, Enjoy! and a smiley */
-const FAKES = [['🍕🍍', 'Pineapple pizza'], ['🍝🥫', 'Spaghetti with ketchup'], ['🍝🧈', 'Fettuccine Alfredo drowning in cream'], ['🍕🌭', 'Pepperoni pizza (pepperoni is American)'],
-  ['☕🌙', 'Cappuccino after dinner'], ['🥗🇲🇽', 'Caesar salad (invented in Mexico)'], ['🛶🎰', 'Gondola rides inside a Las Vegas hotel'], ['🗼↗', 'Half-size Leaning Tower in Niles, Illinois'],
-  ['🖼🧲', 'Mona Lisa fridge magnet'], ['🗿🕶', 'Plastic David with sunglasses']];
-const SMILE = '<svg class="smile pop" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="#ffc72c" stroke="#d99a00" stroke-width="4"/><circle cx="36" cy="40" r="6" fill="#5a4100"/><circle cx="64" cy="40" r="6" fill="#5a4100"/><path d="M30 60q20 20 40 0" stroke="#5a4100" stroke-width="6" fill="none" stroke-linecap="round"/></svg>';
-function fakeItaly(back, yes){
-  app.innerHTML = '<div class="top"><div><h1>Enjoy!</h1></div><button class="ghost" id="back">Back</button></div><div class="panel" style="text-align:center">' + SMILE +
-    '<div class="fakes">' + FAKES.map(f => '<div class="fake"><span class="fe" aria-hidden="true">' + f[0] + '</span><span>' + esc(f[1]) + '</span></div>').join('') + '</div>' +
+/* No (Paolo 2026-12-11): fake copies of Italian food, art and places, Enjoy! and a smiley.
+   Real photos (freely licensed, credited on the credits page); a tile shows only once its photo is in enjoy-images (S.enjoy, built from enjoy-images/credits.json).
+   Removed by Paolo 2026-12-11: pepperoni pizza, Caesar salad, Mona Lisa fridge magnet, the leaning tower in Niles, Illinois. */
+const FAKES = [['pineapple-pizza', 'Pineapple pizza'], ['ketchup-spaghetti', 'Spaghetti with ketchup'], ['fettuccine-alfredo', 'Fettuccine Alfredo drowning in cream'],
+  ['cappuccino', 'Cappuccino after dinner'], ['gondola-vegas', 'Gondola rides inside a Las Vegas hotel'], ['david-sunglasses', 'Plastic David with sunglasses']];
+const ENJOY = S.enjoy || {};
+const SMILE = '<svg class="smile wob" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="62" r="52" fill="#ffc72c" stroke="#d99a00" stroke-width="4"/><circle cx="40" cy="48" r="15" fill="#fff" stroke="#5a4100" stroke-width="3"/><circle cx="46" cy="52" r="7" fill="#5a4100"/><path d="M72 50q10-10 22 0" stroke="#5a4100" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M68 34l26-6" stroke="#5a4100" stroke-width="5" stroke-linecap="round"/><path d="M26 30l22 4" stroke="#5a4100" stroke-width="5" stroke-linecap="round"/><path d="M30 74q30 34 62 0z" fill="#7a2a12" stroke="#5a4100" stroke-width="4" stroke-linejoin="round"/><path d="M50 86q12 30 26 4q-12-6-26-4z" fill="#ff6f8f" stroke="#c23d5e" stroke-width="3"/><path d="M63 88v12" stroke="#c23d5e" stroke-width="2"/><circle cx="24" cy="70" r="7" fill="#ff9d6c" opacity=".6"/><circle cx="98" cy="70" r="7" fill="#ff9d6c" opacity=".6"/></svg>';
+function fakeItaly(id){
+  route('enjoy', [id]);
+  app.innerHTML = '<div class="top"><div><h1>Enjoy!</h1></div><button class="ghost" id="back">Back</button></div><div class="panel enjoy" style="text-align:center">' + SMILE +
+    '<div class="fakes">' + FAKES.filter(f => ENJOY[f[0]]).map(f => '<div class="fake"><img src="' + QIMG + 'enjoy-images/' + esc(f[0]) + '.jpg" alt="' + esc(f[1]) + '"><span>' + esc(f[1]) + '</span></div>').join('') + '</div>' +
     '<p class="sub" style="margin-top:14px">Changed your mind?</p><div class="row" style="justify-content:center;margin-top:8px"><button class="go yes" id="yes2">Sì! Lo voglio!</button></div></div>';
-  $('#back').onclick = back; $('#yes2').onclick = yes; window.scrollTo(0, 0);
+  $('#back').onclick = () => menu(id); $('#yes2').onclick = () => passportYes(id); window.scrollTo(0, 0);
 }
 /* Picture credits (CC BY and CC BY-SA need the author named), linked from the footer */
 function credits(){
+  route('credits', []);
   const back = () => (sb && !S.learners.length) ? login('') : start();
   app.innerHTML = '<div class="top"><div><h1>Picture credits</h1></div><button class="ghost" id="back">Back</button></div><div class="panel"><table class="stack cred"><thead><tr><th></th><th>Picture</th><th>Credit</th></tr></thead><tbody>' +
     Object.keys(QZ.items).sort((a, b) => QZ.items[a].it.localeCompare(QZ.items[b].it)).map(k => { const it = QZ.items[k], c = it.credit || {};
       return '<tr><td><img src="' + esc(qimg(k)) + '" alt=""></td><td data-l="Picture">' + esc(tf(it.it)) + '</td><td data-l="Credit">' + esc(c.credit_line || '') +
         (/^https:/.test(c.page_url || '') ? ' . <a href="' + esc(c.page_url) + '" target="_blank" rel="noopener">Source</a>' : '') + (/^https:/.test(c.license_url || '') ? ' . <a href="' + esc(c.license_url) + '" target="_blank" rel="noopener">' + esc(c.license || 'License') + '</a>' : '') + '</td></tr>'; }).join('') +
+    FAKES.filter(f => ENJOY[f[0]]).map(f => { const c = ENJOY[f[0]];
+      return '<tr><td><img src="' + QIMG + 'enjoy-images/' + esc(f[0]) + '.jpg" alt=""></td><td data-l="Picture">' + esc(f[1]) + '</td><td data-l="Credit">"' + esc(c.title) + '" by ' + esc(c.creator) +
+        (/^https:/.test(c.page_url || '') ? ' . <a href="' + esc(c.page_url) + '" target="_blank" rel="noopener">Source</a>' : '') + (/^https:/.test(c.license_url || '') ? ' . <a href="' + esc(c.license_url) + '" target="_blank" rel="noopener">' + esc(c.license) + '</a>' : '') + '</td></tr>'; }).join('') +
     '</tbody></table></div>';
   $('#back').onclick = back; window.scrollTo(0, 0);
 }
 $('#credl').onclick = e => { e.preventDefault(); credits(); };
+$('#door').innerHTML = DOOR; $('#door').onclick = signOut;
 
 function grown(){
+  route('grown', []);
   const wk = calWeek();
   app.innerHTML = '<div class="top"><div><h1>Admin</h1></div><a class="ghost btnlink" href="/">Kids\' page</a></div>' +
     '<div class="panel"><table class="stack"><thead><tr><th>Learner</th><th>Where</th><th>This week, Saturday to Friday (first tick sentence, second tick Italy quiz)</th><th>Last exam</th><th>Italy quiz</th><th></th></tr></thead><tbody>' +
