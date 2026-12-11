@@ -439,7 +439,15 @@ function aheadNext(l, p){
 }
 /* Q19 a: in the last week of each 4-week month the monthly exam (28 sentences) replaces the weekly exam */
 const monthWeek = p => p.mode === 'week' && p.week % WPM() === 0;
-function examReady(p){ return !sentLocked(p) && (p.unlocked || p.mode === 'monthly' || daysBetween(p.weekStart, today()) >= 6); } /* Friday or later */
+/* Q35 b (Paolo 2026-12-11): the weekly test opens on any day once all 7 sentences of the week are learned (daily or learning ahead); retakes are unlimited.
+   A review week (after a failed monthly exam) still opens its retake on its Friday. */
+function weekLearned(p){
+  const id = Object.keys(S.progress).find(k => S.progress[k] === p), l = id && learner(id);
+  if (!l) return daysBetween(p.weekStart, today()) >= 6;
+  const n = weekIdx(l, p.week).length, a = p.ahead && p.ahead.week === p.week ? p.ahead.n : 0;
+  return n > 0 && Math.max(newCount(p), p.introduced, a) >= n;
+}
+function examReady(p){ return !sentLocked(p) && (p.unlocked || p.mode === 'monthly' || (p.mode === 'review' ? daysBetween(p.weekStart, today()) >= 6 : weekLearned(p))); }
 function examSet(l, p){
   if (p.mode === 'monthly' || p.mode === 'review' || monthWeek(p)) {
     const first = p.week - WPM() + 1; let out = [];
@@ -510,7 +518,7 @@ function qToday(p){
   return qWeekQs(q.week).find(x => x.d === d) || null;
 }
 /* Q79 (Paolo 2026-12-11): 4 Italy questions a day. Today's plan: the questions scheduled for today, then ones answered wrong and due again,
-   then ones seen on earlier days (longest ago first), then this week's later questions, then earlier weeks' questions. Never next week's (locked until the test is passed).
+   then this week's questions not seen yet, then ones seen on earlier days (longest ago first), then earlier weeks' questions. Never next week's (locked until the test is passed).
    The plan is saved when the first question is answered: q.days[date] = {plan: [ids], ans: {id: right}, q, right}. Old records {q, right} count as a finished day. */
 const QPD = 4;
 function qSeenBefore(q, t){
@@ -529,8 +537,9 @@ function qPlanIds(p){
   if (q.mode === 'review') { const r = q.review.filter(qById); for (let k = 0; k < r.length && k < QPD; k++) add(r[((d - 1) * QPD + k) % r.length]); }
   else if (!lock) qWeekQs(q.week).filter(x => x.d === d).forEach(x => add(x.id));
   Object.keys(again).filter(k => again[k] <= t).sort((a, b) => again[a] < again[b] ? -1 : again[a] > again[b] ? 1 : a < b ? -1 : 1).forEach(add);
-  const last = qSeenBefore(q, t); Object.keys(last).sort((a, b) => last[a] < last[b] ? -1 : last[a] > last[b] ? 1 : a < b ? -1 : 1).forEach(add);
-  if (q.mode === 'week' && !lock) qWeekQs(q.week).filter(x => x.d > d).forEach(x => add(x.id));
+  const last = qSeenBefore(q, t);
+  if (q.mode === 'week' && !lock) qWeekQs(q.week).filter(x => !(x.id in last)).forEach(x => add(x.id)); /* this week's questions not seen yet (missed days first, then later days) */
+  Object.keys(last).sort((a, b) => last[a] < last[b] ? -1 : last[a] > last[b] ? 1 : a < b ? -1 : 1).forEach(add);
   for (let w = (q.mode === 'week' ? q.week : q.week + 1) - 1; w >= 1 && out.length < QPD; w--) qWeekQs(w).forEach(x => add(x.id));
   return out;
 }
@@ -553,7 +562,7 @@ function qAheadList(p){
   const q = qprog(p); if (q.mode !== 'week' || quizLocked(p)) return [];
   if (q.aheadWeek !== q.week) { q.aheadWeek = q.week; q.ahead = []; }
   const used = new Set((q.ahead || []).concat(qPlanIds(p)).concat(Object.keys(qSeenBefore(q, today()))));
-  return qWeekQs(q.week).filter(x => x.d > qDay(q) && !used.has(x.id));
+  return qWeekQs(q.week).filter(x => !used.has(x.id));
 }
 const qMonthWeek = q => q.mode === 'week' && q.week % WPM() === 0;
 const qTestType = q => q.mode === 'review' || qMonthWeek(q) ? 'month' : 'week';
@@ -563,7 +572,15 @@ function qTestSet(q){
   return out;
 }
 /* the test opens on Friday after the question of the day (or when a grown-up opens it) */
-function qTestReady(p){ const q = qprog(p); return !quizLocked(p) && qTestSet(q).length > 0 && (q.unlocked || (daysBetween(q.weekStart, today()) >= 6 && !!q.days[today()] && quizOk(p, today()))); }
+/* Q35 b: the quiz test opens on any day once every Italy question of the week has been answered at least once (daily or learning ahead); unlimited retakes.
+   A quiz review week still opens on its Friday after that day's questions. */
+function qTestReady(p){
+  const q = qprog(p); if (quizLocked(p) || !qTestSet(q).length) return false;
+  if (q.unlocked) return true;
+  if (q.mode === 'review') return daysBetween(q.weekStart, today()) >= 6 && !!q.days[today()] && quizOk(p, today());
+  const seen = new Set((q.ahead || []).concat(...Object.values(q.days).map(e => e ? [e.q].concat(Object.keys(e.ans || {})) : [])));
+  return qWeekQs(q.week).every(x => seen.has(x.id)) && quizOk(p, today());
+}
 /* Q20 a: a practice day counts only with both the sentence and the quiz question; when no quiz question is loaded, the sentence alone counts */
 function quizOk(p, d){
   const e = qprog(p).days[d];
@@ -716,16 +733,16 @@ function weekChoose(id, w, btn){
   app.querySelectorAll('.wk.sel').forEach(x => x.classList.remove('sel'));
   if (old) { const same = +old.dataset.w === w; old.remove(); if (same) return; }
   btn.classList.add('sel');
-  const cur = w === p.week, ready = cur && examReady(p) && examSet(l, p).length;
+  const cur = w === p.week, sready = cur && examReady(p) && examSet(l, p).length, qready = cur && qTestReady(p), ready = sready || qready;
   const box = document.createElement('div'); box.className = 'wkchoose panel'; box.dataset.w = w;
   box.innerHTML = '<h3>Week ' + w + '</h3><div class="row">' +
     '<button class="go" id="wlearn">Learn</button><button class="go blue" id="wprac2">Practice test</button>' +
     '<button class="go red" id="wtest"' + (ready ? '' : ' disabled') + '>Take test</button></div>' +
-    (ready ? '' : '<p class="small" style="margin-top:8px">' + (cur ? 'Take test opens on Friday.' : w < p.week ? 'You already passed this week.' : 'Take test opens when you reach this week.') + '</p>');
+    (ready ? '' : '<p class="small" style="margin-top:8px">' + (cur ? 'Take test opens when you have learned all the sentences and Italy questions of this week.' : w < p.week ? 'You already passed this week.' : 'Take test opens when you reach this week.') + '</p>');
   app.querySelector('.wmap').after(box);
-  $('#wlearn').onclick = () => cur ? (box.remove(), btn.classList.remove('sel'), $('.duo').scrollIntoView({behavior: 'smooth', block: 'start'})) : weekView(id, w);
+  $('#wlearn').onclick = () => cur ? passportYes(id) : weekView(id, w);
   $('#wprac2').onclick = () => weekView(id, w);
-  if (ready) $('#wtest').onclick = () => exam(id);
+  if (ready) $('#wtest').onclick = () => sready ? exam(id) : quizTest(id);
 }
 
 /* Look at any visible week's sentences, listen, and practise them (Q18 b). Practising another week never marks a day or fills the stella. */
@@ -961,7 +978,7 @@ async function finishExam(id, type, score, total, missed){
   if (type === 'week') {
     if (pass && p.week % WPM() === 0) { p.mode = 'monthly'; msg = 'Passed! Now the big monthly exam.'; }
     else if (pass) { p.week++; p.weekStart = satOnOrAfter(t); p.introduced = 0; p.mode = 'week'; msg = 'Passed! New sentences start ' + startWord(t) + '.'; }
-    else { p.weekStart = satOnOrAfter(t); p.introduced = weekIdx(l, p.week).length; msg = 'Not this time. You will practise this week again, you can do it!'; }
+    else { p.introduced = weekIdx(l, p.week).length; msg = 'Not this time. Practise and try again whenever you are ready!'; } /* Q35 b: unlimited retakes, the week does not restart */
   } else {
     if (pass) { p.week++; p.weekStart = satOnOrAfter(t); p.introduced = 0; p.mode = 'week'; p.review = []; msg = 'Monthly exam passed! New sentences start ' + startWord(t) + '.'; }
     else { p.mode = 'review'; p.review = missedIds.slice(); p.weekStart = satOnOrAfter(t); msg = 'Not this time. One review week on the sentences you missed, then try again.'; }
@@ -1098,7 +1115,7 @@ async function finishQuizTest(id, type, answers){
   q.unlocked = false;
   let msg;
   if (pass) { q.week++; q.weekStart = satOnOrAfter(t); q.mode = 'week'; q.review = []; msg = type === 'week' ? 'Passed! New Italy questions start ' + startWord(t) + '.' : 'Monthly quiz test passed! New Italy questions start ' + startWord(t) + '.'; }
-  else if (type === 'week') { q.weekStart = satOnOrAfter(t); msg = 'Not this time. You will play this quiz week again, you can do it!'; }
+  else if (type === 'week') { msg = 'Not this time. Try again whenever you are ready!'; } /* Q35 b: unlimited retakes */
   else { q.mode = 'review'; q.review = missed.slice(); q.weekStart = satOnOrAfter(t); msg = 'Not this time. One review week on the questions you missed, then try again.'; }
   p.updated = Date.now();
   app.innerHTML = '<div class="panel" style="text-align:center">' + (pass ? STAR : '') + '<div class="big" style="color:' + (pass ? 'var(--green)' : 'var(--red)') + '">' + Math.round(score / total * 100) + '%</div><p class="sub">' + score + ' of ' + total + ' questions right</p><h2 style="margin-top:12px">' + esc(msg) + '</h2>' +
