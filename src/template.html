@@ -167,7 +167,7 @@ main:has(.qbox){max-width:820px}
 .qwrong{border-color:var(--red)!important;opacity:.55}
 .qmsg:empty{display:none}.moaimsg{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.moai{width:64px;height:88px;flex:none;animation:moai .5s ease-in-out 2}.moai .jaw{transform-origin:40px 75px;animation:jaw .25s ease-in-out 6}.bubble{font-family:Fredoka,sans-serif;font-size:26px;font-weight:700;background:#fff;color:var(--ink);border:3px solid var(--line);border-radius:18px;padding:4px 14px}.mtxt{flex:1 1 200px}@keyframes moai{50%{transform:translateY(-6px) rotate(-3deg)}}@keyframes jaw{50%{transform:scaleY(2.2)}}@media (prefers-reduced-motion:reduce){.moai,.moai .jaw{animation:none}}.qmsg{min-height:1.4em;font-weight:800;margin:10px 0 0}.qmsg.no{color:var(--red)}
 .fact .nmrow{display:flex;gap:12px;align-items:center;justify-content:center}.fact .fx{margin:4px 0 0}.fact{display:grid;gap:8px;justify-items:center;text-align:center}.fact img{width:100%;max-width:min(420px,(100vh - 400px) * 1.333);aspect-ratio:4/3;object-fit:cover;border-radius:18px}
-.fact .fx{background:var(--wash);border-radius:16px;padding:10px 14px;color:var(--ink);font-weight:700}
+.fact .fx{background:var(--wash);border-radius:16px;padding:10px 14px;color:var(--ink);font-weight:600}.fx .fxen{display:block;font-weight:800;font-size:1.1em;margin-bottom:4px}
 .misslist{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:10px;text-align:center}.misslist img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px}
 .copy a{color:inherit;margin-left:10px}
 .cred td{vertical-align:top}.cred img{width:72px;height:54px;object-fit:cover;border-radius:8px}
@@ -1208,8 +1208,8 @@ function quizAsk(id, qq, form, label, cb, keepEn){
 }
 function factCard(itemId){
   const it = QZ.items[itemId];
-  return '<div class="fact"><img src="' + esc(qimg(itemId)) + '" alt="' + esc(it.en) + '"><div class="nmrow"><div class="it">' + esc(tf(it.it)) + '</div><button class="say" id="say" aria-label="Listen" title="Listen">' + MEGA + '</button></div><span class="small">' + esc(it.en) + '</span>' +
-    '<p class="fx">' + esc(it.fact) + '</p></div>';
+  return '<div class="fact"><img src="' + esc(qimg(itemId)) + '" alt="' + esc(it.en) + '"><div class="nmrow"><div class="it">' + esc(tf(it.it)) + '</div><button class="say" id="say" aria-label="Listen" title="Listen">' + MEGA + '</button></div>' +
+    '<p class="fx"><b class="fxen">' + esc(it.en) + '</b>' + esc(it.fact) + '</p></div>'; /* Paolo 2026-12-12: translation (bold) and fun fact in one box */
 }
 /* Q41 a (Paolo 2026-12-11): a wrong quiz answer gets our own drawn Moai saying "Gum gum!" in the device voice (Paolo 2026-12-12: was Dum dum), deep and slow.
    A nod to the film only: no film images, clips or voices. */
@@ -1284,7 +1284,7 @@ function askAhead(id, list, then, of0, total){
       else { btn.classList.add('qright'); chime(true); }
       q.ahead.push(qq.id); qMark(q, qq.id, right); p.updated = Date.now();
       setTimeout(() => {
-        app.innerHTML = '<div class="panel" style="text-align:center">' + factCard(qq.item) + '<h2 style="margin-top:14px">' + (right ? esc(cheer(id)) : 'Now you know it!') + '</h2><p class="small">Learning ahead: this does not count toward your weekly STELLA.</p>' +
+        app.innerHTML = '<div class="panel" style="text-align:center">' + factCard(qq.item) + '<h2 style="margin-top:14px">' + (right ? esc(cheer(id)) : 'Now you know it!') + '</h2>' +
           '<div class="row" style="justify-content:center;margin-top:12px"><button class="go" id="snext">Next</button></div></div>';
         $('#say').onclick = () => speakFact(qq.item); if (right) speakFact(qq.item); else speak(QZ.items[qq.item].it);
         $('#snext').onclick = () => { ssCancel(); step(); };
@@ -1333,7 +1333,7 @@ function dayView(id, k){
   const s = si !== undefined ? l.sentences[si] : null, it = qq ? QZ.items[qq.item] : null;
   const names = ['Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
   app.innerHTML = '<div class="top"><div><h1>' + names[k - 1] + '</h1><p class="sub">Week ' + sw + ', day ' + k + ' of 7</p></div><button class="ghost" id="back">Back</button></div>' +
-    '<div class="panel">' + (it ? '<div class="dayq"><img src="' + esc(qimg(qq.item)) + '" alt="' + esc(it.en) + '"><div><div class="it">' + esc(tf(it.it)) + '</div><span class="small">' + esc(it.en) + '</span><p class="fx">' + esc(it.fact) + '</p></div></div>' : '<p class="sub">No Italy question for this day yet.</p>') + '</div>' +
+    '<div class="panel">' + (it ? '<div class="dayq"><img src="' + esc(qimg(qq.item)) + '" alt="' + esc(it.en) + '"><div><div class="it">' + esc(tf(it.it)) + '</div><p class="fx"><b class="fxen">' + esc(it.en) + '</b>' + esc(it.fact) + '</p></div></div>' : '<p class="sub">No Italy question for this day yet.</p>') + '</div>' +
     '<div class="panel">' + (s ? '<div class="frow"><span class="flagp">' + FLAG_EN + '</span><div class="en">' + esc(s.en) + '</div></div><div class="frow" style="margin:12px 0"><span class="flagp">' + FLAG_IT + '</span><div class="it">' + esc(tf(s.it)) + '</div></div><button class="say" id="say" aria-label="Listen" title="Listen">' + MEGA + '</button>' : '<p class="sub">No sentence for this day yet.</p>') + '</div>' +
     '<div class="row" style="justify-content:space-between;margin-top:16px">' + (k > 1 ? '<button class="ghost onpage" id="prevd">&larr; ' + names[k - 2] + '</button>' : '<span></span>') + (k < 7 ? '<button class="go" id="nextd">' + names[k] + ' &rarr;</button>' : '') + '</div>' +
     '<p class="small onpage" style="margin-top:10px">Just looking: this does not count toward your weekly STELLA.</p>';
