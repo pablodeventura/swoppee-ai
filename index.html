@@ -298,15 +298,15 @@ async function boot(){
 }
 function login(err){
   signedOut = true; doorShow(false);
-  app.innerHTML = '<h1>Una frase al giorno</h1><div class="panel"><h2>Family password</h2><p class="sub">Type it once on this device.</p>' +
-    '<form id="f" autocomplete="on"><input type="password" id="pw" autocomplete="current-password" aria-label="Family password" style="width:100%;font:600 22px Nunito,sans-serif;padding:14px 16px;border-radius:16px;border:3px solid var(--line);background:var(--bg);color:var(--ink)">' +
+  app.innerHTML = '<h1>Una frase al giorno</h1><div class="panel"><h2>Password</h2>' +
+    '<form id="f" autocomplete="on"><input type="password" id="pw" autocomplete="current-password" aria-label="Password" style="width:100%;font:600 22px Nunito,sans-serif;padding:14px 16px;border-radius:16px;border:3px solid var(--line);background:var(--bg);color:var(--ink)">' +
     '<p class="small" id="err" style="color:var(--red)">' + esc(err) + '</p><button class="go" id="chk">Enter</button></form></div>';
   $('#pw').focus();
   $('#f').onsubmit = async e => {
     e.preventDefault(); $('#chk').disabled = true;
     if (!sb) { signedOut = false; return start(); } /* private preview only: no backend, no real password */
     const { error } = await sb.auth.signInWithPassword({email: CFG.email, password: $('#pw').value});
-    if (error) return login('That is not the family password.');
+    if (error) return login('That is not the password.');
     loadAll();
   };
 }
@@ -644,7 +644,7 @@ function dotState(p, d, t){
 }
 /* Updates: phones and tablets keep pages open for days, so check for a newer version when the app comes back into view
    and reload it on the home screen only (never in the middle of a practice or exam). */
-const BUILD = '20261211231542';
+const BUILD = '20261212003610';
 let newer = false;
 async function checkUpdate(){
   if (!/^https?:/.test(location.protocol) || newer) return;
