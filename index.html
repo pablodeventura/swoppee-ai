@@ -667,7 +667,7 @@ function dotState(p, d, t){
 }
 /* Updates: phones and tablets keep pages open for days, so check for a newer version when the app comes back into view
    and reload it on the home screen only (never in the middle of a practice or exam). */
-const BUILD = '20261212010902';
+const BUILD = '20261212011020';
 let newer = false;
 async function checkUpdate(){
   if (!/^https?:/.test(location.protocol) || newer) return;
