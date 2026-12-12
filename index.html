@@ -52,13 +52,13 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .wk.done{background:light-dark(#c8ecd4,#1f4a30);border-color:var(--green)}.wk.done b + span::before{content:'\2713  '}
 .wk.now{background:light-dark(#fff1b8,#4a3d12);border-color:var(--gold);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 40%,transparent)}.wk.now span{color:var(--ink);font-weight:800}
 .wk.next{border-style:dashed}.wk.next b{color:var(--soft)}
-.wk .sc{font-size:12px;font-weight:800;border-radius:99px;padding:1px 8px;justify-self:start;background:var(--line);color:var(--soft)}.wk .sc.ok{background:var(--green);color:#fff}.wk .sc.no{background:var(--red);color:#fff}
+.wk .sc{font-size:12px;font-weight:800;padding:0;justify-self:start;background:none;color:var(--soft)}.wk .sc.ok{background:none;color:var(--green)}.wk .sc.no{background:none;color:var(--red)}
 .wk .rep{color:var(--red);font-weight:800;font-size:12px}
 .wk b{white-space:nowrap}.wk{position:relative}.ministar{position:absolute;top:-9px;right:-7px;width:28px;height:28px;filter:drop-shadow(0 1px 1px #0004)}@media (max-width:520px){.wmap{gap:6px}.wk{padding:6px 8px;border-radius:14px}.wk b{font-size:16px}.wk .lx{display:none}.wk .sc{padding:1px 6px}}
 .panel{background:var(--card);border:3px solid var(--line);border-radius:28px;padding:clamp(18px,4vw,30px);margin-top:16px}
 .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
-.pill{display:inline-block;background:var(--wash);color:var(--green);border-radius:999px;padding:4px 12px;font-weight:800;font-size:15px}
-.pill.r{background:var(--rwash);color:var(--red)}
+.pill{display:inline-block;background:none;color:var(--green);border-radius:0;padding:0;font-weight:800;font-size:15px} /* Paolo 2026-12-12: no boxes around text that is not clickable */
+.pill.r{background:none;color:var(--red)}
 .bar{height:14px;background:var(--line);border-radius:99px;overflow:hidden;margin:6px 0 18px}
 .sbar{display:block;margin-top:10px}.sbar .bar{display:block;position:relative;height:22px;margin:4px 0 0;max-width:280px}.sbar .bar i{min-width:0;position:relative}.sbar .bar i b{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:12px;font-weight:800}.sbar .bar i[style="width:0%"] b{display:none}.sbar .bar .zero{position:absolute;left:10px;top:0;bottom:0;display:flex;align-items:center;font-size:12px;color:var(--soft)}.bar i{display:block;height:100%;background:var(--green);border-radius:99px;transition:width .4s}
 .en{font-family:Fredoka,sans-serif;font-size:clamp(26px,6vw,36px);font-weight:600;margin:12px 0 18px;line-height:1.2}
@@ -67,13 +67,13 @@ input[type=text]{width:100%;font:600 22px/1.3 Nunito,sans-serif;padding:14px 16p
 input.ok{border-color:var(--green)}input.bad{border-color:var(--red)}
 .acc{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:10px 0 16px}
 .acc button{min-height:44px;min-width:48px;padding:6px 10px;background:var(--wash);color:var(--ink);font-size:20px;border-radius:12px}
-.fb{border-radius:20px;padding:16px 18px;margin:0 0 16px}
-.fb.good{background:var(--wash)}.fb.bad{background:var(--rwash)}
+.fb{padding:12px 0 0;margin:0 0 16px}
+.fb.good{background:none}.fb.good > b{color:var(--green)}.fb.bad{background:none}.fb.bad > b{color:var(--red)}
 .fb b{font-family:Fredoka,sans-serif;font-size:24px}
 .typed s{color:var(--red);text-decoration-thickness:2px}
 .cmp{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;align-items:baseline;margin-top:8px}.cmp .lb{font-family:Fredoka,sans-serif;font-weight:700;font-size:15px;color:var(--soft);white-space:nowrap}
-.cmp .tw,.cmp .it{font-family:Fredoka,sans-serif;font-size:24px;font-weight:600;margin:0}.cmp .tw{color:var(--ink,#222)}.cmp .tw mark{background:#fde2e2;color:var(--red);border-radius:6px;padding:0 3px;text-decoration:line-through;text-decoration-thickness:2px}
-.it mark{background:var(--red);color:#fff;border-radius:6px;padding:0 3px}
+.cmp .tw,.cmp .it{font-family:Fredoka,sans-serif;font-size:24px;font-weight:600;margin:0}.cmp .tw{color:var(--ink,#222)}.cmp .tw mark{background:none;color:var(--red);padding:0;text-decoration:line-through;text-decoration-thickness:2px}
+.it mark{background:none;color:var(--red);padding:0;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:4px}
 .times{display:flex;gap:8px;margin:10px 0}
 .times span{width:34px;height:34px;border-radius:50%;border:3px solid var(--line);display:grid;place-items:center;font-weight:800}
 .times span.on{background:var(--green);border-color:var(--green);color:#fff}
@@ -93,7 +93,7 @@ th{color:var(--soft);font-weight:800}
 main > h1, main > .wm, main > .small, main > .top h1, main > .top h2, main > .top .sub, main > .top .wm, main > .top .small{color:var(--onpage)}
 main > .top .ghost{color:var(--onpage);border-color:color-mix(in srgb,var(--onpage) 60%,transparent)}
 main > .bar{background:color-mix(in srgb,var(--onpage) 35%,transparent)}
-main > .top .pill{background:var(--card)}
+main > .top .pill{background:none;color:#fff;font-size:18px}.top .pill.r{color:#ffc2c2}
 .wm{color:var(--onpage)}
 .copy{max-width:720px;margin:0 auto;padding:0 max(4vw,14px) 12px;font-size:12px;color:var(--onpage);opacity:.75;text-align:left}
 /* compact home: all learner cards fit on a small screen without scrolling (Paolo 2026-12-10) */
@@ -171,7 +171,7 @@ main:has(.qbox){max-width:820px}
 .misslist{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:10px;text-align:center}.misslist img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px}
 .copy a{color:inherit;margin-left:10px}
 .cred td{vertical-align:top}.cred img{width:72px;height:54px;object-fit:cover;border-radius:8px}
-.wk .sc.qz{background:light-dark(#dff1fb,#203845);color:var(--ink)}.wk .sc.qz.ok{background:var(--green);color:#fff}.wk .sc.qz.no{background:var(--red);color:#fff}
+.wk .sc.qz{background:none;color:var(--ink)}.wk .sc.qz.ok{background:var(--green);color:#fff}.wk .sc.qz.no{background:var(--red);color:#fff}
 .adm{display:inline-block;margin-right:6px;white-space:nowrap;font-size:13px}.adm b{color:var(--soft)}
 @media (max-width:520px){.qname{font-size:16px;padding:8px}.qgrid{gap:8px}}
 
@@ -189,7 +189,7 @@ main:has(.qbox){max-width:820px}
 .ask1 .qhead{justify-content:center;gap:16px;flex-wrap:wrap;text-align:center}.ask1 h2{margin:0;font-family:Fredoka,sans-serif;font-size:clamp(26px,4vw,40px);line-height:1.15}
 .yn{display:flex;gap:18px;justify-content:center;margin-top:22px;flex-wrap:wrap}.yn .go{font-size:clamp(24px,3vw,32px);min-width:150px;min-height:64px;border-radius:20px}
 .ask1 + .wmap,.go1 + .wmap{margin-top:16px}.go1 .qhead{justify-content:center;gap:16px}.go1 h2{margin:0;font-family:Fredoka,sans-serif;font-size:clamp(28px,4vw,40px)}.go1{padding-block:clamp(22px,5vh,44px)}.qmsg.ok{color:var(--green)}
-.fakes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:16px}.fake{display:grid;gap:6px;justify-items:center;background:var(--wash);border-radius:18px;padding:14px 10px;font-weight:800;color:var(--ink)}
+.fakes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:16px}.fake{display:grid;gap:6px;justify-items:center;background:none;padding:14px 10px;font-weight:800;color:var(--ink)}
 .fake .fe{font-size:40px;line-height:1}.smile{width:110px;height:110px;display:block;margin:0 auto}
 
 /* module names and Roman markers */
@@ -262,7 +262,12 @@ main > .top:has(.hi){flex-wrap:nowrap;align-items:flex-start}main > .top:has(.hi
 .nsrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px 14px;padding-right:58px}.nsrow .pair{display:contents}.nsrow .en,.nsrow .it{display:block;margin:0}.nsrow .arr{grid-column:1/-1;justify-self:start;margin-left:12px;line-height:1;transform:rotate(90deg)}
 @container (min-width:860px){.nsrow{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:16px}.nsrow .pair{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px}.nsrow .arr{grid-column:auto;transform:none}}
 .helpit{margin:0 0 8px}
+.top .pill.mode{font-size:22px;font-family:Fredoka,sans-serif}.top .pill.mlearn{color:#9be7b0}.top .pill.mtprac{color:#cfe3ff}.top .pill.mtest{color:#ffc2c2}
 .topbtns{display:inline-flex;gap:10px;align-items:center}.lookoff{opacity:.45;cursor:default}
+.wdays{position:relative;background:#fff6d6;border:4px solid #f3c437;border-radius:22px;padding:12px 18px 10px;margin-top:22px}
+.wdays .wdt{font-family:Fredoka,sans-serif;font-weight:700;font-size:20px;color:#6b5300;margin-bottom:4px}
+.wdays .ldays{margin-top:6px}.wdays .ldays .lab{color:#6b5300}
+.wdtail{position:absolute;top:-22px;width:0;height:0;border-left:16px solid transparent;border-right:16px solid transparent;border-bottom:20px solid #f3c437}.wdtail[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -697,7 +702,7 @@ function dotState(p, d, t){
 }
 /* Updates: phones and tablets keep pages open for days, so check for a newer version when the app comes back into view
    and reload it on the home screen only (never in the middle of a practice or exam). */
-const BUILD = '20261212172352';
+const BUILD = '20261212173416';
 let newer = false;
 async function checkUpdate(){
   if (!/^https?:/.test(location.protocol) || newer) return;
@@ -713,7 +718,7 @@ const ADMIN = /\/admin\/?$/.test(location.pathname) || location.hash === '#admin
 let signedOut = false, navPop = false;
 const ROUTES = {home: () => home(), menu: id => menu(id), weekView: (id, w) => weekView(id, w), dayView: (id, k) => dayView(id, k), enjoy: id => fakeItaly(id), credits: () => credits(), grown: () => grown(), run: id => menu(id)};
 function route(r, a){
-  runOn = false; noBack = false; lookStack = [];
+  runOn = false; noBack = false; lookStack = []; runLabel = null;
   const st = {r, a}, cur = history.state;
   try {
     if (navPop) { navPop = false; history.replaceState(st, ''); return; }
@@ -724,6 +729,14 @@ function route(r, a){
 /* Back inside an exercise (Paolo 2026-12-12, card option A: everywhere except tests).
    Every screen of a practice run is kept as a picture of how it looked; Back shows the earlier screens to look at again
    (sound still plays, nothing can be answered again), Continue returns to where the learner was. Weekly and monthly tests have no Back. */
+/* mode badge, top left of exercise screens (Paolo 2026-12-12): Week N learning (green), Week N test practice (blue), Week N test (red) */
+let runLabel = null;
+function modePill(kind){
+  if (!runLabel) return '<span class="pill">' + esc(kind) + '</span>';
+  const n = runLabel.c === 'test' && /\d+ of \d+/.exec(kind);
+  return '<span class="pill mode m' + runLabel.c + '">' + esc(runLabel.t + (n ? ', ' + n[0] : '')) + '</span>';
+}
+let runId = null;
 let lookStack = [], runOn = false, noBack = false, screenIt = '', shownIt = '';
 const lookObs = new MutationObserver(muts => {
   if (!runOn || noBack) { lookStack = []; shownIt = screenIt; return; }
@@ -736,13 +749,15 @@ const lookObs = new MutationObserver(muts => {
 });
 lookObs.observe(app, {childList: true});
 function addPrev(){
-  if (!runOn || noBack || !lookStack.length || app.querySelector('#prev')) return;
-  if (!app.querySelector('.top') && app.querySelector('.fact')) { const t = document.createElement('div'); t.className = 'top'; t.innerHTML = '<span></span><button class="ghost" id="prev">Back</button>'; app.prepend(t); $('#prev').onclick = () => lookBack(); lookObs.takeRecords(); return; }
+  if (!runOn || noBack || app.querySelector('#prev')) return;
+  if (!app.querySelector('.top') && app.querySelector('.fact')) { const t = document.createElement('div'); t.className = 'top'; t.innerHTML = '<span></span><button class="ghost" id="prev">Back</button>'; app.prepend(t); $('#prev').onclick = goBack; lookObs.takeRecords(); return; }
   const top = app.querySelector('.top'), stop = top && top.querySelector('#back');
   if (!stop) return;
-  const b = document.createElement('button'); b.className = 'ghost'; b.id = 'prev'; b.textContent = 'Back'; b.onclick = () => lookBack();
+  const b = document.createElement('button'); b.className = 'ghost'; b.id = 'prev'; b.textContent = 'Back'; b.onclick = goBack;
   const w = document.createElement('span'); w.className = 'topbtns'; stop.replaceWith(w); w.append(b, stop);
 }
+/* Back on the first screen of an exercise, or from the earliest screen looked at, returns to the learner page (Paolo 2026-12-12) */
+function goBack(){ if (lookStack.length) lookBack(); else { ssCancel(); menu(runId); } }
 function lookBack(){
   if (!lookStack.length || (app.querySelector('.qa[disabled]') && !app.querySelector('.fact'))) return;
   ssCancel();
@@ -759,15 +774,16 @@ function lookBack(){
     let top = app.querySelector('.top');
     if (!top) { top = document.createElement('div'); top.className = 'top'; app.prepend(top); }
     const bar = document.createElement('span'); bar.className = 'topbtns';
-    bar.innerHTML = (k > 0 ? '<button class="ghost" id="prev">Back</button>' : '') + '<button class="go" id="cont">Continue</button>';
+    bar.innerHTML = '<button class="ghost" id="prev">Back</button><button class="go" id="cont">Continue</button><button class="ghost" id="lstop">Stop</button>';
     top.append(bar);
-    if ($('#prev')) $('#prev').onclick = () => { k--; draw(); };
+    $('#prev').onclick = () => { if (k > 0) { k--; draw(); } else { ssCancel(); menu(runId); } };
+    $('#lstop').onclick = () => { ssCancel(); menu(runId); };
     $('#cont').onclick = () => { app.replaceChildren(...live); lookObs.takeRecords(); };
     lookObs.takeRecords();
   };
   draw();
 }
-function inRun(id){ runOn = true; try { const s = history.state; if (!s || s.r !== 'run') history.pushState({r: 'run', a: [id]}, ''); } catch(e){} }
+function inRun(id){ runOn = true; runId = id; try { const s = history.state; if (!s || s.r !== 'run') history.pushState({r: 'run', a: [id]}, ''); } catch(e){} }
 window.addEventListener('popstate', e => {
   const st = e.state;
   if (signedOut) { if (sb) return login(''); }
@@ -835,6 +851,13 @@ function doneBar(p, before, closer){
   const now = monthPct(p);
   return (closer ? '<p class="sub closer">You are one day closer to your STELLA</p>' : '') + '<div class="donebar"><span class="mlab">Modulo ' + moduleNo(p) + ': ' + now + '% done</span><span class="sbar mbar" role="progressbar" aria-label="Progress toward the monthly test" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + now + '"><span class="bar"><i id="dbar" data-to="' + now + '" style="width:' + before + '%"></i></span></span></div>';
 }
+function wdTail(){
+  const box = app.querySelector('.wdays'), tail = box && box.querySelector('.wdtail'), wk = app.querySelector('.wk.now') || [...app.querySelectorAll('.wk.done')].pop();
+  if (!tail) return; if (!wk) { tail.hidden = true; return; }
+  const r = wk.getBoundingClientRect(), b = box.getBoundingClientRect(), x = r.left + r.width / 2 - b.left;
+  tail.hidden = x < 16 || x > b.width - 16; tail.style.left = (x - 16) + 'px';
+}
+window.addEventListener('resize', wdTail);
 function growBar(){ const i = $('#dbar'); if (i) setTimeout(() => { i.style.transition = 'width 1.4s ease-out'; i.style.width = i.dataset.to + '%'; }, 350); }
 function home(){
   if (newer) { location.reload(); return; }
@@ -863,7 +886,8 @@ function menu(id){
   const mn = moduleNo(p), mtxt = SHOW_MODNAMES && MODULES[mn] ? MODULES[mn].it : '', mend = /[!?.]$/.test(mtxt) ? '' : '!';
   app.innerHTML = '<div class="top"><div><h1 class="hi"><span>Ciao ' + esc(l.name) + '!' + (mtxt ? ' <button class="modbtn" id="modb" aria-label="Show English">' + esc(mtxt + mend) + '</button>' : '') + modMark(mn) + '</span>' + me(id).replace('class="me"', 'class="me inh"') + '</h1>' + (mtxt ? '<p class="qen modeng" id="moden" hidden>' + esc(MODULES[mn].en) + '</p>' : '') + (p.mode === 'week' ? '' : '<p class="sub">' + esc(label) + '</p>') + '</div><button class="ghost" id="back">Home</button></div>' +
     weekMap(l, p) +
-    '<div class="ldays dots" aria-label="This week">' + wk.map((d, i) => { const st = dotState(p, d, t); return '<button type="button" class="day" data-k="' + (i + 1) + '"><span class="dot ' + st + (d === t ? ' today' : '') + '" title="' + d + '">' + 'SSMTWTF'[i] + '</span><span class="lab">' + (DOTLAB[st] || '') + '</span></button>'; }).join('') + '</div>' +
+    /* Paolo 2026-12-12 (Img0101a): the day circles sit in a yellow box titled Week N days, with a pointer up to that week's box */
+    '<div class="wdays"><span class="wdtail" aria-hidden="true"></span><div class="wdt">Week ' + (sentLocked(p) ? p.week - 1 : p.week) + ' days</div><div class="ldays dots" aria-label="This week">' + wk.map((d, i) => { const st = dotState(p, d, t); return '<button type="button" class="day" data-k="' + (i + 1) + '"><span class="dot ' + st + (d === t ? ' today' : '') + '" title="' + d + '">' + 'SSMTWTF'[i] + '</span><span class="lab">' + (DOTLAB[st] || '') + '</span></button>'; }).join('') + '</div></div>' +
     (sentLocked(p) ? '<p class="lockmsg">&#128274; Week ' + p.week + ' opens when you pass the Italy quiz test. Until then you practise last week\'s sentences.</p>' : quizLocked(p) ? '<p class="lockmsg">&#128274; New Italy questions open when you pass the sentence exam.</p>' : '') +
     '<div class="go1">' + (!doneToday && noSentences && !qq ? '<p class="sub">New sentences are coming soon. Ask Papà!</p>' : '') + /* Paolo 2026-12-12: no Today is done text on the learner page */
     (noSentences && !qq ? '' : '<div class="two"><button class="gobig" id="prac" data-n="' + set.length + '">' + ITALYMAP + PASSPORT + '<span>Lo vuoi il passaporto italiano?</span></button><button class="gobig lazy" id="nope"><span>No, I am lazy!</span></button></div>') +
@@ -878,6 +902,7 @@ function menu(id){
   if ($('#nope')) $('#nope').onclick = () => fakeItaly(id);
   if ($('#modb')) $('#modb').onclick = () => { const e = $('#moden'); if (e) e.hidden = !e.hidden; };
   app.querySelectorAll('.ldays .day').forEach(b => b.onclick = () => dayView(id, +b.dataset.k));
+  wdTail(); const wm = app.querySelector('.wmap'); if (wm) wm.addEventListener('scroll', wdTail, {passive: true});
   if ($('#exam')) $('#exam').onclick = () => exam(id);
   if ($('#nday')) $('#nday').onclick = () => nextDay(id);
   if ($('#qtest')) $('#qtest').onclick = () => quizTest(id);
@@ -919,14 +944,14 @@ function weekView(id, w){
   app.innerHTML = '<div class="top"><div><h1>Week ' + w + '</h1><p class="sub">' + head + '</p></div><button class="ghost" id="back">Back</button></div>' +
     '<div class="panel">' + me(id) + '<table class="stack"><thead><tr><th>Day</th><th>' + FLAG_EN + '</th><th>' + FLAG_IT + '</th><th></th></tr></thead><tbody>' +
     idx.map((i, k) => '<tr><td data-l="Day">' + (k + 1) + '</td><td data-l="English">' + esc(l.sentences[i].en) + '</td><td data-l="Italiano"><span class="it" style="font-size:20px">' + esc(tf(l.sentences[i].it)) + '</span></td><td><button class="say" data-i="' + i + '" aria-label="Listen" title="Listen">' + MEGA + '</button></td></tr>').join('') +
-    '</tbody></table><div class="row" style="margin-top:16px">' + (idx.length && (w !== p.week || p.mode !== 'week' || Math.max(newCount(p), p.introduced, p.ahead && p.ahead.week === p.week ? p.ahead.n : 0) > 0) && w <= p.week ? '<button class="go" id="wprac">Practice test</button>' : '') + '</div><p class="small" style="margin-top:10px">Extra practice. It does not count toward your weekly STELLA.</p></div>';
+    '</tbody></table><div class="row" style="margin-top:16px">' + (idx.length && (w !== p.week || p.mode !== 'week' || Math.max(newCount(p), p.introduced, p.ahead && p.ahead.week === p.week ? p.ahead.n : 0) > 0) && w <= p.week ? '<button class="go" id="wprac">Practice test</button>' : '') + '</div></div>';
   $('#back').onclick = () => menu(id);
   /* page-order check 2026-12-12: practising the current week asks only the sentences already learned, never the ones still to come */
   const learned = w === p.week && p.mode === 'week' ? idx.slice(0, Math.max(newCount(p), p.introduced, p.ahead && p.ahead.week === p.week ? p.ahead.n : 0)) : w > p.week ? [] : idx;
-  if ($('#wprac')) $('#wprac').onclick = () => drill(id, shuffle(learned), learned.length, () => {
-    app.innerHTML = '<div class="panel" style="text-align:center">' + STAR + '<h2>Week ' + w + ' practised!</h2><p class="sub">Great extra work. Today\'s practice stays the same, and this does not count toward your weekly STELLA.</p><div class="row" style="justify-content:center;margin-top:16px"><button class="go" id="ok">Back</button></div></div>';
+  if ($('#wprac')) $('#wprac').onclick = () => (runLabel = {t: 'Week ' + w + ' test practice', c: 'tprac'}, drill(id, shuffle(learned), learned.length, () => {
+    app.innerHTML = '<div class="panel" style="text-align:center">' + STAR + '<h2>Week ' + w + ' practised!</h2><div class="row" style="justify-content:center;margin-top:16px"><button class="go" id="ok">Back</button></div></div>';
     confetti(); chime(true); $('#ok').onclick = () => menu(id);
-  });
+  }));
   app.querySelectorAll('.say').forEach(b => b.onclick = () => speak(l.sentences[+b.dataset.i].it));
 }
 
@@ -934,14 +959,14 @@ function weekView(id, w){
    (first question, then the sentence and the week's sentences so far, then the other questions). Learning ahead: never counted toward the STELLA. */
 function nextDayReady(l, p){ return aheadNext(l, p) >= 0 || qAheadList(p).length > 0; }
 function nextDay(id){
-  inRun(id);
+  inRun(id); runLabel = {t: 'Week ' + prog(id).week + ' learning', c: 'learn'};
   const l = learner(id), p = prog(id), k = aheadNext(l, p), qs = qAheadList(p).slice(0, QPD), wk = weekIdx(l, p.week);
   if (k < 0 && !qs.length) return menu(id);
   const done = () => {
     if (k >= 0) p.ahead = {week: p.week, n: k + 1};
     p.updated = Date.now(); save();
     const more = nextDayReady(l, p);
-    app.innerHTML = '<div class="panel pdone" style="text-align:center">' + STAR + '<h2>Next day done early!</h2><p class="sub">Great extra work. It does not count toward your weekly STELLA.</p><div class="row" style="justify-content:center;margin-top:16px">' + (more ? '<button class="go" id="nday">Go to the next day</button>' : '') + '<button class="ghost" id="ok">Back</button></div></div>';
+    app.innerHTML = '<div class="panel pdone" style="text-align:center">' + STAR + '<h2>Next day done early!</h2><div class="row" style="justify-content:center;margin-top:16px">' + (more ? '<button class="go" id="nday">Go to the next day</button>' : '') + '<button class="ghost" id="ok">Back</button></div></div>';
     confetti(); chime(true);
     $('#ok').onclick = () => menu(id);
     if ($('#nday')) $('#nday').onclick = () => nextDay(id);
@@ -989,6 +1014,7 @@ function practice(id, mix){
    any left over come after the last sentence */
 function passportYes(id){
   const l = learner(id), p = prog(id), t = today();
+  runLabel = {t: 'Week ' + (sentLocked(p) ? p.week - 1 : p.week) + ' learning', c: 'learn'};
   const sentences = practiceSet(l, p).length > 0;
   /* Paolo 2026-12-12: one sequence that mixes sentence and Italy questions at random (replaces: first Italy question before the sentences) */
   if (sentences) return practice(id, true);
@@ -1112,7 +1138,7 @@ function ask(id, s, frac, kind, cb, examMode, help){
   screenIt = s.it;
   /* Paolo 2026-12-12: in practice, show the Italian (megaphone, microphone) BEFORE typing; the typing screen then shows only the English */
   if (help === true) {
-    app.innerHTML = '<div class="top"><span class="pill">' + esc(kind) + '</span><button class="ghost" id="back">Stop</button></div>' +
+    app.innerHTML = '<div class="top">' + modePill(kind) + '<button class="ghost" id="back">Stop</button></div>' +
       '<div class="bar"><i style="width:' + Math.round(frac * 100) + '%"></i></div>' +
       '<div class="panel">' + me(id) + '<div class="helpit nswrap"><div class="nsrow"><span class="pair"><span class="flagp">' + FLAG_EN + '</span><span class="en">' + esc(s.en) + '</span><button type="button" class="say" id="hsay" aria-label="Listen" title="Listen">' + MEGA + '</button></span>' +
       '<span class="arr" aria-hidden="true">&rarr;</span><span class="pair"><span class="flagp">' + FLAG_IT + '</span><span class="it">' + esc(tf(s.it)) + '</span>' + micBtn() + '</span></div></div>' + (SR ? '<div id="micfb" class="micfb"></div>' : '') +
@@ -1122,10 +1148,10 @@ function ask(id, s, frac, kind, cb, examMode, help){
     $('#ok').onclick = () => { ssCancel(); ask(id, s, frac, kind, cb, examMode, 'typed'); };
     return;
   }
-  app.innerHTML = '<div class="top"><span class="pill">' + esc(kind) + '</span><button class="ghost" id="back">Stop</button></div>' +
+  app.innerHTML = '<div class="top">' + modePill(kind) + '<button class="ghost" id="back">Stop</button></div>' +
     '<div class="bar"><i style="width:' + Math.round(frac * 100) + '%"></i></div>' +
     '<div class="panel">' + me(id) + '<div class="en">' + esc(s.en) + '</div>' +
-    (help ? '' : '<p class="ask">Come si dice in italiano?</p>') + /* Paolo 2026-12-12: no Now write it in Italian line */
+    /* Paolo 2026-12-12: no prompt line above the typing box, it is obvious */
     '<form id="f" autocomplete="off"><input type="text" id="in" autocapitalize="sentences" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Your Italian sentence">' +
     '<div id="fb"></div><button class="go" id="chk">Check</button></form></div>';
   const inp = $('#in'); inp.focus();
@@ -1198,6 +1224,7 @@ async function finishPractice(id, total, mistakes, score){
 function exam(id){
   inRun(id); noBack = true; lookStack = [];
   const l = learner(id), p = prog(id), set = shuffle(examSet(l, p));
+  runLabel = {t: 'Week ' + p.week + ' test', c: 'test'};
   const type = p.mode === 'week' && !monthWeek(p) ? 'week' : 'month';
   app.innerHTML = '<div class="top"><h2>' + (type === 'week' ? 'Weekly exam' : 'Monthly exam') + '</h2><button class="ghost" id="back">Not now</button></div><div class="panel"><p>' + set.length + ' sentences. One try each, no help. You need ' + Math.round(PASS() * 100) + '% (percentage of sentences right) to pass.</p><div class="row"><button class="go red" id="go">I am ready</button></div></div>';
   $('#back').onclick = () => menu(id);
@@ -1243,7 +1270,7 @@ async function finishExam(id, type, score, total, missed){
 function quizAsk(id, qq, form, label, cb, keepEn){
   const it = QZ.items[qq.item], opts = shuffle([qq.item].concat(qq.wrong)), txt = form === 'N2P' ? qq.n2p : qq.p2n;
   const enOn = !!keepEn;
-  app.innerHTML = '<div class="top"><span class="pill">' + esc(label) + '</span><button class="ghost" id="back">Stop</button></div>' +
+  app.innerHTML = '<div class="top">' + modePill(label) + '<button class="ghost" id="back">Stop</button></div>' +
     '<div class="panel qbox"><div class="qtop"><div><button class="qq" id="qq">' + esc(tf(txt.it)) + '</button><span class="qen" ' + (enOn ? '' : 'hidden') + '>' + esc(txt.en) + '</span></div>' +
     '<button class="enbtn" id="enb" aria-label="Show English" title="Show English">' + FLAG_EN + '</button></div>' +
     (form === 'N2P'
@@ -1261,7 +1288,7 @@ function quizAsk(id, qq, form, label, cb, keepEn){
 function factCard(itemId){
   const it = QZ.items[itemId]; screenIt = it.it;
   return '<div class="fact"><img src="' + esc(qimg(itemId)) + '" alt="' + esc(it.en) + '"><div class="nmrow"><div class="it">' + esc(tf(it.it)) + '</div><button class="say" id="say" aria-label="Listen" title="Listen">' + MEGA + '</button></div>' +
-    '<p class="fx"><b class="fxen">' + esc(it.en) + '</b>' + esc(it.fact) + '</p></div>'; /* Paolo 2026-12-12: translation (bold) and fun fact in one box */
+    '<p class="fx">' + (plainWords(it.en) === plainWords(it.it) ? '' : '<b class="fxen">' + esc(it.en) + '</b>') + esc(it.fact) + '</p></div>'; /* Paolo 2026-12-12: translation (bold) and fun fact in one box */
 }
 /* Q41 a (Paolo 2026-12-11): a wrong quiz answer gets our own drawn Moai saying "Gum gum!" in the device voice (Paolo 2026-12-12: was Dum dum), deep and slow.
    A nod to the film only: no film images, clips or voices. */
@@ -1348,7 +1375,9 @@ function askAhead(id, list, then, of0, total){
 /* weekly (7) or monthly (28) test: one try each, N2P or P2N at random (50% each), pass at 80% (6 of 7) */
 function quizTest(id){
   inRun(id); noBack = true; lookStack = [];
-  const p = prog(id), q = qprog(p), set = shuffle(qTestSet(q)), type = qTestType(q), need = Math.ceil(PASS() * set.length - 1e-9);
+  const p = prog(id), q = qprog(p);
+  runLabel = {t: 'Week ' + q.week + ' test', c: 'test'};
+  const set = shuffle(qTestSet(q)), type = qTestType(q), need = Math.ceil(PASS() * set.length - 1e-9);
   app.innerHTML = '<div class="top"><h2>' + (type === 'week' ? 'Weekly quiz test' : 'Monthly quiz test') + '</h2><button class="ghost" id="back">Not now</button></div><div class="panel"><p>' + set.length + ' questions. One try each, no help. You need ' + need + ' of ' + set.length + ' questions right to pass.</p><div class="row"><button class="go red" id="go">I am ready</button></div></div>';
   $('#back').onclick = () => menu(id);
   $('#go').onclick = () => {
@@ -1385,10 +1414,10 @@ function dayView(id, k){
   const s = si !== undefined ? l.sentences[si] : null, it = qq ? QZ.items[qq.item] : null;
   const names = ['Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
   app.innerHTML = '<div class="top"><div><h1>' + names[k - 1] + '</h1><p class="sub">Week ' + sw + ', day ' + k + ' of 7</p></div><button class="ghost" id="back">Back</button></div>' +
-    '<div class="panel">' + (it ? '<div class="dayq"><img src="' + esc(qimg(qq.item)) + '" alt="' + esc(it.en) + '"><div><div class="it">' + esc(tf(it.it)) + '</div><p class="fx"><b class="fxen">' + esc(it.en) + '</b>' + esc(it.fact) + '</p></div></div>' : '<p class="sub">No Italy question for this day yet.</p>') + '</div>' +
+    '<div class="panel">' + (it ? '<div class="dayq"><img src="' + esc(qimg(qq.item)) + '" alt="' + esc(it.en) + '"><div><div class="it">' + esc(tf(it.it)) + '</div><p class="fx">' + (plainWords(it.en) === plainWords(it.it) ? '' : '<b class="fxen">' + esc(it.en) + '</b>') + esc(it.fact) + '</p></div></div>' : '<p class="sub">No Italy question for this day yet.</p>') + '</div>' +
     '<div class="panel">' + (s ? '<div class="frow"><span class="flagp">' + FLAG_EN + '</span><div class="en">' + esc(s.en) + '</div></div><div class="frow" style="margin:12px 0"><span class="flagp">' + FLAG_IT + '</span><div class="it">' + esc(tf(s.it)) + '</div></div><button class="say" id="say" aria-label="Listen" title="Listen">' + MEGA + '</button>' : '<p class="sub">No sentence for this day yet.</p>') + '</div>' +
     '<div class="row" style="justify-content:space-between;margin-top:16px">' + (k > 1 ? '<button class="ghost onpage" id="prevd">&larr; ' + names[k - 2] + '</button>' : '<span></span>') + (k < 7 ? '<button class="go" id="nextd">' + names[k] + ' &rarr;</button>' : '') + '</div>' +
-    '<p class="small onpage" style="margin-top:10px">Just looking: this does not count toward your weekly STELLA.</p>';
+    '';
   $('#back').onclick = () => menu(id);
   if ($('#say')) $('#say').onclick = () => speak(s.it);
   if ($('#prevd')) $('#prevd').onclick = () => dayView(id, k - 1);
