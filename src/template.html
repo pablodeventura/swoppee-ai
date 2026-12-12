@@ -352,15 +352,36 @@ function speak(text){
   browserSpeak(text);
 }
 /* voice source (Q15): device voice for now; a recorded-audio source can replace browserSpeak later */
-function italianVoice(){
+/* Italian voice: voices installed on the device first (they work offline and never time out), then online ones; alt = the next one, used to retry after an error */
+function italianVoices(){
   try { const vs = speechSynthesis.getVoices().filter(v => /^it/i.test(v.lang));
-    const pref = ['Alice', 'Federica', 'Google italiano', 'Elsa', 'Luca', 'Paola'];
-    for (const n of pref) { const v = vs.find(x => x.name.indexOf(n) >= 0); if (v) return v; }
-    return vs[0] || null; } catch(e){ return null; }
+    const pref = ['Alice', 'Federica', 'Elsa', 'Google italiano', 'Luca', 'Paola'], rank = v => { const i = pref.findIndex(n => v.name.indexOf(n) >= 0); return (v.localService ? 0 : 100) + (i < 0 ? 50 : i); };
+    return vs.slice().sort((a, b) => rank(a) - rank(b)); } catch(e){ return []; }
+}
+function italianVoice(alt){ const vs = italianVoices(); return vs[alt ? 1 : 0] || null; }
+/* Paolo 2026-12-12 (volume not working): every utterance goes through ssSpeak. It keeps a reference to each utterance (Chrome can drop unreferenced ones),
+   wakes a stuck speech engine (resume), waits a moment after a cancel (Chrome can drop a speak sent right after cancel), and retries an Italian utterance
+   with the next Italian voice when the first voice fails (online voices can fail silently). */
+let ssCancelAt = 0, ssQ = [], ssT = null; const ssKeep = [];
+function ssCancel(){ try { speechSynthesis.cancel(); } catch(e){} ssCancelAt = Date.now(); ssQ = []; if (ssT) { clearTimeout(ssT); ssT = null; } }
+function ssSpeak(u){
+  try {
+    ssKeep.push(u); if (ssKeep.length > 30) ssKeep.shift();
+    if (/^it/i.test(u.lang || '') && !u.__retry) {
+      const orig = u.onerror;
+      u.onerror = e => { if (orig) orig(e); if (e && /interrupted|canceled/.test(e.error || '')) return;
+        const alt = italianVoice(true); if (!alt || alt === u.voice) return;
+        const r = new SpeechSynthesisUtterance(u.text); r.lang = u.lang; r.voice = alt; r.rate = u.rate; r.pitch = u.pitch; r.__retry = 1; r.onend = u.onend; r.onboundary = u.onboundary; ssSpeak(r); };
+    }
+    const wait = 120 - (Date.now() - ssCancelAt);
+    if (wait > 0 || ssT) { ssQ.push(u); if (!ssT) ssT = setTimeout(() => { ssT = null; const q = ssQ; ssQ = []; try { speechSynthesis.resume(); } catch(e){} q.forEach(x => speechSynthesis.speak(x)); }, Math.max(wait, 0)); return; }
+    try { speechSynthesis.resume(); } catch(e){}
+    speechSynthesis.speak(u);
+  } catch(e){}
 }
 function canSpeak(){ return !!tts || (typeof speechSynthesis !== 'undefined' && !!italianVoice()); }
 try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => {}; } catch(e){}
-function browserSpeak(text){ try { const u = new SpeechSynthesisUtterance(text); u.lang = 'it-IT'; const v = italianVoice(); if (v) u.voice = v; u.rate = .85; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch(e){} }
+function browserSpeak(text){ try { const u = new SpeechSynthesisUtterance(text); u.lang = 'it-IT'; const v = italianVoice(); if (v) u.voice = v; u.rate = .85; ssCancel(); ssSpeak(u); } catch(e){} }
 
 /* ---------- marking (placeholder rules, Q4) ---------- */
 function norm(s){
@@ -696,7 +717,7 @@ window.addEventListener('popstate', e => {
   if (signedOut) { if (sb) return login(''); }
   if (!st || !ROUTES[st.r]) return;
   if (dirty) save();
-  try { speechSynthesis.cancel(); } catch(x){}
+  ssCancel();
   const a = st.a || [];
   if (['menu', 'weekView', 'dayView', 'enjoy', 'run'].includes(st.r) && !learner(a[0])) return home();
   navPop = true; ROUTES[st.r](...a); navPop = false;
@@ -961,7 +982,7 @@ function playBack(text, el, pre, then){
     let gotWord = false;
     u.onboundary = e => { if (e.name && e.name !== 'word') return; gotWord = true; show(starts.filter(x => x <= e.charIndex).length); };
     u.onend = u.onerror = () => { if (gotWord) { if (timer) clearInterval(timer); show(spans.length); } else fallback(); if (then) { const f = then; then = null; f(); } }; /* no word events (or no voice): keep the timer pace */
-    speechSynthesis.cancel(); if (pre) speechSynthesis.speak(itUtter(pre, .9)); speechSynthesis.speak(u);
+    ssCancel(); if (pre) ssSpeak(itUtter(pre, .9)); ssSpeak(u);
     setTimeout(() => { if (!shown) { show(1); fallback(); } }, 1500); /* no voice started: still show the words */
   } catch(e){ show(spans.length); }
 }
@@ -985,14 +1006,14 @@ function voiceDiff(heard, s){
 function speakStressed(d){
   try {
     const runs = []; d.words.forEach((w, i) => { const last = runs[runs.length - 1]; if (last && last.bad === d.bad[i]) last.t += ' ' + w; else runs.push({t: w, bad: d.bad[i]}); });
-    speechSynthesis.speak(itUtter('La frase invece è:', .9));
-    runs.forEach(r => speechSynthesis.speak(r.bad ? itUtter(r.t, .55, 1.35) : itUtter(r.t, .85)));
+    ssSpeak(itUtter('La frase invece è:', .9));
+    runs.forEach(r => ssSpeak(r.bad ? itUtter(r.t, .55, 1.35) : itUtter(r.t, .85)));
   } catch(e){}
 }
 function wireMic(s){
   const b = $('#mic'), fb = $('#micfb'); if (!b || !SR) return;
   b.onclick = () => {
-    try { speechSynthesis.cancel(); } catch(e){}
+    ssCancel();
     const r = new SR(); r.lang = 'it-IT'; r.interimResults = false; r.maxAlternatives = 5;
     b.classList.add('on'); fb.className = 'micfb'; fb.textContent = 'Listening...';
     r.onresult = e => { const heard = [...e.results[0]].map(a => a.transcript); const ok = voiceMatch(heard, s);
@@ -1018,7 +1039,7 @@ function repeatAloud(id, s, done){
   $('#back').onclick = () => menu(id);
   if (voice) { $('#say').onclick = () => speak(s.it); speak(s.it); }
   wireMic(s);
-  $('#ok').onclick = () => { try { speechSynthesis.cancel(); } catch(e){} done(); };
+  $('#ok').onclick = () => { ssCancel(); done(); };
 }
 
 function ask(id, s, frac, kind, cb, examMode){
@@ -1178,14 +1199,14 @@ function englishVoice(){ try { const vs = speechSynthesis.getVoices().filter(v =
 const factSpeech = t => String(t).replace(/\s*\([^)]*\)/g, '');
 function speakFact(itemId){
   const it = QZ.items[itemId]; if (!it) return;
-  try { speechSynthesis.cancel();
+  try { ssCancel();
     const a = new SpeechSynthesisUtterance(it.it); a.lang = 'it-IT'; const vi = italianVoice(); if (vi) a.voice = vi; a.rate = .85;
     const b = new SpeechSynthesisUtterance(factSpeech(it.fact)); b.lang = 'en-US'; const ve = englishVoice(); if (ve) b.voice = ve; b.rate = .95;
-    speechSynthesis.speak(a); speechSynthesis.speak(b); } catch(e){}
+    ssSpeak(a); ssSpeak(b); } catch(e){}
 }
 function dumDum(el){
   if (el) { el.className = 'qmsg no moaimsg'; el.innerHTML = MOAI + '<span class="bubble">Dum dum!</span><span class="mtxt">The green one is right. It will come back another day!</span>'; }
-  try { const u = new SpeechSynthesisUtterance('Dum dum!'); u.lang = 'en-US'; const v = moaiVoice(); if (v) u.voice = v; u.pitch = 0.1; u.rate = 0.55; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch(e){}
+  try { const u = new SpeechSynthesisUtterance('Dum dum!'); u.lang = 'en-US'; const v = moaiVoice(); if (v) u.voice = v; u.pitch = 0.1; u.rate = 0.55; ssCancel(); ssSpeak(u); } catch(e){}
 }
 /* Quiz is for fun, not drill (Paolo 2026-12-11): one try per question. A wrong tap shows the right answer in green and the fact card,
    and the question comes back on a later day (q.again = {question id: date it is due again}). Answered, right or wrong, counts for the day (Q40 b). */
@@ -1208,9 +1229,9 @@ function quizDaily(id, then){
       app.innerHTML = '<div class="panel" style="text-align:center">' + (now && !was ? STAR : '') + factCard(qq.item) +
         '<h2 style="margin-top:14px">' + (now && !was ? 'Today is done!' : !right ? 'Now you know it!' : cheer(id)) + '</h2>' + (now && !was ? doneBar(p, before, true) : '') +
         '<div class="row" style="justify-content:center;margin-top:12px">' + (next ? '<button class="go" id="snext">' + next + '</button>' : '') + (!next && !then && now && nextDayReady(l, p) ? '<button class="go" id="nday">Go to the next day</button>' : '') + (then ? '' : '<button class="' + (next || (now && nextDayReady(l, p)) ? 'ghost' : 'go') + '" id="ok">Back</button>') + '</div></div>';
-      if ($('#nday')) $('#nday').onclick = () => { try { speechSynthesis.cancel(); } catch(e){} nextDay(id); };
+      if ($('#nday')) $('#nday').onclick = () => { ssCancel(); nextDay(id); };
       if (now && !was) { confetti(); growBar(); }
-      const hush = () => { try { speechSynthesis.cancel(); } catch(e){} };
+      const hush = () => { ssCancel(); };
       $('#say').onclick = () => speakFact(qq.item); if (right) speakFact(qq.item); else speak(QZ.items[qq.item].it);
       if ($('#ok')) $('#ok').onclick = () => { hush(); menu(id); };
       if ($('#snext')) $('#snext').onclick = () => { hush(); then ? then() : sentNext ? practice(id, true) : quizDaily(id); };
@@ -1240,7 +1261,7 @@ function askAhead(id, list, then, of0, total){
         app.innerHTML = '<div class="panel" style="text-align:center">' + factCard(qq.item) + '<h2 style="margin-top:14px">' + (right ? esc(cheer(id)) : 'Now you know it!') + '</h2><p class="small">Learning ahead: this does not count toward your weekly STELLA.</p>' +
           '<div class="row" style="justify-content:center;margin-top:12px"><button class="go" id="snext">Next</button></div></div>';
         $('#say').onclick = () => speakFact(qq.item); if (right) speakFact(qq.item); else speak(QZ.items[qq.item].it);
-        $('#snext').onclick = () => { try { speechSynthesis.cancel(); } catch(e){} step(); };
+        $('#snext').onclick = () => { ssCancel(); step(); };
       }, right ? 500 : 2600);
     }, false);
   };
