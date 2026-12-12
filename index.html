@@ -71,6 +71,8 @@ input.ok{border-color:var(--green)}input.bad{border-color:var(--red)}
 .fb.good{background:var(--wash)}.fb.bad{background:var(--rwash)}
 .fb b{font-family:Fredoka,sans-serif;font-size:24px}
 .typed s{color:var(--red);text-decoration-thickness:2px}
+.cmp{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;align-items:baseline;margin-top:8px}.cmp .lb{font-family:Fredoka,sans-serif;font-weight:700;font-size:15px;color:var(--soft);white-space:nowrap}
+.cmp .tw,.cmp .it{font-family:Fredoka,sans-serif;font-size:24px;font-weight:600;margin:0}.cmp .tw{color:var(--ink,#222)}.cmp .tw mark{background:#fde2e2;color:var(--red);border-radius:6px;padding:0 3px;text-decoration:line-through;text-decoration-thickness:2px}
 .it mark{background:var(--red);color:#fff;border-radius:6px;padding:0 3px}
 .times{display:flex;gap:8px;margin:10px 0}
 .times span{width:34px;height:34px;border-radius:50%;border:3px solid var(--line);display:grid;place-items:center;font-weight:800}
@@ -425,6 +427,8 @@ function mark(typed, s, slack){
   return best;
 }
 const isRight = (typed, s) => mark(typed, s, 0) === 'right';
+/* Paolo 2026-12-12: a wrong answer shows what was typed next to the correct spelling, wrong words in red on both lines */
+const cmp = d => '<div class="cmp"><span class="lb">You wrote</span><span class="tw">' + d.typed + '</span><span class="lb">Correct</span><span class="it">' + d.target + '</span></div>';
 function diff(typed, target){
   const A = typed.trim().split(/\s+/).filter(Boolean), B = target.split(/\s+/);
   const a = A.map(norm), b = B.map(norm), n = a.length, m = b.length;
@@ -432,7 +436,7 @@ function diff(typed, target){
   for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) L[i][j] = a[i] === b[j] ? L[i+1][j+1] + 1 : Math.max(L[i+1][j], L[i][j+1]);
   const okA = new Set(), okB = new Set(); let i = 0, j = 0;
   while (i < n && j < m) { if (a[i] === b[j]) { okA.add(i); okB.add(j); i++; j++; } else if (L[i+1][j] >= L[i][j+1]) i++; else j++; }
-  return { typed: A.map((w, k) => okA.has(k) ? esc(w) : '<s>' + esc(w) + '</s>').join(' ') || '<s>(nothing)</s>',
+  return { typed: A.map((w, k) => okA.has(k) ? esc(w) : '<mark>' + esc(w) + '</mark>').join(' ') || '<mark>(nothing)</mark>',
            target: B.map((w, k) => okB.has(k) ? esc(w) : '<mark>' + esc(w) + '</mark>').join(' ') };
 }
 
@@ -692,7 +696,7 @@ function dotState(p, d, t){
 }
 /* Updates: phones and tablets keep pages open for days, so check for a newer version when the app comes back into view
    and reload it on the home screen only (never in the middle of a practice or exam). */
-const BUILD = '20261212155732';
+const BUILD = '20261212165138';
 let newer = false;
 async function checkUpdate(){
   if (!/^https?:/.test(location.protocol) || newer) return;
@@ -922,7 +926,7 @@ function intro(id, queue, done, early){
     '<div class="row" style="margin-top:18px"><button class="go" id="ok">Got it!</button></div></div>';
   $('#back').onclick = () => menu(id);
   $('#say').onclick = () => speak(s.it); wireMic(s);
-  $('#ok').onclick = () => { if (!early) p.introduced = Math.max(p.introduced, weekIdx(l, p.week).indexOf(i) + 1); intro(id, queue.slice(1), done, early); };
+  $('#ok').onclick = () => { justShown.add(i); if (!early) p.introduced = Math.max(p.introduced, weekIdx(l, p.week).indexOf(i) + 1); intro(id, queue.slice(1), done, early); };
 }
 
 function practice(id, mix){
@@ -944,6 +948,8 @@ function passportYes(id){
 
 /* today's Italy questions still to answer */
 const qLeft = p => { const e = qprog(p).days[today()]; if (e && !e.plan) return 0; const ans = (e && e.ans) || {}; return qPlanIds(p).filter(k => qById(k) && !(k in ans)).length; };
+/* a sentence just shown on the New sentence screen is not shown again before its first typing (Paolo 2026-12-12) */
+const justShown = new Set();
 const mixRnd = () => window.__UNA_TEST && window.__UNA_RND ? window.__UNA_RND() : Math.random(); /* tests can fix the order */
 const dailyMix = id => ({left: () => qLeft(prog(id)), ask: then => quizDaily(id, then, 'Italy question')});
 /* mix: true = today's Italy questions, or {left(), ask(then)}; each next question is an Italy question with probability (Italy questions left) / (all questions left).
@@ -963,7 +969,7 @@ function drill(id, queue, total, onFinish, mix){
       const i = queue.shift();
       if (right) { firstTry++; step(); } /* Paolo 2026-12-11: no second screen with the same sentence after a right answer; listen and repeat sit on the answer screen */
       else { mistakes++; missed.add(i); retype(id, l.sentences[i], () => { queue.push(i); step(); }); }
-    }, false, !!mx);
+    }, false, !!mx && !justShown.delete(queue[0]));
   };
   step();
 }
@@ -1053,19 +1059,27 @@ function repeatAloud(id, s, done){
 }
 
 function ask(id, s, frac, kind, cb, examMode, help){
+  /* Paolo 2026-12-12: in practice, show the Italian (megaphone, microphone) BEFORE typing; the typing screen then shows only the English */
+  if (help === true) {
+    app.innerHTML = '<div class="top"><span class="pill">' + esc(kind) + '</span><button class="ghost" id="back">Stop</button></div>' +
+      '<div class="bar"><i style="width:' + Math.round(frac * 100) + '%"></i></div>' +
+      '<div class="panel">' + me(id) + '<div class="helpit nswrap"><div class="nsrow"><span class="pair"><span class="flagp">' + FLAG_EN + '</span><span class="en">' + esc(s.en) + '</span><button type="button" class="say" id="hsay" aria-label="Listen" title="Listen">' + MEGA + '</button></span>' +
+      '<span class="arr" aria-hidden="true">&rarr;</span><span class="pair"><span class="flagp">' + FLAG_IT + '</span><span class="it">' + esc(tf(s.it)) + '</span>' + micBtn() + '</span></div></div>' + (SR ? '<div id="micfb" class="micfb"></div>' : '') +
+      '<div class="row" style="margin-top:18px"><button class="go" id="ok">Got it!</button></div></div>';
+    $('#back').onclick = () => menu(id);
+    $('#hsay').onclick = () => speak(s.it); wireMic(s); if (canSpeak()) speak(s.it);
+    $('#ok').onclick = () => { ssCancel(); ask(id, s, frac, kind, cb, examMode, 'typed'); };
+    return;
+  }
   app.innerHTML = '<div class="top"><span class="pill">' + esc(kind) + '</span><button class="ghost" id="back">Stop</button></div>' +
     '<div class="bar"><i style="width:' + Math.round(frac * 100) + '%"></i></div>' +
-    '<div class="panel">' + me(id) + (help
-      ? '<div class="helpit nswrap"><div class="nsrow"><span class="pair"><span class="flagp">' + FLAG_EN + '</span><span class="en">' + esc(s.en) + '</span><button type="button" class="say" id="hsay" aria-label="Listen" title="Listen">' + MEGA + '</button></span>' +
-        '<span class="arr" aria-hidden="true">&rarr;</span><span class="pair"><span class="flagp">' + FLAG_IT + '</span><span class="it">' + esc(tf(s.it)) + '</span>' + micBtn() + '</span></div></div>' + (SR ? '<div id="micfb" class="micfb"></div>' : '')
-      : '<div class="en">' + esc(s.en) + '</div>') +
+    '<div class="panel">' + me(id) + '<div class="en">' + esc(s.en) + '</div>' +
     (help ? '' : '<p class="ask">Come si dice in italiano?</p>') + /* Paolo 2026-12-12: no Now write it in Italian line */
     '<form id="f" autocomplete="off"><input type="text" id="in" autocapitalize="sentences" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Your Italian sentence">' +
     '<div id="fb"></div><button class="go" id="chk">Check</button></form></div>';
   const inp = $('#in'); inp.focus();
   accents(inp);
   $('#back').onclick = () => menu(id);
-  if (help) { $('#hsay').onclick = () => speak(s.it); wireMic(s); if (canSpeak()) speak(s.it); }
   let answered = false;
   $('#f').onsubmit = e => {
     e.preventDefault();
@@ -1076,9 +1090,9 @@ function ask(id, s, frac, kind, cb, examMode, help){
     if (examMode) return cb(right);
     inp.readOnly = true; inp.classList.add(right ? 'ok' : 'bad'); chime(right);
     if (res === 'right') { confetti(); $('#fb').innerHTML = '<div class="fb good pop"><b>' + cheer(id) + '</b><div class="it">' + esc(tf(s.it)) + '</div></div>'; }
-    else if (right) { const d = diff(inp.value, tf(s.it)); $('#fb').innerHTML = '<div class="fb good pop"><b>' + cheer(id) + '</b><div class="small" style="margin:4px 0">Counted as right. Watch the spelling of the red words:</div><div class="it">' + d.target + '</div></div>'; }
-    else { $('#conf').innerHTML = ''; const d = diff(inp.value, tf(s.it)); $('#fb').innerHTML = '<div class="fb bad"><b>Not quite!</b><div class="typed small" style="margin:6px 0">You wrote: ' + d.typed + '</div><div class="it">' + d.target + '</div></div>'; }
-    if (right && !help) { /* listen and repeat on the same screen (Q15, Q33), optional; with help they are already above */
+    else if (right) { const d = diff(inp.value, tf(s.it)); $('#fb').innerHTML = '<div class="fb good pop"><b>' + cheer(id) + '</b><div class="small" style="margin:4px 0">Counted as right. Watch the spelling of the red words:</div>' + cmp(d) + '</div>'; }
+    else { $('#conf').innerHTML = ''; const d = diff(inp.value, tf(s.it)); $('#fb').innerHTML = '<div class="fb bad"><b>Not quite!</b>' + cmp(d) + '</div>'; }
+    if (right) { /* listen and repeat on the same screen (Q15, Q33), optional */
       const voice = canSpeak();
       $('#fb').firstChild.insertAdjacentHTML('beforeend', (voice || SR ? '<div class="reprow" style="margin-top:10px">' + (voice ? '<button type="button" class="say" id="say" aria-label="Listen" title="Listen">' + MEGA + '</button>' : '') + (SR ? micBtn() + '<div id="micfb" class="micfb"></div>' : '') + '</div>' : ''));
       if (voice) { $('#say').onclick = () => speak(s.it); speak(s.it); }
@@ -1111,7 +1125,7 @@ function retype(id, s, done){
       e.preventDefault();
       if (!inp.value.trim()) return;
       if (isRight(inp.value, s)) { n++; chime(true); if (n >= need) return done(); draw(); }
-      else { chime(false); inp.classList.add('bad'); const d = diff(inp.value, tf(s.it)); $('#fb').innerHTML = '<div class="fb bad typed">Almost! Check the red words: <div class="it">' + d.target + '</div></div>'; inp.select(); }
+      else { chime(false); inp.classList.add('bad'); const d = diff(inp.value, tf(s.it)); $('#fb').innerHTML = '<div class="fb bad"><b>Almost! Check the red words:</b>' + cmp(d) + '</div>'; inp.select(); }
     };
   };
   draw();
