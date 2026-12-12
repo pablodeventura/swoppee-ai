@@ -256,6 +256,10 @@ main > .top:has(.hi){flex-wrap:nowrap;align-items:flex-start}main > .top:has(.hi
 @media (max-width:520px){.steps:has(.rd){grid-template-columns:1fr;row-gap:8px;padding-right:0}.steps:has(.rd) > .stp{padding-top:0}.steps:has(.rd) > .reprow{margin-bottom:8px}
   .frow.rd{flex-direction:column;align-items:flex-start;gap:6px;padding-right:56px}.frow.rd .arr{transform:rotate(90deg);margin-left:10px}}
 .donebar{max-width:420px;margin:14px auto 4px;text-align:left}.donebar .mlab{font-family:Fredoka,sans-serif;font-weight:700;color:var(--ink)}.donebar .sbar .bar{max-width:none;height:28px}.closer{margin:6px 0 0;font-weight:800;color:var(--ink)}
+.nswrap{container-type:inline-size}
+.nsrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px 14px;padding-right:58px}.nsrow .pair{display:contents}.nsrow .en,.nsrow .it{display:block;margin:0}.nsrow .arr{grid-column:1/-1;justify-self:start;margin-left:12px;line-height:1;transform:rotate(90deg)}
+@container (min-width:860px){.nsrow{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:16px}.nsrow .pair{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px}.nsrow .arr{grid-column:auto;transform:none}}
+.helpit{margin:0 0 8px}
 </style>
 </head>
 <body>
@@ -688,7 +692,7 @@ function dotState(p, d, t){
 }
 /* Updates: phones and tablets keep pages open for days, so check for a newer version when the app comes back into view
    and reload it on the home screen only (never in the middle of a practice or exam). */
-const BUILD = '20261212013631';
+const BUILD = '20261212154316';
 let newer = false;
 async function checkUpdate(){
   if (!/^https?:/.test(location.protocol) || newer) return;
@@ -888,8 +892,8 @@ function nextDay(id){
     $('#ok').onclick = () => menu(id);
     if ($('#nday')) $('#nday').onclick = () => nextDay(id);
   };
-  const sentences = then => k < 0 ? then() : intro(id, [wk[k]], () => drill(id, shuffle(wk.slice(0, k + 1)), k + 1, then), true);
-  askAhead(id, qs.slice(0, 1), () => sentences(() => askAhead(id, qs.slice(1), done, 1, qs.length)), 0, qs.length);
+  let qi = 0; const mx = {left: () => qs.length - qi, ask: then => { const qq = qs[qi++]; askAhead(id, [qq], then, qi - 1, qs.length); }};
+  if (k < 0) drill(id, [], 0, done, mx); else intro(id, [wk[k]], () => drill(id, shuffle(wk.slice(0, k + 1)), k + 1, done, mx), true);
 }
 function ahead(id){
   const l = learner(id), p = prog(id), k = aheadNext(l, p);
@@ -912,12 +916,10 @@ function intro(id, queue, done, early){
   if (!queue.length) return done();
   const i = queue[0], s = l.sentences[i];
   app.innerHTML = '<div class="top"><h2>New sentence!</h2><button class="ghost" id="back">Stop</button></div>' +
-    '<div class="panel">' + me(id) + '<div class="steps">' +
-    /* Paolo 2026-12-12: two lines. 1) Read: English, arrow, Italian. 2) Listen, arrow, Repeat. Then Got it! with no number. */
-    '<span class="stp">1) Read</span><div class="frow rd"><span class="pair"><span class="flagp">' + FLAG_EN + '</span><span class="en">' + esc(s.en) + '</span></span><span class="arr" aria-hidden="true">&rarr;</span><span class="pair"><span class="flagp">' + FLAG_IT + '</span><span class="it">' + esc(tf(s.it)) + '</span></span></div>' +
-    '<span class="stp">2) Listen</span><div class="reprow"><button class="say" id="say" aria-label="Listen" title="Listen">' + MEGA + '</button>' +
-    (SR ? '<span class="arr" aria-hidden="true">&rarr;</span><span class="stp2">Repeat</span>' + micBtn() + '<div id="micfb" class="micfb"></div>' : '') + '</div>' +
-    '</div><div class="row" style="margin-top:18px"><button class="go" id="ok">Got it!</button></div></div>';
+    /* Paolo 2026-12-12 (later): no step labels. One line: English with the megaphone, arrow, Italian with the microphone. Then Got it! */
+    '<div class="panel">' + me(id) + '<div class="nswrap"><div class="nsrow"><span class="pair"><span class="flagp">' + FLAG_EN + '</span><span class="en">' + esc(s.en) + '</span><button class="say" id="say" aria-label="Listen" title="Listen">' + MEGA + '</button></span>' +
+    '<span class="arr" aria-hidden="true">&rarr;</span><span class="pair"><span class="flagp">' + FLAG_IT + '</span><span class="it">' + esc(tf(s.it)) + '</span>' + micBtn() + '</span></div></div>' + (SR ? '<div id="micfb" class="micfb"></div>' : '') +
+    '<div class="row" style="margin-top:18px"><button class="go" id="ok">Got it!</button></div></div>';
   $('#back').onclick = () => menu(id);
   $('#say').onclick = () => speak(s.it); wireMic(s);
   $('#ok').onclick = () => { if (!early) p.introduced = Math.max(p.introduced, weekIdx(l, p.week).indexOf(i) + 1); intro(id, queue.slice(1), done, early); };
@@ -934,26 +936,34 @@ function practice(id, mix){
 function passportYes(id){
   const l = learner(id), p = prog(id), t = today();
   const sentences = practiceSet(l, p).length > 0;
-  if (qPending(p) && qDoneCount(p) === 0) return quizDaily(id);
+  /* Paolo 2026-12-12: one sequence that mixes sentence and Italy questions at random (replaces: first Italy question before the sentences) */
   if (sentences) return practice(id, true);
   if (qPending(p)) return quizDaily(id);
   menu(id);
 }
 
+/* today's Italy questions still to answer */
+const qLeft = p => { const e = qprog(p).days[today()]; if (e && !e.plan) return 0; const ans = (e && e.ans) || {}; return qPlanIds(p).filter(k => qById(k) && !(k in ans)).length; };
+const mixRnd = () => window.__UNA_TEST && window.__UNA_RND ? window.__UNA_RND() : Math.random(); /* tests can fix the order */
+const dailyMix = id => ({left: () => qLeft(prog(id)), ask: then => quizDaily(id, then, 'Italy question')});
+/* mix: true = today's Italy questions, or {left(), ask(then)}; each next question is an Italy question with probability (Italy questions left) / (all questions left).
+   Practice with a mix (the daily practice and the next day) shows the Italian sentence and its sound on every sentence question (Paolo 2026-12-12). */
 function drill(id, queue, total, onFinish, mix){
   inRun(id);
-  const l = learner(id), p = prog(id);
-  let firstTry = 0, mistakes = 0, n = 0; const missed = new Set(), mixed = new Set();
+  const l = learner(id), p = prog(id), mx = mix === true ? dailyMix(id) : mix || null;
+  const all = total + (mx ? mx.left() : 0); let pos = 0;
+  let firstTry = 0, mistakes = 0, n = 0; const missed = new Set();
   const step = () => {
-    if (!queue.length) { if (mix && qPending(p)) return quizDaily(id, step); return onFinish ? onFinish() : finishPractice(id, total, mistakes, (total - missed.size) / total); }
-    if (mix && n > 0 && !mixed.has(n) && qPending(p)) { mixed.add(n); return quizDaily(id, step); }
-    n++;
-    ask(id, l.sentences[queue[0]], (total - queue.length) / total, 'Practice', (right, res) => {
+    const ql = mx ? mx.left() : 0;
+    if (ql && (!queue.length || mixRnd() < ql / (ql + queue.length))) { pos++; return mx.ask(step); }
+    if (!queue.length) return onFinish ? onFinish() : finishPractice(id, total, mistakes, total ? (total - missed.size) / total : 1);
+    n++; pos++;
+    ask(id, l.sentences[queue[0]], Math.min(1, (pos - 1) / Math.max(1, all)), 'Practice', (right, res) => {
       if (res === 'close') missed.add(queue[0]); /* only reachable if slips are forgiven again (Q32 c sets none) */
       const i = queue.shift();
       if (right) { firstTry++; step(); } /* Paolo 2026-12-11: no second screen with the same sentence after a right answer; listen and repeat sit on the answer screen */
       else { mistakes++; missed.add(i); retype(id, l.sentences[i], () => { queue.push(i); step(); }); }
-    });
+    }, false, !!mx);
   };
   step();
 }
@@ -1042,10 +1052,14 @@ function repeatAloud(id, s, done){
   $('#ok').onclick = () => { ssCancel(); done(); };
 }
 
-function ask(id, s, frac, kind, cb, examMode){
+function ask(id, s, frac, kind, cb, examMode, help){
   app.innerHTML = '<div class="top"><span class="pill">' + esc(kind) + '</span><button class="ghost" id="back">Stop</button></div>' +
     '<div class="bar"><i style="width:' + Math.round(frac * 100) + '%"></i></div>' +
-    '<div class="panel">' + me(id) + '<div class="en">' + esc(s.en) + '</div><p class="ask">Come si dice in italiano?</p>' +
+    '<div class="panel">' + me(id) + (help
+      ? '<div class="helpit nswrap"><div class="nsrow"><span class="pair"><span class="flagp">' + FLAG_EN + '</span><span class="en">' + esc(s.en) + '</span><button type="button" class="say" id="hsay" aria-label="Listen" title="Listen">' + MEGA + '</button></span>' +
+        '<span class="arr" aria-hidden="true">&rarr;</span><span class="pair"><span class="flagp">' + FLAG_IT + '</span><span class="it">' + esc(tf(s.it)) + '</span>' + micBtn() + '</span></div></div>' + (SR ? '<div id="micfb" class="micfb"></div>' : '')
+      : '<div class="en">' + esc(s.en) + '</div>') +
+    '<p class="ask">' + (help ? 'Now write it in Italian' : 'Come si dice in italiano?') + '</p>' +
     '<form id="f" autocomplete="off"><input type="text" id="in" autocapitalize="sentences" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Your Italian sentence">' +
     '<div class="acc"><button type="button" data-c="&#39;" aria-label="Type an apostrophe">&#39;</button></div>' +
     '<p class="tip">Accent? Type <b>&#39;</b> after the letter, like <b>tutu&#39;</b></p>' +
@@ -1053,6 +1067,7 @@ function ask(id, s, frac, kind, cb, examMode){
   const inp = $('#in'); inp.focus();
   accents(inp);
   $('#back').onclick = () => menu(id);
+  if (help) { $('#hsay').onclick = () => speak(s.it); wireMic(s); if (canSpeak()) speak(s.it); }
   let answered = false;
   $('#f').onsubmit = e => {
     e.preventDefault();
@@ -1065,7 +1080,7 @@ function ask(id, s, frac, kind, cb, examMode){
     if (res === 'right') { confetti(); $('#fb').innerHTML = '<div class="fb good pop"><b>' + cheer(id) + '</b><div class="it">' + esc(tf(s.it)) + '</div></div>'; }
     else if (right) { const d = diff(inp.value, tf(s.it)); $('#fb').innerHTML = '<div class="fb good pop"><b>' + cheer(id) + '</b><div class="small" style="margin:4px 0">Counted as right. Watch the spelling of the red words:</div><div class="it">' + d.target + '</div></div>'; }
     else { $('#conf').innerHTML = ''; const d = diff(inp.value, tf(s.it)); $('#fb').innerHTML = '<div class="fb bad"><b>Not quite!</b><div class="typed small" style="margin:6px 0">You wrote: ' + d.typed + '</div><div class="it">' + d.target + '</div></div>'; }
-    if (right) { /* listen and repeat on the same screen (Q15, Q33), optional */
+    if (right && !help) { /* listen and repeat on the same screen (Q15, Q33), optional; with help they are already above */
       const voice = canSpeak();
       $('#fb').firstChild.insertAdjacentHTML('beforeend', (voice || SR ? '<div class="reprow" style="margin-top:10px">' + (voice ? '<button type="button" class="say" id="say" aria-label="Listen" title="Listen">' + MEGA + '</button>' : '') + (SR ? micBtn() + '<div id="micfb" class="micfb"></div>' : '') + '</div>' : ''));
       if (voice) { $('#say').onclick = () => speak(s.it); speak(s.it); }
@@ -1185,7 +1200,7 @@ function factCard(itemId){
   return '<div class="fact"><img src="' + esc(qimg(itemId)) + '" alt="' + esc(it.en) + '"><div class="nmrow"><div class="it">' + esc(tf(it.it)) + '</div><button class="say" id="say" aria-label="Listen" title="Listen">' + MEGA + '</button></div><span class="small">' + esc(it.en) + '</span>' +
     '<p class="fx">' + esc(it.fact) + '</p></div>';
 }
-/* Q41 a (Paolo 2026-12-11): a wrong quiz answer gets our own drawn Moai saying "Dum dum!" in the device voice, deep and slow.
+/* Q41 a (Paolo 2026-12-11): a wrong quiz answer gets our own drawn Moai saying "Gum gum!" in the device voice (Paolo 2026-12-12: was Dum dum), deep and slow.
    A nod to the film only: no film images, clips or voices. */
 const MOAI = '<svg class="moai" viewBox="0 0 80 110" aria-hidden="true"><path d="M18 30q0-26 22-27q22 1 22 27v52q0 6-6 8H24q-6-2-6-8z" fill="#8d8478" stroke="#4f4840" stroke-width="3"/><path d="M14 34h52" stroke="#4f4840" stroke-width="6" stroke-linecap="round"/><path d="M24 42h11M45 42h11" stroke="#3a342e" stroke-width="5" stroke-linecap="round"/><path d="M40 36q-4 18-7 28q7 4 14 0q-3-10-7-28z" fill="#a39a8d" stroke="#4f4840" stroke-width="2.5"/><rect class="jaw" x="29" y="72" width="22" height="6" rx="3" fill="#3a342e"/><path d="M12 92h56v14H12z" fill="#6f675d" stroke="#4f4840" stroke-width="3"/><path d="M13 40v24M67 40v24" stroke="#4f4840" stroke-width="4" stroke-linecap="round"/></svg>';
 function moaiVoice(){ try { const vs = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang));
@@ -1205,20 +1220,20 @@ function speakFact(itemId){
     ssSpeak(a); ssSpeak(b); } catch(e){}
 }
 function dumDum(el){
-  if (el) { el.className = 'qmsg no moaimsg'; el.innerHTML = MOAI + '<span class="bubble">Dum dum!</span><span class="mtxt">The green one is right. It will come back another day!</span>'; }
-  try { const u = new SpeechSynthesisUtterance('Dum dum!'); u.lang = 'en-US'; const v = moaiVoice(); if (v) u.voice = v; u.pitch = 0.1; u.rate = 0.55; ssCancel(); ssSpeak(u); } catch(e){}
+  if (el) { el.className = 'qmsg no moaimsg'; el.innerHTML = MOAI + '<span class="bubble">Gum gum!</span><span class="mtxt">The green one is right. It will come back another day!</span>'; }
+  try { const u = new SpeechSynthesisUtterance('Gum gum!'); u.lang = 'en-US'; const v = moaiVoice(); if (v) u.voice = v; u.pitch = 0.1; u.rate = 0.55; ssCancel(); ssSpeak(u); } catch(e){}
 }
 /* Quiz is for fun, not drill (Paolo 2026-12-11): one try per question. A wrong tap shows the right answer in green and the fact card,
    and the question comes back on a later day (q.again = {question id: date it is due again}). Answered, right or wrong, counts for the day (Q40 b). */
 const tomorrow = () => { const d = parse(today()); d.setDate(d.getDate() + 1); return iso(d); };
 function qMark(q, qid, right){ q.again = q.again || {}; if (right) delete q.again[qid]; else q.again[qid] = tomorrow(); }
 /* today's next Italy question. then = where to go after it (inside the sentences); without it, Next goes to the sentences or the next question */
-function quizDaily(id, then){
+function quizDaily(id, then, label){
   inRun(id);
   const l = learner(id), p = prog(id), qq = qPending(p);
   if (!qq) return then ? then() : menu(id);
   const t = today(), k = qDoneCount(p) + 1, n = qPlanIds(p).length;
-  quizAsk(id, qq, qq.form, 'Italy question ' + k + ' of ' + n, (right, btn) => {
+  quizAsk(id, qq, qq.form, label || 'Italy question ' + k + ' of ' + n, (right, btn) => {
     if (!right) { chime(false); btn.classList.add('qwrong'); app.querySelector('.qa[data-o="' + qq.item + '"]').classList.add('qright'); dumDum($('#qmsg')); }
     else { btn.classList.add('qright'); chime(true); }
     const was = dayDone(p, t), before = monthPct(p);
