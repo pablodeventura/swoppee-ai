@@ -246,6 +246,15 @@ main > .top:has(.hi){flex-wrap:nowrap;align-items:flex-start}main > .top:has(.hi
 .say{background:var(--green);color:#fff;box-shadow:0 4px 0 color-mix(in srgb,var(--green) 60%,#000);min-height:48px;min-width:60px;border-radius:14px}
 .say:active{transform:translateY(3px);box-shadow:0 1px 0 color-mix(in srgb,var(--green) 60%,#000)}
 .say.mic.on{background:var(--red);box-shadow:0 4px 0 color-mix(in srgb,var(--red) 60%,#000)}
+.frow.rd{flex-wrap:wrap;gap:10px 16px}.frow.rd .pair{display:inline-flex;align-items:center;gap:12px;min-width:0}.frow.rd .en,.frow.rd .it{display:block;margin:0}
+.arr{font-family:Fredoka,sans-serif;font-weight:700;font-size:30px;color:color-mix(in srgb,var(--soft) 70%,transparent);line-height:1}
+.stp2{font-family:Fredoka,sans-serif;font-weight:700;font-size:19px;color:var(--soft)}.reprow .micfb{flex-basis:100%}
+@media (max-width:520px){.arr{font-size:22px}.stp2{font-size:14px}}
+.frow.rd .en,.frow.rd .it{font-size:clamp(22px,2.3vw,30px)}.arr{flex:none}
+@media (min-width:521px){.frow.rd{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:14px}.frow.rd .pair{align-items:center}}
+.steps:has(.rd){align-items:start;row-gap:30px}.steps:has(.rd) > .stp{padding-top:8px}.steps:has(.rd) > .stp::after{display:none}
+@media (max-width:520px){.steps:has(.rd){grid-template-columns:1fr;row-gap:8px;padding-right:0}.steps:has(.rd) > .stp{padding-top:0}.steps:has(.rd) > .reprow{margin-bottom:8px}
+  .frow.rd{flex-direction:column;align-items:flex-start;gap:6px;padding-right:56px}.frow.rd .arr{transform:rotate(90deg);margin-left:10px}}
 </style>
 </head>
 <body>
@@ -657,7 +666,7 @@ function dotState(p, d, t){
 }
 /* Updates: phones and tablets keep pages open for days, so check for a newer version when the app comes back into view
    and reload it on the home screen only (never in the middle of a practice or exam). */
-const BUILD = '20261212005541';
+const BUILD = '20261212010200';
 let newer = false;
 async function checkUpdate(){
   if (!/^https?:/.test(location.protocol) || newer) return;
@@ -860,10 +869,10 @@ function intro(id, queue, done, early){
   const i = queue[0], s = l.sentences[i];
   app.innerHTML = '<div class="top"><h2>New sentence!</h2><button class="ghost" id="back">Stop</button></div>' +
     '<div class="panel">' + me(id) + '<div class="steps">' +
-    '<span class="stp">1) Read</span><div class="frow"><span class="flagp">' + FLAG_EN + '</span><div class="en">' + esc(s.en) + '</div></div>' +
-    '<span class="stp">2) Memorize</span><div class="frow"><span class="flagp">' + FLAG_IT + '</span><div class="it">' + esc(tf(s.it)) + '</div></div>' +
-    '<span class="stp">3) Listen</span><div><button class="say" id="say" aria-label="Listen" title="Listen">' + MEGA + '</button></div>' +
-    (SR ? '<span class="stp">4) Repeat</span><div class="reprow">' + micBtn() + '<div id="micfb" class="micfb"></div></div>' : '') +
+    /* Paolo 2026-12-12: two lines. 1) Read: English, arrow, Italian. 2) Listen, arrow, Repeat. Then Got it! with no number. */
+    '<span class="stp">1) Read</span><div class="frow rd"><span class="pair"><span class="flagp">' + FLAG_EN + '</span><span class="en">' + esc(s.en) + '</span></span><span class="arr" aria-hidden="true">&rarr;</span><span class="pair"><span class="flagp">' + FLAG_IT + '</span><span class="it">' + esc(tf(s.it)) + '</span></span></div>' +
+    '<span class="stp">2) Listen</span><div class="reprow"><button class="say" id="say" aria-label="Listen" title="Listen">' + MEGA + '</button>' +
+    (SR ? '<span class="arr" aria-hidden="true">&rarr;</span><span class="stp2">Repeat</span>' + micBtn() + '<div id="micfb" class="micfb"></div>' : '') + '</div>' +
     '</div><div class="row" style="margin-top:18px"><button class="go" id="ok">Got it!</button></div></div>';
   $('#back').onclick = () => menu(id);
   $('#say').onclick = () => speak(s.it); wireMic(s);
@@ -1056,7 +1065,7 @@ async function finishPractice(id, total, mistakes, score){
   const p = prog(id), t = today(), first = !dayDone(p, t);
   p.days[t] = true; p.dayScore = p.dayScore || {}; p.dayScore[t] = Math.max(p.dayScore[t] ?? 0, score ?? 1); p.updated = Date.now();
   const quizNext = !quizOk(p, t);
-  app.innerHTML = '<div class="panel" style="text-align:center">' + STAR + '<h2>' + (quizNext ? 'Now the Italy questions!' : first ? 'Today is done! You are one day closer to your weekly STELLA' : 'Practice done!') + '</h2><p class="sub">' + total + ' sentence' + (total > 1 ? 's' : '') + ' written perfectly' + (mistakes ? ', after ' + mistakes + ' retry' + (mistakes > 1 ? 's' : '') : ' on the first try') + '.</p><div class="row" style="justify-content:center;margin-top:16px">' + (quizNext ? '<button class="go" id="qnext">Go</button><button class="ghost" id="ok">Back</button>' : '<button class="go" id="ok">Back</button>') + '</div></div>';
+  app.innerHTML = '<div class="panel pdone" style="text-align:center">' + STAR + '<h2>' + (quizNext ? 'Now the Italy questions!' : first ? 'Today is done! You are one day closer to your weekly STELLA' : 'Practice done!') + '</h2><div class="row" style="justify-content:center;margin-top:16px">' + (quizNext ? '<button class="go" id="qnext">Go</button><button class="ghost" id="ok">Back</button>' : '<button class="go" id="ok">Back</button>') + '</div></div>';
   confetti(); chime(true);
   $('#ok').onclick = () => menu(id);
   if ($('#qnext')) $('#qnext').onclick = () => quizDaily(id);
