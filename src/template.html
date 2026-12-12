@@ -707,7 +707,9 @@ const MODULES = [null,
 const LUPA = '<svg class="rm" viewBox="0 0 40 40" role="img" aria-label="Lupa di Roma"><circle cx="20" cy="20" r="19" fill="#8e1f2f" stroke="#f0bc42" stroke-width="2"/><path d="M8 25c2-1 3-4 5-5 3-1 9-1 12-2 2-1 3-4 5-4l2 1-1 2 2 1-3 2c-1 2-1 4-2 6v5h-2l-1-5h-7l-2 5h-2l1-5c-2 0-3 1-4 1z" fill="#f0bc42"/><circle cx="17" cy="27" r="1.6" fill="#f0bc42"/><circle cx="21" cy="27" r="1.6" fill="#f0bc42"/></svg>';
 const SPQR = '<svg class="rm" viewBox="0 0 40 40" role="img" aria-label="Bandiera di Roma"><path d="M5 4h30v17c0 9-7 14-15 16C12 35 5 30 5 21z" fill="#8e1f2f"/><path d="M5 4h15v33C12 35 5 30 5 21z" fill="#f0bc42"/><text x="20" y="24" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="9" fill="#fff" stroke="#5a1220" stroke-width=".6" paint-order="stroke">SPQR</text></svg>';
 const modName = n => MODULES[n] ? MODULES[n].it : 'Modulo ' + n;
-const modMark = n => MODULES[n] && MODULES[n].roman ? '<span class="rms">' + LUPA + SPQR + '</span>' : '';
+/* Paolo 2026-12-12: module names (and their Roman markers) parked, not shown anywhere; data kept. Decision due about Dec 18. */
+const SHOW_MODNAMES = false;
+const modMark = n => SHOW_MODNAMES && MODULES[n] && MODULES[n].roman ? '<span class="rms">' + LUPA + SPQR + '</span>' : '';
 const moduleNo = p => Math.floor(((p ? p.week : 1) - 1) / WPM()) + 1;
 function monthStart(p){
   const first = p.week - ((p.week - 1) % WPM());
@@ -752,8 +754,8 @@ function menu(id){
      that starts the one exercise: today's quiz question, then the sentences with quiz review questions in between.
      Tapping a week box shows its options; tapping a day shows that day's quiz question and sentence (looking only, never counted). */
   const qp = qprog(p), qq = qPlanIds(p).length ? qToday(p) || qById(qPlanIds(p)[0]) : null, qtest = qq && qTestReady(p), wk = calWeek();
-  const mn = moduleNo(p), mtxt = MODULES[mn] ? MODULES[mn].it : '', mend = /[!?.]$/.test(mtxt) ? '' : '!';
-  app.innerHTML = '<div class="top"><div><h1 class="hi"><span>Ciao ' + esc(l.name) + '!' + (mtxt ? ' <button class="modbtn" id="modb" aria-label="Show English">' + esc(mtxt + mend) + '</button>' : '') + modMark(mn) + '</span>' + me(id).replace('class="me"', 'class="me inh"') + '</h1>' + (MODULES[mn] ? '<p class="qen modeng" id="moden" hidden>' + esc(MODULES[mn].en) + '</p>' : '') + (p.mode === 'week' ? '' : '<p class="sub">' + esc(label) + '</p>') + '</div><button class="ghost" id="back">Home</button></div>' +
+  const mn = moduleNo(p), mtxt = SHOW_MODNAMES && MODULES[mn] ? MODULES[mn].it : '', mend = /[!?.]$/.test(mtxt) ? '' : '!';
+  app.innerHTML = '<div class="top"><div><h1 class="hi"><span>Ciao ' + esc(l.name) + '!' + (mtxt ? ' <button class="modbtn" id="modb" aria-label="Show English">' + esc(mtxt + mend) + '</button>' : '') + modMark(mn) + '</span>' + me(id).replace('class="me"', 'class="me inh"') + '</h1>' + (mtxt ? '<p class="qen modeng" id="moden" hidden>' + esc(MODULES[mn].en) + '</p>' : '') + (p.mode === 'week' ? '' : '<p class="sub">' + esc(label) + '</p>') + '</div><button class="ghost" id="back">Home</button></div>' +
     weekMap(l, p) +
     '<div class="ldays dots" aria-label="This week">' + wk.map((d, i) => { const st = dotState(p, d, t); return '<button type="button" class="day" data-k="' + (i + 1) + '"><span class="dot ' + st + (d === t ? ' today' : '') + '" title="' + d + '">' + 'SSMTWTF'[i] + '</span><span class="lab">' + (DOTLAB[st] || '') + '</span></button>'; }).join('') + '</div>' +
     (sentLocked(p) ? '<p class="lockmsg">&#128274; Week ' + p.week + ' opens when you pass the Italy quiz test. Until then you practise last week\'s sentences.</p>' : quizLocked(p) ? '<p class="lockmsg">&#128274; New Italy questions open when you pass the sentence exam.</p>' : '') +
