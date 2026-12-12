@@ -692,7 +692,7 @@ function dotState(p, d, t){
 }
 /* Updates: phones and tablets keep pages open for days, so check for a newer version when the app comes back into view
    and reload it on the home screen only (never in the middle of a practice or exam). */
-const BUILD = '20261212154316';
+const BUILD = '20261212155732';
 let newer = false;
 async function checkUpdate(){
   if (!/^https?:/.test(location.protocol) || newer) return;
@@ -1030,7 +1030,7 @@ function wireMic(s){
       fb.className = 'micfb ' + (ok ? 'ok' : 'no');
       if (ok) { fb.innerHTML = '&#10003; Bravo! Perfect'; return; }
       const d = voiceDiff(heard[0] || '', s);
-      fb.innerHTML = 'Riprova, ho sentito: <i class="heard"></i><span class="right">La frase invece è: ' + d.words.map((w, i) => d.bad[i] ? '<b class="miss">' + esc(w) + '</b>' : esc(w)).join(' ') + '</span>';
+      fb.innerHTML = 'Riprova, ho sentito: <i class="heard"></i><span class="right">' + tf('La frase invece è') + ': ' + d.words.map((w, i) => d.bad[i] ? '<b class="miss">' + esc(tf(w)) + '</b>' : esc(tf(w))).join(' ') + '</span>';
       playBack(heard[0] || '', fb.querySelector('.heard'), 'Riprova, ho sentito:', tts ? () => speak('La frase invece è: ' + d.words.join(' ')) : () => speakStressed(d)); };
     r.onerror = e => { fb.className = 'micfb no'; fb.textContent = e.error === 'not-allowed' || e.error === 'service-not-allowed' ? 'The microphone is off. Ask a grown-up to allow it.' : 'I did not hear you. Try again.'; };
     r.onend = () => { b.classList.remove('on'); if (fb.textContent === 'Listening...') { fb.className = 'micfb no'; fb.textContent = 'I did not hear you. Try again.'; } };
@@ -1059,10 +1059,8 @@ function ask(id, s, frac, kind, cb, examMode, help){
       ? '<div class="helpit nswrap"><div class="nsrow"><span class="pair"><span class="flagp">' + FLAG_EN + '</span><span class="en">' + esc(s.en) + '</span><button type="button" class="say" id="hsay" aria-label="Listen" title="Listen">' + MEGA + '</button></span>' +
         '<span class="arr" aria-hidden="true">&rarr;</span><span class="pair"><span class="flagp">' + FLAG_IT + '</span><span class="it">' + esc(tf(s.it)) + '</span>' + micBtn() + '</span></div></div>' + (SR ? '<div id="micfb" class="micfb"></div>' : '')
       : '<div class="en">' + esc(s.en) + '</div>') +
-    '<p class="ask">' + (help ? 'Now write it in Italian' : 'Come si dice in italiano?') + '</p>' +
+    (help ? '' : '<p class="ask">Come si dice in italiano?</p>') + /* Paolo 2026-12-12: no Now write it in Italian line */
     '<form id="f" autocomplete="off"><input type="text" id="in" autocapitalize="sentences" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Your Italian sentence">' +
-    '<div class="acc"><button type="button" data-c="&#39;" aria-label="Type an apostrophe">&#39;</button></div>' +
-    '<p class="tip">Accent? Type <b>&#39;</b> after the letter, like <b>tutu&#39;</b></p>' +
     '<div id="fb"></div><button class="go" id="chk">Check</button></form></div>';
   const inp = $('#in'); inp.focus();
   accents(inp);
@@ -1105,8 +1103,7 @@ function retype(id, s, done){
       '<div class="panel">' + me(id) + '<span class="small">' + esc(s.en) + '</span><div class="it" style="margin:10px 0 6px">' + esc(tf(s.it)) + '</div><button class="say" id="say" aria-label="Listen" title="Listen">' + MEGA + '</button>' +
       '<div class="times">' + [...Array(need)].map((_, k) => '<span class="' + (k < n ? 'on' : '') + '">' + (k + 1) + '</span>').join('') + '</div>' +
       '<form id="f" autocomplete="off"><input type="text" id="in" autocapitalize="sentences" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Copy the Italian sentence">' +
-      '<div class="acc"><button type="button" data-c="&#39;" aria-label="Type an apostrophe">&#39;</button></div>' +
-      '<div id="fb"></div><button class="go" id="chk">Check</button></form></div>';
+        '<div id="fb"></div><button class="go" id="chk">Check</button></form></div>';
     const inp = $('#in'); inp.focus(); accents(inp);
     $('#back').onclick = () => menu(id);
     $('#say').onclick = () => speak(s.it);
