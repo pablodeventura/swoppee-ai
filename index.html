@@ -255,6 +255,7 @@ main > .top:has(.hi){flex-wrap:nowrap;align-items:flex-start}main > .top:has(.hi
 .steps:has(.rd){align-items:start;row-gap:30px}.steps:has(.rd) > .stp{padding-top:8px}.steps:has(.rd) > .stp::after{display:none}
 @media (max-width:520px){.steps:has(.rd){grid-template-columns:1fr;row-gap:8px;padding-right:0}.steps:has(.rd) > .stp{padding-top:0}.steps:has(.rd) > .reprow{margin-bottom:8px}
   .frow.rd{flex-direction:column;align-items:flex-start;gap:6px;padding-right:56px}.frow.rd .arr{transform:rotate(90deg);margin-left:10px}}
+.donebar{max-width:420px;margin:14px auto 4px;text-align:left}.donebar .mlab{font-family:Fredoka,sans-serif;font-weight:700;color:var(--ink)}.donebar .sbar .bar{max-width:none;height:28px}.closer{margin:6px 0 0;font-weight:800;color:var(--ink)}
 </style>
 </head>
 <body>
@@ -666,7 +667,7 @@ function dotState(p, d, t){
 }
 /* Updates: phones and tablets keep pages open for days, so check for a newer version when the app comes back into view
    and reload it on the home screen only (never in the middle of a practice or exam). */
-const BUILD = '20261212010200';
+const BUILD = '20261212010902';
 let newer = false;
 async function checkUpdate(){
   if (!/^https?:/.test(location.protocol) || newer) return;
@@ -752,6 +753,12 @@ function monthBar(p){
   const pct = monthPct(p);
   return '<span class="sbar mbar" role="progressbar" aria-label="Progress toward the monthly test" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><span class="bar"><i style="width:' + pct + '%"><b>' + pct + '%</b></i>' + (pct ? '' : '<b class="zero">0%</b>') + '</span></span>';
 }
+/* Paolo 2026-12-12: the done screens show the module progress bar growing, and "You are one day closer to your STELLA" when the day was just completed */
+function doneBar(p, before, closer){
+  const now = monthPct(p);
+  return (closer ? '<p class="sub closer">You are one day closer to your STELLA</p>' : '') + '<div class="donebar"><span class="mlab">Modulo ' + moduleNo(p) + '</span><span class="sbar mbar" role="progressbar" aria-label="Progress toward the monthly test" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + now + '"><span class="bar"><i id="dbar" data-to="' + now + '" style="width:' + before + '%"><b>' + now + '%</b></i></span></span></div>';
+}
+function growBar(){ const i = $('#dbar'); if (i) setTimeout(() => { i.style.transition = 'width 1.4s ease-out'; i.style.width = i.dataset.to + '%'; }, 350); }
 function home(){
   if (newer) { location.reload(); return; }
   route('home', []);
@@ -781,11 +788,9 @@ function menu(id){
     weekMap(l, p) +
     '<div class="ldays dots" aria-label="This week">' + wk.map((d, i) => { const st = dotState(p, d, t); return '<button type="button" class="day" data-k="' + (i + 1) + '"><span class="dot ' + st + (d === t ? ' today' : '') + '" title="' + d + '">' + 'SSMTWTF'[i] + '</span><span class="lab">' + (DOTLAB[st] || '') + '</span></button>'; }).join('') + '</div>' +
     (sentLocked(p) ? '<p class="lockmsg">&#128274; Week ' + p.week + ' opens when you pass the Italy quiz test. Until then you practise last week\'s sentences.</p>' : quizLocked(p) ? '<p class="lockmsg">&#128274; New Italy questions open when you pass the sentence exam.</p>' : '') +
-    '<div class="go1">' + (doneToday ? '<div class="mbmsg">' + STAR + '<h2>Today is done! You are one day closer to your weekly STELLA</h2></div>' : (noSentences && !qq ? '<p class="sub">New sentences are coming soon. Ask Papà!</p>' : '')) +
+    '<div class="go1">' + (!doneToday && noSentences && !qq ? '<p class="sub">New sentences are coming soon. Ask Papà!</p>' : '') + /* Paolo 2026-12-12: no Today is done text on the learner page */
     (noSentences && !qq ? '' : '<div class="two"><button class="gobig" id="prac" data-n="' + set.length + '">' + ITALYMAP + PASSPORT + '<span>Lo vuoi il passaporto italiano?</span></button><button class="gobig lazy" id="nope"><span>No, I am lazy!</span></button></div>') +
-    ((sentDone && aheadNext(l, p) >= 0) || (quizOk(p, t) && qAheadList(p).length) || (examReady(p) && examN) || qtest ? '<div class="row" style="margin-top:16px;justify-content:center">' +
-      (sentDone && aheadNext(l, p) >= 0 ? '<button class="ghost" id="ahead">Learn the next sentence (' + (aheadNext(l, p) + 1) + ' of ' + weekIdx(l, p.week).length + ')</button>' : '') +
-      (quizOk(p, t) && qAheadList(p).length ? '<button class="ghost" id="qahead">Next Italy questions (' + Math.min(QPD, qAheadList(p).length) + ')</button>' : '') +
+    ((examReady(p) && examN) || qtest ? '<div class="row" style="margin-top:16px;justify-content:center">' +
       (examReady(p) && examN ? '<button class="go red" id="exam">' + examName + ' (' + examN + ' sentences)</button>' : '') +
       (qtest ? '<button class="go red" id="qtest">' + (qTestType(qp) === 'week' ? 'Weekly quiz test' : 'Monthly quiz test') + ' (' + qTestSet(qp).length + ' questions)</button>' : '') + '</div>' : '') +
     '</div>' +
@@ -797,9 +802,8 @@ function menu(id){
   if ($('#modb')) $('#modb').onclick = () => { const e = $('#moden'); if (e) e.hidden = !e.hidden; };
   app.querySelectorAll('.ldays .day').forEach(b => b.onclick = () => dayView(id, +b.dataset.k));
   if ($('#exam')) $('#exam').onclick = () => exam(id);
-  if ($('#ahead')) $('#ahead').onclick = () => ahead(id);
+  if ($('#nday')) $('#nday').onclick = () => nextDay(id);
   if ($('#qtest')) $('#qtest').onclick = () => quizTest(id);
-  if ($('#qahead')) $('#qahead').onclick = () => quizAhead(id);
   app.querySelectorAll('.wk').forEach(b => b.onclick = () => b.classList.contains('locked') ? weekLocked(id, +b.dataset.w, b) : WEEK_CHOICE ? weekChoose(id, +b.dataset.w, b) : weekView(id, +b.dataset.w));
 }
 /* Week box options (Paolo 2026-12-11): Learn = the daily page, Practice test = the week's sentences with unlimited practice and no consequences,
@@ -847,6 +851,25 @@ function weekView(id, w){
   app.querySelectorAll('.say').forEach(b => b.onclick = () => speak(l.sentences[+b.dataset.i].it));
 }
 
+/* Paolo 2026-12-12: from Today is done, go on to the next day of this week: its Italy questions and its new sentence, run like a normal day
+   (first question, then the sentence and the week's sentences so far, then the other questions). Learning ahead: never counted toward the STELLA. */
+function nextDayReady(l, p){ return aheadNext(l, p) >= 0 || qAheadList(p).length > 0; }
+function nextDay(id){
+  inRun(id);
+  const l = learner(id), p = prog(id), k = aheadNext(l, p), qs = qAheadList(p).slice(0, QPD), wk = weekIdx(l, p.week);
+  if (k < 0 && !qs.length) return menu(id);
+  const done = () => {
+    if (k >= 0) p.ahead = {week: p.week, n: k + 1};
+    p.updated = Date.now(); save();
+    const more = nextDayReady(l, p);
+    app.innerHTML = '<div class="panel pdone" style="text-align:center">' + STAR + '<h2>Next day done early!</h2><p class="sub">Great extra work. It does not count toward your weekly STELLA.</p><div class="row" style="justify-content:center;margin-top:16px">' + (more ? '<button class="go" id="nday">Go to the next day</button>' : '') + '<button class="ghost" id="ok">Back</button></div></div>';
+    confetti(); chime(true);
+    $('#ok').onclick = () => menu(id);
+    if ($('#nday')) $('#nday').onclick = () => nextDay(id);
+  };
+  const sentences = then => k < 0 ? then() : intro(id, [wk[k]], () => drill(id, shuffle(wk.slice(0, k + 1)), k + 1, then), true);
+  askAhead(id, qs.slice(0, 1), () => sentences(() => askAhead(id, qs.slice(1), done, 1, qs.length)), 0, qs.length);
+}
 function ahead(id){
   const l = learner(id), p = prog(id), k = aheadNext(l, p);
   if (k < 0) return menu(id);
@@ -1062,13 +1085,14 @@ function retype(id, s, done){
 }
 
 async function finishPractice(id, total, mistakes, score){
-  const p = prog(id), t = today(), first = !dayDone(p, t);
+  const p = prog(id), t = today(), first = !dayDone(p, t), before = monthPct(p);
   p.days[t] = true; p.dayScore = p.dayScore || {}; p.dayScore[t] = Math.max(p.dayScore[t] ?? 0, score ?? 1); p.updated = Date.now();
   const quizNext = !quizOk(p, t);
-  app.innerHTML = '<div class="panel pdone" style="text-align:center">' + STAR + '<h2>' + (quizNext ? 'Now the Italy questions!' : first ? 'Today is done! You are one day closer to your weekly STELLA' : 'Practice done!') + '</h2><div class="row" style="justify-content:center;margin-top:16px">' + (quizNext ? '<button class="go" id="qnext">Go</button><button class="ghost" id="ok">Back</button>' : '<button class="go" id="ok">Back</button>') + '</div></div>';
-  confetti(); chime(true);
+  app.innerHTML = '<div class="panel pdone" style="text-align:center">' + STAR + '<h2>' + (quizNext ? 'Now the Italy questions!' : first ? 'Today is done!' : 'Practice done!') + '</h2>' + (quizNext ? '' : doneBar(p, before, first && dayDone(p, t))) + '<div class="row" style="justify-content:center;margin-top:16px">' + (quizNext ? '<button class="go" id="qnext">Go</button><button class="ghost" id="ok">Back</button>' : (nextDayReady(learner(id), p) ? '<button class="go" id="nday">Go to the next day</button><button class="ghost" id="ok">Back</button>' : '<button class="go" id="ok">Back</button>')) + '</div></div>';
+  confetti(); chime(true); growBar();
   $('#ok').onclick = () => menu(id);
   if ($('#qnext')) $('#qnext').onclick = () => quizDaily(id);
+  if ($('#nday')) $('#nday').onclick = () => nextDay(id);
   await save();
 }
 
@@ -1176,15 +1200,16 @@ function quizDaily(id, then){
   quizAsk(id, qq, qq.form, 'Italy question ' + k + ' of ' + n, (right, btn) => {
     if (!right) { chime(false); btn.classList.add('qwrong'); app.querySelector('.qa[data-o="' + qq.item + '"]').classList.add('qright'); dumDum($('#qmsg')); }
     else { btn.classList.add('qright'); chime(true); }
-    const was = dayDone(p, t);
+    const was = dayDone(p, t), before = monthPct(p);
     qRecord(p, qq, right);
     const now = dayDone(p, t), more = !!qPending(p), sentNext = !p.days[t] && practiceSet(l, p).length > 0;
     const next = then ? 'Next' : sentNext ? 'Next' : more ? 'Next question' : '';
     setTimeout(() => {
       app.innerHTML = '<div class="panel" style="text-align:center">' + (now && !was ? STAR : '') + factCard(qq.item) +
-        '<h2 style="margin-top:14px">' + (now && !was ? 'Today is done! You are one day closer to your weekly STELLA' : !right ? 'Now you know it!' : cheer(id)) + '</h2>' +
-        '<div class="row" style="justify-content:center;margin-top:12px">' + (next ? '<button class="go" id="snext">' + next + '</button>' : '') + (then ? '' : '<button class="' + (next ? 'ghost' : 'go') + '" id="ok">Back</button>') + '</div></div>';
-      if (now && !was) confetti();
+        '<h2 style="margin-top:14px">' + (now && !was ? 'Today is done!' : !right ? 'Now you know it!' : cheer(id)) + '</h2>' + (now && !was ? doneBar(p, before, true) : '') +
+        '<div class="row" style="justify-content:center;margin-top:12px">' + (next ? '<button class="go" id="snext">' + next + '</button>' : '') + (!next && !then && now && nextDayReady(l, p) ? '<button class="go" id="nday">Go to the next day</button>' : '') + (then ? '' : '<button class="' + (next || (now && nextDayReady(l, p)) ? 'ghost' : 'go') + '" id="ok">Back</button>') + '</div></div>';
+      if ($('#nday')) $('#nday').onclick = () => { try { speechSynthesis.cancel(); } catch(e){} nextDay(id); };
+      if (now && !was) { confetti(); growBar(); }
       const hush = () => { try { speechSynthesis.cancel(); } catch(e){} };
       $('#say').onclick = () => speakFact(qq.item); if (right) speakFact(qq.item); else speak(QZ.items[qq.item].it);
       if ($('#ok')) $('#ok').onclick = () => { hush(); menu(id); };
@@ -1196,19 +1221,24 @@ function quizDaily(id, then){
 /* learn ahead: the next questions of this week, one try each, never counted (only "due again" is updated) */
 function quizAhead(id){
   inRun(id);
-  const p = prog(id), q = qprog(p), list = qAheadList(p).slice(0, QPD);
+  const p = prog(id), list = qAheadList(p).slice(0, QPD);
   if (!list.length) return menu(id);
-  let k = 0;
+  askAhead(id, list, () => { save(); menu(id); });
+}
+/* ask Italy questions ahead (never counted); then() runs after the last one */
+function askAhead(id, list, then, of0, total){
+  const p = prog(id), q = qprog(p); let k = 0; of0 = of0 || 0; total = total || list.length;
+  if (q.aheadWeek !== q.week) { q.aheadWeek = q.week; q.ahead = []; }
   const step = () => {
-    if (k >= list.length) { save(); return menu(id); }
+    if (k >= list.length) return then();
     const qq = list[k++];
-    quizAsk(id, qq, qq.form, 'Next Italy questions ' + k + ' of ' + list.length, (right, btn) => {
+    quizAsk(id, qq, qq.form, 'Italy question ' + (of0 + k) + ' of ' + total, (right, btn) => {
       if (!right) { chime(false); btn.classList.add('qwrong'); app.querySelector('.qa[data-o="' + qq.item + '"]').classList.add('qright'); dumDum($('#qmsg')); }
       else { btn.classList.add('qright'); chime(true); }
       q.ahead.push(qq.id); qMark(q, qq.id, right); p.updated = Date.now();
       setTimeout(() => {
         app.innerHTML = '<div class="panel" style="text-align:center">' + factCard(qq.item) + '<h2 style="margin-top:14px">' + (right ? esc(cheer(id)) : 'Now you know it!') + '</h2><p class="small">Learning ahead: this does not count toward your weekly STELLA.</p>' +
-          '<div class="row" style="justify-content:center;margin-top:12px"><button class="go" id="snext">' + (k < list.length ? 'Next' : 'Done') + '</button></div></div>';
+          '<div class="row" style="justify-content:center;margin-top:12px"><button class="go" id="snext">Next</button></div></div>';
         $('#say').onclick = () => speakFact(qq.item); if (right) speakFact(qq.item); else speak(QZ.items[qq.item].it);
         $('#snext').onclick = () => { try { speechSynthesis.cancel(); } catch(e){} step(); };
       }, right ? 500 : 2600);
@@ -1308,7 +1338,7 @@ function grown(){
   app.querySelectorAll('[data-u]').forEach(b => b.onclick = async () => { const p = prog(b.dataset.u); p.unlocked = true; qprog(p).unlocked = true; p.updated = Date.now(); grown(); await save(); });
 }
 
-if (window.__UNA_TEST) window.__UNA_TEST = {monthPct, sentLocked, quizLocked, qPlanIds, qPending, qAheadList, QPD, MODULES, modName, modMark, moduleNo, noDot, playBack, voiceMatch, plainWords, norm, mark, allowed, S, stellaBar, tf, dotState, fixWeek, examReady, newCount, QZ, qprog, qToday, qTestReady, qTestSet, qTestType, dayDone, examsPassedIn, prog};
+if (window.__UNA_TEST) window.__UNA_TEST = {quizAhead, nextDay, qAheadList, monthPct, sentLocked, quizLocked, qPlanIds, qPending, qAheadList, QPD, MODULES, modName, modMark, moduleNo, noDot, playBack, voiceMatch, plainWords, norm, mark, allowed, S, stellaBar, tf, dotState, fixWeek, examReady, newCount, QZ, qprog, qToday, qTestReady, qTestSet, qTestType, dayDone, examsPassedIn, prog};
 boot();
 }
 </script>
