@@ -756,7 +756,7 @@ function monthBar(p){
 /* Paolo 2026-12-12: the done screens show the module progress bar growing, and "You are one day closer to your STELLA" when the day was just completed */
 function doneBar(p, before, closer){
   const now = monthPct(p);
-  return (closer ? '<p class="sub closer">You are one day closer to your STELLA</p>' : '') + '<div class="donebar"><span class="mlab">Modulo ' + moduleNo(p) + '</span><span class="sbar mbar" role="progressbar" aria-label="Progress toward the monthly test" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + now + '"><span class="bar"><i id="dbar" data-to="' + now + '" style="width:' + before + '%"><b>' + now + '%</b></i></span></span></div>';
+  return (closer ? '<p class="sub closer">You are one day closer to your STELLA</p>' : '') + '<div class="donebar"><span class="mlab">Modulo ' + moduleNo(p) + ': ' + now + '% done</span><span class="sbar mbar" role="progressbar" aria-label="Progress toward the monthly test" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + now + '"><span class="bar"><i id="dbar" data-to="' + now + '" style="width:' + before + '%"></i></span></span></div>';
 }
 function growBar(){ const i = $('#dbar'); if (i) setTimeout(() => { i.style.transition = 'width 1.4s ease-out'; i.style.width = i.dataset.to + '%'; }, 350); }
 function home(){
