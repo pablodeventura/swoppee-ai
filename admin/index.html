@@ -697,7 +697,7 @@ function dotState(p, d, t){
 }
 /* Updates: phones and tablets keep pages open for days, so check for a newer version when the app comes back into view
    and reload it on the home screen only (never in the middle of a practice or exam). */
-const BUILD = '20261212171219';
+const BUILD = '20261212172352';
 let newer = false;
 async function checkUpdate(){
   if (!/^https?:/.test(location.protocol) || newer) return;
@@ -919,7 +919,7 @@ function weekView(id, w){
   app.innerHTML = '<div class="top"><div><h1>Week ' + w + '</h1><p class="sub">' + head + '</p></div><button class="ghost" id="back">Back</button></div>' +
     '<div class="panel">' + me(id) + '<table class="stack"><thead><tr><th>Day</th><th>' + FLAG_EN + '</th><th>' + FLAG_IT + '</th><th></th></tr></thead><tbody>' +
     idx.map((i, k) => '<tr><td data-l="Day">' + (k + 1) + '</td><td data-l="English">' + esc(l.sentences[i].en) + '</td><td data-l="Italiano"><span class="it" style="font-size:20px">' + esc(tf(l.sentences[i].it)) + '</span></td><td><button class="say" data-i="' + i + '" aria-label="Listen" title="Listen">' + MEGA + '</button></td></tr>').join('') +
-    '</tbody></table><div class="row" style="margin-top:16px">' + (idx.length && (w !== p.week || p.mode !== 'week' || Math.max(newCount(p), p.introduced, p.ahead && p.ahead.week === p.week ? p.ahead.n : 0) > 0) && w <= p.week ? '<button class="go" id="wprac">Practise week ' + w + '</button>' : '') + '</div><p class="small" style="margin-top:10px">Extra practice. It does not count toward your weekly STELLA.</p></div>';
+    '</tbody></table><div class="row" style="margin-top:16px">' + (idx.length && (w !== p.week || p.mode !== 'week' || Math.max(newCount(p), p.introduced, p.ahead && p.ahead.week === p.week ? p.ahead.n : 0) > 0) && w <= p.week ? '<button class="go" id="wprac">Practice test</button>' : '') + '</div><p class="small" style="margin-top:10px">Extra practice. It does not count toward your weekly STELLA.</p></div>';
   $('#back').onclick = () => menu(id);
   /* page-order check 2026-12-12: practising the current week asks only the sentences already learned, never the ones still to come */
   const learned = w === p.week && p.mode === 'week' ? idx.slice(0, Math.max(newCount(p), p.introduced, p.ahead && p.ahead.week === p.week ? p.ahead.n : 0)) : w > p.week ? [] : idx;
