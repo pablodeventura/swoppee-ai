@@ -606,22 +606,36 @@ function qSeenBefore(q, t){
   (q.ahead || []).forEach(k => { if (!(k in last)) last[k] = t; });
   return last;
 }
+/* Paolo 2026-12-12: never the same question twice on the same day (sentences and Italy questions, daily practice and Go to the next day; tests excepted).
+   p.asked = {date, s: [sentence ids], q: [Italy question ids]} holds only today's. */
+function askedToday(p){ const t = today(); if (!p.asked || p.asked.date !== t) p.asked = {date: t, s: [], q: []}; return p.asked; }
+/* Paolo 2026-12-12: Italy questions that show any of the same pictures never come on the same day */
+const qPics = x => [x.item].concat(x.wrong || []);
+function qSpread(ids, taken, max){
+  const pics = new Set(), out = [];
+  taken.map(qById).filter(Boolean).forEach(x => qPics(x).forEach(k => pics.add(k)));
+  ids.forEach(id => { const x = qById(id); if (x && out.length < max && !out.includes(id) && !qPics(x).some(k => pics.has(k))) { out.push(id); qPics(x).forEach(k => pics.add(k)); } });
+  return out;
+}
 function qPlanIds(p){
   const q = qprog(p), t = today(), e = q.days[t];
   if (e && e.plan) return e.plan;
   if (e && e.q) return [e.q];
   const lock = q.mode === 'week' && q.week > p.week;
   if (q.mode === 'week' && !lock && !qWeekQs(q.week).length) return []; /* no questions loaded for this week yet: the sentence alone counts */
-  const out = [], add = x => { if (x && qById(x) && !out.includes(x) && out.length < QPD) out.push(x); }, d = qDay(q), again = q.again || {};
-  if (q.mode === 'review') { const r = q.review.filter(qById); for (let k = 0; k < r.length && k < QPD; k++) add(r[((d - 1) * QPD + k) % r.length]); }
+  const out = [], add = x => { if (x && qById(x) && !out.includes(x)) out.push(x); }, d = qDay(q), again = q.again || {};
+  if (q.mode === 'review') { const r = q.review.filter(qById); for (let k = 0; k < r.length; k++) add(r[((d - 1) * QPD + k) % r.length]); }
   else if (!lock) qWeekQs(q.week).filter(x => x.d === d).forEach(x => add(x.id));
   Object.keys(again).filter(k => again[k] <= t).sort((a, b) => again[a] < again[b] ? -1 : again[a] > again[b] ? 1 : a < b ? -1 : 1).forEach(add);
   const last = qSeenBefore(q, t);
   const rank = x => x.d >= 1 && x.d <= d ? 0 : x.d === 0 ? 1 : 2; /* missed days first, then the week's extra questions (d 0), then later days */
   if (q.mode === 'week' && !lock) qWeekQs(q.week).filter(x => !(x.id in last)).sort((a, b) => rank(a) - rank(b) || a.d - b.d).forEach(x => add(x.id)); /* this week's questions not seen yet */
   Object.keys(last).sort((a, b) => last[a] < last[b] ? -1 : last[a] > last[b] ? 1 : a < b ? -1 : 1).forEach(add);
-  for (let w = (q.mode === 'week' ? q.week : q.week + 1) - 1; w >= 1 && out.length < QPD; w--) qWeekQs(w).forEach(x => add(x.id));
-  return out;
+  for (let w = (q.mode === 'week' ? q.week : q.week + 1) - 1; w >= 1; w--) qWeekQs(w).forEach(x => add(x.id));
+  const asked = askedToday(p).q, pick = qSpread(out.filter(x => !asked.includes(x)), asked, QPD);
+  /* only when the bank is too small to keep pictures apart: fill up to 4 with questions not yet asked today (Q79) */
+  out.filter(x => !asked.includes(x) && !pick.includes(x)).forEach(x => { if (pick.length < QPD) pick.push(x); });
+  return pick;
 }
 function qPending(p){
   const q = qprog(p), e = q.days[today()];
@@ -634,6 +648,7 @@ function qRecord(p, qq, right){
   let e = q.days[t];
   if (!e || !e.plan) e = q.days[t] = {plan: qPlanIds(p).slice(), ans: {}};
   e.ans[qq.id] = right; if (!('q' in e)) { e.q = qq.id; e.right = right; }
+  const a = askedToday(p); if (!a.q.includes(qq.id)) a.q.push(qq.id);
   qMark(q, qq.id, right); p.updated = Date.now();
 }
 const qDoneCount = p => { const e = qprog(p).days[today()]; return e ? (e.plan ? Object.keys(e.ans || {}).length : 1) : 0; };
@@ -642,7 +657,8 @@ function qAheadList(p){
   const q = qprog(p); if (q.mode !== 'week' || quizLocked(p)) return [];
   if (q.aheadWeek !== q.week) { q.aheadWeek = q.week; q.ahead = []; }
   const used = new Set((q.ahead || []).concat(qPlanIds(p)).concat(Object.keys(qSeenBefore(q, today()))));
-  return qWeekQs(q.week).filter(x => !used.has(x.id));
+  const taken = qPlanIds(p).concat(askedToday(p).q), free = qWeekQs(q.week).filter(x => !used.has(x.id)).map(x => x.id);
+  return qSpread(free, taken, free.length).map(qById); /* none sharing a picture with today's questions */
 }
 const qMonthWeek = q => q.mode === 'week' && q.week % WPM() === 0;
 const qTestType = q => q.mode === 'review' || qMonthWeek(q) ? 'month' : 'week';
@@ -951,11 +967,27 @@ function weekView(id, w){
   $('#back').onclick = () => menu(id);
   /* page-order check 2026-12-12: practising the current week asks only the sentences already learned, never the ones still to come */
   const learned = w === p.week && p.mode === 'week' ? idx.slice(0, Math.max(newCount(p), p.introduced, p.ahead && p.ahead.week === p.week ? p.ahead.n : 0)) : w > p.week ? [] : idx;
-  if ($('#wprac')) $('#wprac').onclick = () => (runLabel = {t: 'Week ' + w + ' test practice', c: 'tprac'}, drill(id, shuffle(learned), learned.length, () => {
+  if ($('#wprac')) $('#wprac').onclick = () => pracWeek(id, w, learned);
+  app.querySelectorAll('.say').forEach(b => b.onclick = () => speak(l.sentences[+b.dataset.i].it));
+}
+/* Paolo 2026-12-12: once every day of the week is learned, the done screen asks about the test: Back, Practice the weekly test, Take the weekly test */
+const WKDONE_H = '<h2 class="wkdone">Well done, you have completed your weekly learning. Do you want to practice the test?</h2>';
+function weekAllDone(l, p){ return p.mode === 'week' && !sentLocked(p) && weekLearned(p) && aheadNext(l, p) < 0 && (!nextDayReady(l, p) || daysBetween(p.weekStart, today()) >= 6) && weekIdx(l, p.week).length > 0; } /* all sentences learned, and nothing left ahead or it is the week's last day (Friday) */
+function weekDoneBtns(l, p){
+  const ready = (examReady(p) && examSet(l, p).length > 0) || qTestReady(p);
+  return '<button class="ghost" id="ok">Back</button><button class="go blue" id="wkprac">Practice the weekly test</button><button class="go red" id="wktest"' + (ready ? '' : ' disabled') + '>Take the weekly test</button>';
+}
+function wireWeekDone(id){
+  const l = learner(id), p = prog(id), sready = examReady(p) && examSet(l, p).length > 0;
+  if ($('#wkprac')) $('#wkprac').onclick = () => { ssCancel(); pracWeek(id, p.week, weekIdx(l, p.week)); };
+  if ($('#wktest') && !$('#wktest').disabled) $('#wktest').onclick = () => { ssCancel(); sready ? exam(id) : quizTest(id); };
+}
+function pracWeek(id, w, learned){
+  runLabel = {t: 'Week ' + w + ' test practice', c: 'tprac'};
+  drill(id, shuffle(learned), learned.length, () => {
     app.innerHTML = '<div class="panel" style="text-align:center">' + STAR + '<h2>Week ' + w + ' practised!</h2><div class="row" style="justify-content:center;margin-top:16px"><button class="go" id="ok">Back</button></div></div>';
     confetti(); chime(true); $('#ok').onclick = () => menu(id);
-  }));
-  app.querySelectorAll('.say').forEach(b => b.onclick = () => speak(l.sentences[+b.dataset.i].it));
+  });
 }
 
 /* Paolo 2026-12-12: from Today is done, go on to the next day of this week: its Italy questions and its new sentence, run like a normal day
@@ -968,14 +1000,18 @@ function nextDay(id){
   const done = () => {
     if (k >= 0) p.ahead = {week: p.week, n: k + 1};
     p.updated = Date.now(); save();
-    const more = nextDayReady(l, p);
-    app.innerHTML = '<div class="panel pdone" style="text-align:center">' + STAR + '<h2>Next day done early!</h2><div class="row" style="justify-content:center;margin-top:16px">' + (more ? '<button class="go" id="nday">Go to the next day</button>' : '') + '<button class="ghost" id="ok">Back</button></div></div>';
-    confetti(); chime(true);
+    const more = nextDayReady(l, p), all = weekAllDone(l, p);
+    /* Paolo 2026-12-12: no "Next day done early!" text and no star; the module progress bar instead */
+    app.innerHTML = '<div class="panel pdone" style="text-align:center">' + (all ? WKDONE_H : '') + doneBar(p, monthPct(p), false) + '<div class="row" style="justify-content:center;margin-top:16px">' +
+      (all ? weekDoneBtns(l, p) : (more ? '<button class="go" id="nday">Go to the next day</button>' : '') + '<button class="ghost" id="ok">Back</button>') + '</div></div>';
+    wireWeekDone(id);
+    confetti(); chime(true); growBar();
     $('#ok').onclick = () => menu(id);
     if ($('#nday')) $('#nday').onclick = () => nextDay(id);
   };
   let qi = 0; const mx = {left: () => qs.length - qi, ask: then => { const qq = qs[qi++]; askAhead(id, [qq], then, qi - 1, qs.length); }};
-  if (k < 0) drill(id, [], 0, done, mx); else drill(id, [wk[k]].concat(shuffle(wk.slice(0, k))), k + 1, done, mx, {set: new Set([wk[k]]), early: true});
+  const old = shuffle(wk.slice(0, k).filter(notAsked(l, p))); /* never a sentence already asked today */
+  if (k < 0) drill(id, [], 0, done, mx); else drill(id, [wk[k]].concat(old), old.length + 1, done, mx, {set: new Set([wk[k]]), early: true});
 }
 function ahead(id){
   const l = learner(id), p = prog(id), k = aheadNext(l, p);
@@ -1007,8 +1043,9 @@ function intro(id, queue, done, early){
   $('#ok').onclick = () => { justShown.add(i); if (!early) p.introduced = Math.max(p.introduced, weekIdx(l, p.week).indexOf(i) + 1); intro(id, queue.slice(1), done, early); };
 }
 
+const notAsked = (l, p) => i => !askedToday(p).s.includes(l.sentences[i].id || String(i));
 function practice(id, mix){
-  const l = learner(id), p = prog(id), set = practiceSet(l, p);
+  const l = learner(id), p = prog(id), set = practiceSet(l, p).filter(notAsked(l, p));
   const wk = weekIdx(l, p.week);
   const fresh = p.mode === 'week' ? set.filter(i => wk.indexOf(i) >= p.introduced) : [];
   /* Paolo 2026-12-12: each new sentence is shown, then typed right away; new sentences come first, in order, then the random mix */
@@ -1030,7 +1067,7 @@ function passportYes(id){
 /* today's Italy questions still to answer */
 const qLeft = p => { const e = qprog(p).days[today()]; if (e && !e.plan) return 0; const ans = (e && e.ans) || {}; return qPlanIds(p).filter(k => qById(k) && !(k in ans)).length; };
 /* a sentence just shown on the New sentence screen is not shown again before its first typing (Paolo 2026-12-12) */
-const justShown = new Set(), copied = new Set(); /* copied = just written 3 times: its retry comes later, typed without the Italian screen */
+const justShown = new Set();
 const mixRnd = () => window.__UNA_TEST && window.__UNA_RND ? window.__UNA_RND() : Math.random(); /* tests can fix the order */
 const dailyMix = id => ({left: () => qLeft(prog(id)), ask: then => quizDaily(id, then, 'Italy question')});
 /* mix: true = today's Italy questions, or {left(), ask(then)}; each next question is an Italy question with probability (Italy questions left) / (all questions left).
@@ -1053,9 +1090,10 @@ function drill(id, queue, total, onFinish, mix, fresh){
     ask(id, l.sentences[queue[0]], Math.min(1, (pos - 1) / Math.max(1, all)), 'Practice', (right, res) => {
       if (res === 'close') missed.add(queue[0]); /* only reachable if slips are forgiven again (Q32 c sets none) */
       const i = queue.shift();
+      if (fresh) { const a = askedToday(p), k = l.sentences[i].id || String(i); if (!a.s.includes(k)) a.s.push(k); p.updated = Date.now(); }
       if (right) { firstTry++; step(); } /* Paolo 2026-12-11: no second screen with the same sentence after a right answer; listen and repeat sit on the answer screen */
-      else { mistakes++; missed.add(i); retype(id, l.sentences[i], () => { copied.add(i); queue.push(i); step(); }); } /* just copied 3 times: no Italian screen before the retry */
-    }, false, !!mx && ![justShown.delete(queue[0]), copied.delete(queue[0])].some(Boolean));
+      else { mistakes++; missed.add(i); retype(id, l.sentences[i], step); } /* Paolo 2026-12-12: after writing it 3 times, straight to the next question (no retry of that sentence) */
+    }, false, !!mx && !justShown.delete(queue[0]));
   };
   step();
 }
@@ -1223,11 +1261,13 @@ async function finishPractice(id, total, mistakes, score){
   const p = prog(id), t = today(), first = !dayDone(p, t), before = monthPct(p);
   p.days[t] = true; p.dayScore = p.dayScore || {}; p.dayScore[t] = Math.max(p.dayScore[t] ?? 0, score ?? 1); p.updated = Date.now();
   const quizNext = !quizOk(p, t);
-  app.innerHTML = '<div class="panel pdone" style="text-align:center">' + STAR + '<h2>' + (quizNext ? 'Now the Italy questions!' : first ? 'Today is done!' : 'Practice done!') + '</h2>' + (quizNext ? '' : doneBar(p, before, first && dayDone(p, t))) + '<div class="row" style="justify-content:center;margin-top:16px">' + (quizNext ? '<button class="go" id="qnext">Go</button><button class="ghost" id="ok">Back</button>' : (nextDayReady(learner(id), p) ? '<button class="go" id="nday">Go to the next day</button><button class="ghost" id="ok">Back</button>' : '<button class="go" id="ok">Back</button>')) + '</div></div>';
+  const all = !quizNext && weekAllDone(learner(id), p);
+  app.innerHTML = '<div class="panel pdone" style="text-align:center">' + STAR + '<h2>' + (quizNext ? 'Now the Italy questions!' : first ? 'Today is done!' : 'Practice done!') + '</h2>' + (all ? WKDONE_H : '') + (quizNext ? '' : doneBar(p, before, first && dayDone(p, t))) + '<div class="row" style="justify-content:center;margin-top:16px">' + (quizNext ? '<button class="go" id="qnext">Go</button><button class="ghost" id="ok">Back</button>' : all ? weekDoneBtns(learner(id), p) : (nextDayReady(learner(id), p) ? '<button class="go" id="nday">Go to the next day</button><button class="ghost" id="ok">Back</button>' : '<button class="go" id="ok">Back</button>')) + '</div></div>';
   confetti(); chime(true); growBar();
   $('#ok').onclick = () => menu(id);
   if ($('#qnext')) $('#qnext').onclick = () => quizDaily(id);
   if ($('#nday')) $('#nday').onclick = () => nextDay(id);
+  wireWeekDone(id);
   await save();
 }
 
@@ -1340,10 +1380,12 @@ function quizDaily(id, then, label){
     qRecord(p, qq, right);
     const now = dayDone(p, t), more = !!qPending(p), sentNext = !p.days[t] && practiceSet(l, p).length > 0;
     const next = then ? 'Next' : sentNext ? 'Next' : more ? 'Next question' : '';
+    const wkAll = !next && !then && now && weekAllDone(l, p);
     setTimeout(() => {
       app.innerHTML = '<div class="panel" style="text-align:center">' + (now && !was ? STAR : '') + factCard(qq.item) +
-        '<h2 style="margin-top:14px">' + (now && !was ? 'Today is done!' : !right ? 'Now you know it!' : cheer(id)) + '</h2>' + (now && !was ? doneBar(p, before, true) : '') +
-        '<div class="row" style="justify-content:center;margin-top:12px">' + (next ? '<button class="go" id="snext">' + next + '</button>' : '') + (!next && !then && now && nextDayReady(l, p) ? '<button class="go" id="nday">Go to the next day</button>' : '') + (then ? '' : '<button class="' + (next || (now && nextDayReady(l, p)) ? 'ghost' : 'go') + '" id="ok">Back</button>') + '</div></div>';
+        '<h2 style="margin-top:14px">' + (now && !was ? 'Today is done!' : !right ? 'Now you know it!' : cheer(id)) + '</h2>' + (wkAll ? WKDONE_H : '') + (now && !was ? doneBar(p, before, true) : '') +
+        '<div class="row" style="justify-content:center;margin-top:12px">' + (wkAll ? weekDoneBtns(l, p) : '') + (wkAll ? '' : next ? '<button class="go" id="snext">' + next + '</button>' : '') + (!next && !then && now && nextDayReady(l, p) ? '<button class="go" id="nday">Go to the next day</button>' : '') + (then || wkAll ? '' : '<button class="' + (next || (now && nextDayReady(l, p)) ? 'ghost' : 'go') + '" id="ok">Back</button>') + '</div></div>';
+      wireWeekDone(id);
       if ($('#nday')) $('#nday').onclick = () => { ssCancel(); nextDay(id); };
       if (now && !was) { confetti(); growBar(); }
       const hush = () => { ssCancel(); };
@@ -1372,6 +1414,7 @@ function askAhead(id, list, then, of0, total){
       if (!right) { chime(false); btn.classList.add('qwrong'); app.querySelector('.qa[data-o="' + qq.item + '"]').classList.add('qright'); dumDum($('#qmsg')); }
       else { btn.classList.add('qright'); chime(true); }
       q.ahead.push(qq.id); qMark(q, qq.id, right); p.updated = Date.now();
+      const a = askedToday(p); if (!a.q.includes(qq.id)) a.q.push(qq.id);
       setTimeout(() => {
         app.innerHTML = '<div class="panel" style="text-align:center">' + factCard(qq.item) + '<h2 style="margin-top:14px">' + (right ? esc(cheer(id)) : 'Now you know it!') + '</h2>' +
           '<div class="row" style="justify-content:center;margin-top:12px"><button class="go" id="snext">Next</button></div></div>';
@@ -1476,7 +1519,7 @@ function grown(){
   app.querySelectorAll('[data-u]').forEach(b => b.onclick = async () => { const p = prog(b.dataset.u); p.unlocked = true; qprog(p).unlocked = true; p.updated = Date.now(); grown(); await save(); });
 }
 
-if (window.__UNA_TEST) window.__UNA_TEST = {quizAhead, nextDay, qAheadList, monthPct, sentLocked, quizLocked, qPlanIds, qPending, qAheadList, QPD, MODULES, modName, modMark, moduleNo, noDot, playBack, voiceMatch, plainWords, norm, mark, allowed, S, stellaBar, tf, dotState, fixWeek, examReady, newCount, QZ, qprog, qToday, qTestReady, qTestSet, qTestType, dayDone, examsPassedIn, prog};
+if (window.__UNA_TEST) window.__UNA_TEST = {menu, weekAllDone, askedToday, quizAhead, nextDay, qAheadList, monthPct, sentLocked, quizLocked, qPlanIds, qPending, qAheadList, QPD, MODULES, modName, modMark, moduleNo, noDot, playBack, voiceMatch, plainWords, norm, mark, allowed, S, stellaBar, tf, dotState, fixWeek, examReady, newCount, QZ, qprog, qToday, qTestReady, qTestSet, qTestType, dayDone, examsPassedIn, prog};
 boot();
 }
 </script>
