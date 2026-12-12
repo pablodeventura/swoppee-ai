@@ -262,6 +262,7 @@ main > .top:has(.hi){flex-wrap:nowrap;align-items:flex-start}main > .top:has(.hi
 .nsrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px 14px;padding-right:58px}.nsrow .pair{display:contents}.nsrow .en,.nsrow .it{display:block;margin:0}.nsrow .arr{grid-column:1/-1;justify-self:start;margin-left:12px;line-height:1;transform:rotate(90deg)}
 @container (min-width:860px){.nsrow{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:16px}.nsrow .pair{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px}.nsrow .arr{grid-column:auto;transform:none}}
 .helpit{margin:0 0 8px}
+.topbtns{display:inline-flex;gap:10px;align-items:center}.lookoff{opacity:.45;cursor:default}
 </style>
 </head>
 <body>
@@ -712,6 +713,7 @@ const ADMIN = /\/admin\/?$/.test(location.pathname) || location.hash === '#admin
 let signedOut = false, navPop = false;
 const ROUTES = {home: () => home(), menu: id => menu(id), weekView: (id, w) => weekView(id, w), dayView: (id, k) => dayView(id, k), enjoy: id => fakeItaly(id), credits: () => credits(), grown: () => grown(), run: id => menu(id)};
 function route(r, a){
+  runOn = false; noBack = false; lookStack = [];
   const st = {r, a}, cur = history.state;
   try {
     if (navPop) { navPop = false; history.replaceState(st, ''); return; }
@@ -719,7 +721,53 @@ function route(r, a){
     if (!cur || !cur.r || cur.r === 'run') history.replaceState(st, ''); else history.pushState(st, '');
   } catch(e){}
 }
-function inRun(id){ try { const s = history.state; if (!s || s.r !== 'run') history.pushState({r: 'run', a: [id]}, ''); } catch(e){} }
+/* Back inside an exercise (Paolo 2026-12-12, card option A: everywhere except tests).
+   Every screen of a practice run is kept as a picture of how it looked; Back shows the earlier screens to look at again
+   (sound still plays, nothing can be answered again), Continue returns to where the learner was. Weekly and monthly tests have no Back. */
+let lookStack = [], runOn = false, noBack = false, screenIt = '', shownIt = '';
+const lookObs = new MutationObserver(muts => {
+  if (!runOn || noBack) { lookStack = []; shownIt = screenIt; return; }
+  const gone = [];
+  muts.forEach(m => m.removedNodes.forEach(n => { if (n.nodeType === 1) gone.push(n); }));
+  if (gone.some(n => n.querySelector && (n.matches('#in, .qa, .nsrow, .fact') || n.querySelector('#in, .qa, .nsrow, .fact')))) lookStack.push({nodes: gone, it: shownIt});
+  if (lookStack.length > 40) lookStack.shift();
+  shownIt = screenIt;
+  addPrev();
+});
+lookObs.observe(app, {childList: true});
+function addPrev(){
+  if (!runOn || noBack || !lookStack.length || app.querySelector('#prev')) return;
+  if (!app.querySelector('.top') && app.querySelector('.fact')) { const t = document.createElement('div'); t.className = 'top'; t.innerHTML = '<span></span><button class="ghost" id="prev">Back</button>'; app.prepend(t); $('#prev').onclick = () => lookBack(); lookObs.takeRecords(); return; }
+  const top = app.querySelector('.top'), stop = top && top.querySelector('#back');
+  if (!stop) return;
+  const b = document.createElement('button'); b.className = 'ghost'; b.id = 'prev'; b.textContent = 'Back'; b.onclick = () => lookBack();
+  const w = document.createElement('span'); w.className = 'topbtns'; stop.replaceWith(w); w.append(b, stop);
+}
+function lookBack(){
+  if (!lookStack.length || (app.querySelector('.qa[disabled]') && !app.querySelector('.fact'))) return;
+  ssCancel();
+  const live = [...app.childNodes]; let k = lookStack.length - 1;
+  const draw = () => {
+    const snap = lookStack[k];
+    app.replaceChildren(...snap.nodes.map(n => n.cloneNode(true)));
+    app.querySelectorAll('input, textarea').forEach(e => { e.readOnly = true; e.tabIndex = -1; });
+    app.querySelectorAll('button').forEach(b => {
+      if (b.classList.contains('say') && !b.classList.contains('mic') && snap.it) { b.onclick = () => speak(snap.it); return; }
+      if (b.closest('.top')) { b.remove(); return; }
+      b.disabled = true; b.classList.add('lookoff');
+    });
+    let top = app.querySelector('.top');
+    if (!top) { top = document.createElement('div'); top.className = 'top'; app.prepend(top); }
+    const bar = document.createElement('span'); bar.className = 'topbtns';
+    bar.innerHTML = (k > 0 ? '<button class="ghost" id="prev">Back</button>' : '') + '<button class="go" id="cont">Continue</button>';
+    top.append(bar);
+    if ($('#prev')) $('#prev').onclick = () => { k--; draw(); };
+    $('#cont').onclick = () => { app.replaceChildren(...live); lookObs.takeRecords(); };
+    lookObs.takeRecords();
+  };
+  draw();
+}
+function inRun(id){ runOn = true; try { const s = history.state; if (!s || s.r !== 'run') history.pushState({r: 'run', a: [id]}, ''); } catch(e){} }
 window.addEventListener('popstate', e => {
   const st = e.state;
   if (signedOut) { if (sb) return login(''); }
@@ -871,9 +919,11 @@ function weekView(id, w){
   app.innerHTML = '<div class="top"><div><h1>Week ' + w + '</h1><p class="sub">' + head + '</p></div><button class="ghost" id="back">Back</button></div>' +
     '<div class="panel">' + me(id) + '<table class="stack"><thead><tr><th>Day</th><th>' + FLAG_EN + '</th><th>' + FLAG_IT + '</th><th></th></tr></thead><tbody>' +
     idx.map((i, k) => '<tr><td data-l="Day">' + (k + 1) + '</td><td data-l="English">' + esc(l.sentences[i].en) + '</td><td data-l="Italiano"><span class="it" style="font-size:20px">' + esc(tf(l.sentences[i].it)) + '</span></td><td><button class="say" data-i="' + i + '" aria-label="Listen" title="Listen">' + MEGA + '</button></td></tr>').join('') +
-    '</tbody></table><div class="row" style="margin-top:16px">' + (idx.length ? '<button class="go" id="wprac">Practise week ' + w + '</button>' : '') + '</div><p class="small" style="margin-top:10px">Extra practice. It does not count toward your weekly STELLA.</p></div>';
+    '</tbody></table><div class="row" style="margin-top:16px">' + (idx.length && (w !== p.week || p.mode !== 'week' || Math.max(newCount(p), p.introduced, p.ahead && p.ahead.week === p.week ? p.ahead.n : 0) > 0) && w <= p.week ? '<button class="go" id="wprac">Practise week ' + w + '</button>' : '') + '</div><p class="small" style="margin-top:10px">Extra practice. It does not count toward your weekly STELLA.</p></div>';
   $('#back').onclick = () => menu(id);
-  if ($('#wprac')) $('#wprac').onclick = () => drill(id, shuffle(idx), idx.length, () => {
+  /* page-order check 2026-12-12: practising the current week asks only the sentences already learned, never the ones still to come */
+  const learned = w === p.week && p.mode === 'week' ? idx.slice(0, Math.max(newCount(p), p.introduced, p.ahead && p.ahead.week === p.week ? p.ahead.n : 0)) : w > p.week ? [] : idx;
+  if ($('#wprac')) $('#wprac').onclick = () => drill(id, shuffle(learned), learned.length, () => {
     app.innerHTML = '<div class="panel" style="text-align:center">' + STAR + '<h2>Week ' + w + ' practised!</h2><p class="sub">Great extra work. Today\'s practice stays the same, and this does not count toward your weekly STELLA.</p><div class="row" style="justify-content:center;margin-top:16px"><button class="go" id="ok">Back</button></div></div>';
     confetti(); chime(true); $('#ok').onclick = () => menu(id);
   });
@@ -918,7 +968,7 @@ function intro(id, queue, done, early){
   inRun(id);
   const l = learner(id), p = prog(id);
   if (!queue.length) return done();
-  const i = queue[0], s = l.sentences[i];
+  const i = queue[0], s = l.sentences[i]; screenIt = s.it;
   app.innerHTML = '<div class="top"><h2>New sentence!</h2><button class="ghost" id="back">Stop</button></div>' +
     /* Paolo 2026-12-12 (later): no step labels. One line: English with the megaphone, arrow, Italian with the microphone. Then Got it! */
     '<div class="panel">' + me(id) + '<div class="nswrap"><div class="nsrow"><span class="pair"><span class="flagp">' + FLAG_EN + '</span><span class="en">' + esc(s.en) + '</span><button class="say" id="say" aria-label="Listen" title="Listen">' + MEGA + '</button></span>' +
@@ -968,7 +1018,7 @@ function drill(id, queue, total, onFinish, mix){
       if (res === 'close') missed.add(queue[0]); /* only reachable if slips are forgiven again (Q32 c sets none) */
       const i = queue.shift();
       if (right) { firstTry++; step(); } /* Paolo 2026-12-11: no second screen with the same sentence after a right answer; listen and repeat sit on the answer screen */
-      else { mistakes++; missed.add(i); retype(id, l.sentences[i], () => { queue.push(i); step(); }); }
+      else { mistakes++; missed.add(i); retype(id, l.sentences[i], () => { justShown.add(i); queue.push(i); step(); }); } /* just copied 3 times: no Italian screen before the retry */
     }, false, !!mx && !justShown.delete(queue[0]));
   };
   step();
@@ -1059,6 +1109,7 @@ function repeatAloud(id, s, done){
 }
 
 function ask(id, s, frac, kind, cb, examMode, help){
+  screenIt = s.it;
   /* Paolo 2026-12-12: in practice, show the Italian (megaphone, microphone) BEFORE typing; the typing screen then shows only the English */
   if (help === true) {
     app.innerHTML = '<div class="top"><span class="pill">' + esc(kind) + '</span><button class="ghost" id="back">Stop</button></div>' +
@@ -1111,6 +1162,7 @@ function accents(inp){
 }
 
 function retype(id, s, done){
+  screenIt = s.it;
   let n = 0; const need = RETYPE();
   const draw = () => {
     app.innerHTML = '<div class="top"><span class="pill r">Write it ' + need + ' times</span><button class="ghost" id="back">Stop</button></div>' +
@@ -1144,7 +1196,7 @@ async function finishPractice(id, total, mistakes, score){
 }
 
 function exam(id){
-  inRun(id);
+  inRun(id); noBack = true; lookStack = [];
   const l = learner(id), p = prog(id), set = shuffle(examSet(l, p));
   const type = p.mode === 'week' && !monthWeek(p) ? 'week' : 'month';
   app.innerHTML = '<div class="top"><h2>' + (type === 'week' ? 'Weekly exam' : 'Monthly exam') + '</h2><button class="ghost" id="back">Not now</button></div><div class="panel"><p>' + set.length + ' sentences. One try each, no help. You need ' + Math.round(PASS() * 100) + '% (percentage of sentences right) to pass.</p><div class="row"><button class="go red" id="go">I am ready</button></div></div>';
@@ -1207,7 +1259,7 @@ function quizAsk(id, qq, form, label, cb, keepEn){
   });
 }
 function factCard(itemId){
-  const it = QZ.items[itemId];
+  const it = QZ.items[itemId]; screenIt = it.it;
   return '<div class="fact"><img src="' + esc(qimg(itemId)) + '" alt="' + esc(it.en) + '"><div class="nmrow"><div class="it">' + esc(tf(it.it)) + '</div><button class="say" id="say" aria-label="Listen" title="Listen">' + MEGA + '</button></div>' +
     '<p class="fx"><b class="fxen">' + esc(it.en) + '</b>' + esc(it.fact) + '</p></div>'; /* Paolo 2026-12-12: translation (bold) and fun fact in one box */
 }
@@ -1295,7 +1347,7 @@ function askAhead(id, list, then, of0, total){
 }
 /* weekly (7) or monthly (28) test: one try each, N2P or P2N at random (50% each), pass at 80% (6 of 7) */
 function quizTest(id){
-  inRun(id);
+  inRun(id); noBack = true; lookStack = [];
   const p = prog(id), q = qprog(p), set = shuffle(qTestSet(q)), type = qTestType(q), need = Math.ceil(PASS() * set.length - 1e-9);
   app.innerHTML = '<div class="top"><h2>' + (type === 'week' ? 'Weekly quiz test' : 'Monthly quiz test') + '</h2><button class="ghost" id="back">Not now</button></div><div class="panel"><p>' + set.length + ' questions. One try each, no help. You need ' + need + ' of ' + set.length + ' questions right to pass.</p><div class="row"><button class="go red" id="go">I am ready</button></div></div>';
   $('#back').onclick = () => menu(id);
