@@ -242,6 +242,10 @@ main > .top:has(.hi){flex-wrap:nowrap;align-items:flex-start}main > .top:has(.hi
 .steps > .stp{background:none;color:var(--soft);box-shadow:none;border-radius:0;padding:0;text-align:left;font-size:19px;cursor:default;user-select:none}
 .steps > .stp::after{left:22px;transform:none;margin-top:8px;border-left-width:7px;border-right-width:7px;border-top:10px solid color-mix(in srgb,var(--soft) 55%,transparent)}
 @media (max-width:520px){.steps > .stp{font-size:14px;padding:0}.steps > .stp::after{left:14px;border-top-width:8px}}
+/* Paolo 2026-12-12: listen, microphone and Got it! share one clickable style (solid green, white, raised) */
+.say{background:var(--green);color:#fff;box-shadow:0 4px 0 color-mix(in srgb,var(--green) 60%,#000);min-height:48px;min-width:60px;border-radius:14px}
+.say:active{transform:translateY(3px);box-shadow:0 1px 0 color-mix(in srgb,var(--green) 60%,#000)}
+.say.mic.on{background:var(--red);box-shadow:0 4px 0 color-mix(in srgb,var(--red) 60%,#000)}
 </style>
 </head>
 <body>
@@ -653,7 +657,7 @@ function dotState(p, d, t){
 }
 /* Updates: phones and tablets keep pages open for days, so check for a newer version when the app comes back into view
    and reload it on the home screen only (never in the middle of a practice or exam). */
-const BUILD = '20261212005417';
+const BUILD = '20261212005541';
 let newer = false;
 async function checkUpdate(){
   if (!/^https?:/.test(location.protocol) || newer) return;
