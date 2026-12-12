@@ -702,7 +702,7 @@ function dotState(p, d, t){
 }
 /* Updates: phones and tablets keep pages open for days, so check for a newer version when the app comes back into view
    and reload it on the home screen only (never in the middle of a practice or exam). */
-const BUILD = '20261212173416';
+const BUILD = '20261212174739';
 let newer = false;
 async function checkUpdate(){
   if (!/^https?:/.test(location.protocol) || newer) return;
@@ -769,7 +769,10 @@ function lookBack(){
     app.querySelectorAll('button').forEach(b => {
       if (b.classList.contains('say') && !b.classList.contains('mic') && snap.it) { b.onclick = () => speak(snap.it); return; }
       if (b.closest('.top')) { b.remove(); return; }
-      b.disabled = true; b.classList.add('lookoff');
+      /* Paolo 2026-12-12: no dimmed buttons when looking back; action buttons are hidden, Continue is the way on */
+      if (b.matches('.go, .ghost, .mic, #chk, #ok')) { b.remove(); return; }
+      if (b.matches('#qq, #enb')) { b.disabled = false; b.onclick = () => app.querySelectorAll('.qbox .qen').forEach(e => e.hidden = !e.hidden); return; }
+      b.disabled = false; b.style.pointerEvents = 'none'; b.tabIndex = -1; /* answer tiles: shown as they were, not tappable, not dimmed */
     });
     let top = app.querySelector('.top');
     if (!top) { top = document.createElement('div'); top.className = 'top'; app.prepend(top); }
@@ -972,7 +975,7 @@ function nextDay(id){
     if ($('#nday')) $('#nday').onclick = () => nextDay(id);
   };
   let qi = 0; const mx = {left: () => qs.length - qi, ask: then => { const qq = qs[qi++]; askAhead(id, [qq], then, qi - 1, qs.length); }};
-  if (k < 0) drill(id, [], 0, done, mx); else intro(id, [wk[k]], () => drill(id, shuffle(wk.slice(0, k + 1)), k + 1, done, mx), true);
+  if (k < 0) drill(id, [], 0, done, mx); else drill(id, [wk[k]].concat(shuffle(wk.slice(0, k))), k + 1, done, mx, {set: new Set([wk[k]]), early: true});
 }
 function ahead(id){
   const l = learner(id), p = prog(id), k = aheadNext(l, p);
@@ -1008,7 +1011,9 @@ function practice(id, mix){
   const l = learner(id), p = prog(id), set = practiceSet(l, p);
   const wk = weekIdx(l, p.week);
   const fresh = p.mode === 'week' ? set.filter(i => wk.indexOf(i) >= p.introduced) : [];
-  intro(id, fresh, () => drill(id, shuffle(set), set.length, null, mix));
+  /* Paolo 2026-12-12: each new sentence is shown, then typed right away; new sentences come first, in order, then the random mix */
+  const rest = shuffle(set.filter(i => !fresh.includes(i)));
+  drill(id, fresh.concat(rest), set.length, null, mix, {set: new Set(fresh), early: false});
 }
 /* Quiz box (Paolo 2026-12-11): one exercise. Today's first Italy question, then the sentences with today's other Italy questions in between (Q79: 4 a day);
    any left over come after the last sentence */
@@ -1025,27 +1030,32 @@ function passportYes(id){
 /* today's Italy questions still to answer */
 const qLeft = p => { const e = qprog(p).days[today()]; if (e && !e.plan) return 0; const ans = (e && e.ans) || {}; return qPlanIds(p).filter(k => qById(k) && !(k in ans)).length; };
 /* a sentence just shown on the New sentence screen is not shown again before its first typing (Paolo 2026-12-12) */
-const justShown = new Set();
+const justShown = new Set(), copied = new Set(); /* copied = just written 3 times: its retry comes later, typed without the Italian screen */
 const mixRnd = () => window.__UNA_TEST && window.__UNA_RND ? window.__UNA_RND() : Math.random(); /* tests can fix the order */
 const dailyMix = id => ({left: () => qLeft(prog(id)), ask: then => quizDaily(id, then, 'Italy question')});
 /* mix: true = today's Italy questions, or {left(), ask(then)}; each next question is an Italy question with probability (Italy questions left) / (all questions left).
    Practice with a mix (the daily practice and the next day) shows the Italian sentence and its sound on every sentence question (Paolo 2026-12-12). */
-function drill(id, queue, total, onFinish, mix){
+function drill(id, queue, total, onFinish, mix, fresh){
   inRun(id);
   const l = learner(id), p = prog(id), mx = mix === true ? dailyMix(id) : mix || null;
   const all = total + (mx ? mx.left() : 0); let pos = 0;
   let firstTry = 0, mistakes = 0, n = 0; const missed = new Set();
   const step = () => {
     const ql = mx ? mx.left() : 0;
-    if (ql && (!queue.length || mixRnd() < ql / (ql + queue.length))) { pos++; return mx.ask(step); }
+    /* Paolo 2026-12-12: a sentence just shown on the New sentence screen is typed right away, never after an Italy question */
+    const js = queue.findIndex(x => justShown.has(x));
+    if (js > 0) queue.unshift(queue.splice(js, 1)[0]);
+    const isNew = fresh && queue.length && fresh.set.has(queue[0]);
+    if (js < 0 && !isNew && ql && (!queue.length || mixRnd() < ql / (ql + queue.length))) { pos++; return mx.ask(step); }
+    if (isNew) { const i = queue[0]; fresh.set.delete(i); return intro(id, [i], step, fresh.early); } /* New sentence screen, then it is typed right away (justShown) */
     if (!queue.length) return onFinish ? onFinish() : finishPractice(id, total, mistakes, total ? (total - missed.size) / total : 1);
     n++; pos++;
     ask(id, l.sentences[queue[0]], Math.min(1, (pos - 1) / Math.max(1, all)), 'Practice', (right, res) => {
       if (res === 'close') missed.add(queue[0]); /* only reachable if slips are forgiven again (Q32 c sets none) */
       const i = queue.shift();
       if (right) { firstTry++; step(); } /* Paolo 2026-12-11: no second screen with the same sentence after a right answer; listen and repeat sit on the answer screen */
-      else { mistakes++; missed.add(i); retype(id, l.sentences[i], () => { justShown.add(i); queue.push(i); step(); }); } /* just copied 3 times: no Italian screen before the retry */
-    }, false, !!mx && !justShown.delete(queue[0]));
+      else { mistakes++; missed.add(i); retype(id, l.sentences[i], () => { copied.add(i); queue.push(i); step(); }); } /* just copied 3 times: no Italian screen before the retry */
+    }, false, !!mx && ![justShown.delete(queue[0]), copied.delete(queue[0])].some(Boolean));
   };
   step();
 }
