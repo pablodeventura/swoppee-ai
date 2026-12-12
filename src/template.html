@@ -1073,10 +1073,14 @@ function practice(id, mix){
 function passportYes(id){
   const l = learner(id), p = prog(id), t = today();
   runLabel = {t: 'Week ' + (sentLocked(p) ? p.week - 1 : p.week) + ' learning', c: 'learn'};
-  const sentences = practiceSet(l, p).length > 0;
+  const sentences = practiceSet(l, p).filter(notAsked(l, p)).length > 0;
   /* Paolo 2026-12-12: one sequence that mixes sentence and Italy questions at random (replaces: first Italy question before the sentences) */
-  if (sentences) return practice(id, true);
+  if (sentences || (!p.days[t] && practiceSet(l, p).length)) return practice(id, true);
   if (qPending(p)) return quizDaily(id);
+  /* 2026-12-12 fix: today's practice is done and nothing may be asked twice today, so the passport goes on to the next day,
+     or to the week options once the whole week is learned (it used to open an empty "Practice done!" screen) */
+  if (nextDayReady(l, p)) return nextDay(id);
+  if (weekTestReady(l, p)) { menu(id); return weekChoose(id, p.week, null, $('.go1 .two')); }
   menu(id);
 }
 
