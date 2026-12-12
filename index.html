@@ -720,7 +720,7 @@ function dotState(p, d, t){
 }
 /* Updates: phones and tablets keep pages open for days, so check for a newer version when the app comes back into view
    and reload it on the home screen only (never in the middle of a practice or exam). */
-const BUILD = '20261212190239';
+const BUILD = '20261212214541';
 let newer = false;
 async function checkUpdate(){
   if (!/^https?:/.test(location.protocol) || newer) return;
@@ -908,7 +908,7 @@ function menu(id){
   app.innerHTML = '<div class="top"><div><h1 class="hi"><span>Ciao ' + esc(l.name) + '!' + (mtxt ? ' <button class="modbtn" id="modb" aria-label="Show English">' + esc(mtxt + mend) + '</button>' : '') + modMark(mn) + '</span>' + me(id).replace('class="me"', 'class="me inh"') + '</h1>' + (mtxt ? '<p class="qen modeng" id="moden" hidden>' + esc(MODULES[mn].en) + '</p>' : '') + (p.mode === 'week' ? '' : '<p class="sub">' + esc(label) + '</p>') + '</div><button class="ghost" id="back">Home</button></div>' +
     weekMap(l, p) +
     /* Paolo 2026-12-12 (Img0101a): the day circles sit in a yellow box titled Week N days, with a pointer up to that week's box */
-    '<div class="wdays"><span class="wdtail" aria-hidden="true"></span><div class="wdt">Week ' + (sentLocked(p) ? p.week - 1 : p.week) + ' days</div><div class="ldays dots" aria-label="This week">' + wk.map((d, i) => { const st = dotState(p, d, t); return '<button type="button" class="day" data-k="' + (i + 1) + '"><span class="dot ' + st + (d === t ? ' today' : '') + '" title="' + d + '">' + 'SSMTWTF'[i] + '</span><span class="lab">' + (DOTLAB[st] || '') + '</span></button>'; }).join('') + '</div></div>' +
+    '<div class="wdays"><span class="wdtail" aria-hidden="true"></span><div class="ldays dots" aria-label="This week">' + wk.map((d, i) => { const st = dotState(p, d, t); return '<button type="button" class="day" data-k="' + (i + 1) + '"><span class="dot ' + st + (d === t ? ' today' : '') + '" title="' + d + '">' + 'SSMTWTF'[i] + '</span><span class="lab">' + (DOTLAB[st] || '') + '</span></button>'; }).join('') + '</div></div>' +
     (sentLocked(p) ? '<p class="lockmsg">&#128274; Week ' + p.week + ' opens when you pass the Italy quiz test. Until then you practise last week\'s sentences.</p>' : quizLocked(p) ? '<p class="lockmsg">&#128274; New Italy questions open when you pass the sentence exam.</p>' : '') +
     '<div class="go1">' + (!doneToday && noSentences && !qq ? '<p class="sub">New sentences are coming soon. Ask Papà!</p>' : '') + /* Paolo 2026-12-12: no Today is done text on the learner page */
     (noSentences && !qq ? '' : '<div class="two"><button class="gobig" id="prac" data-n="' + set.length + '">' + ITALYMAP + PASSPORT + '<span>Lo vuoi il passaporto italiano?</span></button><button class="gobig lazy" id="nope"><span>No, I am lazy!</span></button></div>') +
