@@ -260,6 +260,7 @@ main > .top:has(.hi){flex-wrap:nowrap;align-items:flex-start}main > .top:has(.hi
 .donebar{max-width:420px;margin:14px auto 4px;text-align:left}.donebar .mlab{font-family:Fredoka,sans-serif;font-weight:700;color:var(--ink)}.donebar .sbar .bar{max-width:none;height:28px}.closer{margin:6px 0 0;font-weight:800;color:var(--ink)}
 .nswrap{container-type:inline-size}
 .nsrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px 14px;padding-right:58px}.nsrow .pair{display:contents}.nsrow .en,.nsrow .it{display:block;margin:0}.nsrow .arr{grid-column:1/-1;justify-self:start;margin-left:12px;line-height:1;transform:rotate(90deg)}
+@media (max-width:640px){.nswrap{clear:both}.nsrow{padding-right:0;gap:10px}.nsrow .en,.nsrow .it{font-size:clamp(20px,6vw,26px)}} /* phones: below the learner icon, full width (2026-12-13 audit) */
 @container (min-width:860px){.nsrow{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:16px}.nsrow .pair{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px}.nsrow .arr{grid-column:auto;transform:none}}
 .helpit{margin:0 0 8px}
 .top .pill.mode{font-size:22px;font-family:Fredoka,sans-serif}.top .pill.mlearn{color:#9be7b0}.top .pill.mtprac{color:#cfe3ff}.top .pill.mtest{color:#ffc2c2}
@@ -735,7 +736,7 @@ function dotState(p, d, t){
 }
 /* Updates: phones and tablets keep pages open for days, so check for a newer version when the app comes back into view
    and reload it on the home screen only (never in the middle of a practice or exam). */
-const BUILD = '20261213013207';
+const BUILD = '20261213013746';
 let newer = false;
 async function checkUpdate(){
   if (!/^https?:/.test(location.protocol) || newer) return;
