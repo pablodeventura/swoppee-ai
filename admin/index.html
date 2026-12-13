@@ -775,7 +775,7 @@ function dotState(p, d, t){
 }
 /* Updates: phones and tablets keep pages open for days, so check for a newer version when the app comes back into view
    and reload it on the home screen only (never in the middle of a practice or exam). */
-const BUILD = '20261213193027';
+const BUILD = '20261213200853';
 let newer = false;
 async function checkUpdate(){
   if (!/^https?:/.test(location.protocol) || newer) return;
@@ -1458,8 +1458,8 @@ function quizAsk(id, qq, form, label, cb, keepEn){
     '<div class="panel qbox"><div class="qtop"><div><button class="qq" id="qq">' + esc(tf(txt.it)) + '</button><span class="qen" ' + (enOn ? '' : 'hidden') + '>' + esc(txt.en) + '</span></div>' +
     '<button class="enbtn" id="enb" aria-label="Show English" title="Show English">' + FLAG_EN + '</button></div>' +
     (form === 'N2P'
-      ? '<div class="qgrid">' + opts.map(o => '<button class="qpic qa" data-o="' + esc(o) + '" aria-label="Picture"><img src="' + esc(qimg(o)) + '" alt=""></button>').join('') + '</div>'
-      : '<img class="qbig" src="' + esc(qimg(qq.item)) + '" alt=""><div class="qnames">' + opts.map(o => '<button class="qname qa" data-o="' + esc(o) + '">' + esc(tf(QZ.items[o].it)) + '<span class="qen" ' + (enOn ? '' : 'hidden') + '>' + esc(QZ.items[o].en) + '</span></button>').join('') + '</div>') +
+      ? '<div class="qgrid">' + opts.map(o => '<button class="qpic qa" data-o="' + esc(o) + '" aria-label="Picture"><img src="' + esc(qimg(o)) + '" alt="" fetchpriority="high"></button>').join('') + '</div>'
+      : '<img class="qbig" src="' + esc(qimg(qq.item)) + '" alt="" fetchpriority="high"><div class="qnames">' + opts.map(o => '<button class="qname qa" data-o="' + esc(o) + '">' + esc(tf(QZ.items[o].it)) + '<span class="qen" ' + (enOn ? '' : 'hidden') + '>' + esc(QZ.items[o].en) + '</span></button>').join('') + '</div>') +
     '<p class="qmsg" id="qmsg"></p><span class="qspin">' + SPIN + '</span></div>';
   $('#back').onclick = () => menu(id);
   { const box = app.querySelector('.qbox'), imgs = [...box.querySelectorAll('img')].filter(im => !im.complete);
