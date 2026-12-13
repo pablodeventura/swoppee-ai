@@ -1507,11 +1507,13 @@ function englishVoice(){ try { const vs = speechSynthesis.getVoices().filter(v =
   for (const n of ['Samantha', 'Google US English', 'Karen', 'Daniel', 'Moira']) { const v = vs.find(x => x.name.indexOf(n) >= 0); if (v) return v; }
   return vs[0] || null; } catch(e){ return null; } }
 const factSpeech = t => String(t).replace(/\s*\([^)]*\)/g, '');
-function speakFact(itemId){
+/* Paolo 2026-12-13: read the whole box, right or wrong: Italian name, then the English title (when it differs), then the fact.
+   keep = true after a wrong answer, so "Gum gum!" is not cut off. */
+function speakFact(itemId, keep){
   const it = QZ.items[itemId]; if (!it) return;
-  try { ssCancel();
+  try { if (!keep) ssCancel();
     const a = new SpeechSynthesisUtterance(it.it); a.lang = 'it-IT'; const vi = italianVoice(); if (vi) a.voice = vi; a.rate = .85;
-    const b = new SpeechSynthesisUtterance(factSpeech(it.fact)); b.lang = 'en-US'; const ve = englishVoice(); if (ve) b.voice = ve; b.rate = .95;
+    const b = new SpeechSynthesisUtterance((plainWords(it.en) === plainWords(it.it) ? '' : factSpeech(it.en).replace(/[.!?]*$/, '') + '. ') + factSpeech(it.fact)); b.lang = 'en-US'; const ve = englishVoice(); if (ve) b.voice = ve; b.rate = .95;
     ssSpeak(a); ssSpeak(b); } catch(e){}
 }
 function dumDum(el){
@@ -1544,7 +1546,7 @@ function quizDaily(id, then, label){
       if ($('#nday')) $('#nday').onclick = () => { ssCancel(); nextDay(id); };
       if (now && !was) { confetti(); growBar(); }
       const hush = () => { ssCancel(); };
-      $('#say').onclick = () => speakFact(qq.item); if (right) speakFact(qq.item); else speak(QZ.items[qq.item].it);
+      $('#say').onclick = () => speakFact(qq.item); speakFact(qq.item, !right);
       if ($('#ok')) $('#ok').onclick = () => { hush(); menu(id); };
       if ($('#snext')) $('#snext').onclick = () => { hush(); then ? then() : sentNext ? practice(id, true) : quizDaily(id); };
       save();
@@ -1572,7 +1574,7 @@ function askAhead(id, list, then, of0, total, practiceOnly){
       setTimeout(() => {
         app.innerHTML = '<div class="panel" style="text-align:center">' + factCard(qq.item) + '<h2 style="margin-top:14px">' + (right ? esc(cheer(id)) : 'Now you know it!') + '</h2>' +
           '<div class="row" style="justify-content:center;margin-top:12px"><button class="go" id="snext">Next</button></div></div>';
-        $('#say').onclick = () => speakFact(qq.item); if (right) speakFact(qq.item); else speak(QZ.items[qq.item].it);
+        $('#say').onclick = () => speakFact(qq.item); speakFact(qq.item, !right);
         $('#snext').onclick = () => { ssCancel(); step(); };
       }, right ? 500 : 2600);
     }, false);
