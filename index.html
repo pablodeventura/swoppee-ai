@@ -392,6 +392,10 @@ function italianVoice(alt){ const vs = italianVoices(); return vs[alt ? 1 : 0] |
    wakes a stuck speech engine (resume), waits a moment after a cancel (Chrome can drop a speak sent right after cancel), and retries an Italian utterance
    with the next Italian voice when the first voice fails (online voices can fail silently). */
 let ssCancelAt = 0, ssQ = [], ssT = null; const ssKeep = [];
+const SS_APPLE = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+/* iPhone and iPad: the first tap anywhere unlocks speech for the page (a silent empty utterance), so later automatic readings are not blocked */
+(function(){ const un = () => { try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch(e){} document.removeEventListener('touchend', un, true); document.removeEventListener('click', un, true); };
+  if (SS_APPLE && typeof speechSynthesis !== 'undefined') { document.addEventListener('touchend', un, true); document.addEventListener('click', un, true); } })();
 function ssCancel(){ try { speechSynthesis.cancel(); } catch(e){} ssCancelAt = Date.now(); ssQ = []; if (ssT) { clearTimeout(ssT); ssT = null; } }
 function ssSpeak(u){
   try {
@@ -402,7 +406,13 @@ function ssSpeak(u){
         const alt = italianVoice(true); if (!alt || alt === u.voice) return;
         const r = new SpeechSynthesisUtterance(u.text); r.lang = u.lang; r.voice = alt; r.rate = u.rate; r.pitch = u.pitch; r.__retry = 1; r.onend = u.onend; r.onboundary = u.onboundary; ssSpeak(r); };
     }
-    const wait = 120 - (Date.now() - ssCancelAt);
+    /* 2026-12-13 megaphone fix: iPhone and iPad speak only from inside the tap, so there the utterance goes out at once (no wait after a cancel) */
+    const wait = SS_APPLE ? 0 : 120 - (Date.now() - ssCancelAt);
+    if (/^it/i.test(u.lang || '') && !u.__retry && !u.__dog) { u.__dog = 1; let started = false; const os = u.onstart; u.onstart = e => { started = true; if (os) os(e); };
+      /* watchdog: a speech engine that never starts within 2.5 seconds is reset and the sentence is sent again with the next Italian voice */
+      setTimeout(() => { if (started || ssKeep[ssKeep.length - 1] !== u) return; try { speechSynthesis.cancel(); } catch(e){}
+        const r = new SpeechSynthesisUtterance(u.text); r.lang = u.lang; r.voice = italianVoice(true) || u.voice; r.rate = u.rate; r.pitch = u.pitch; r.__retry = 1; r.onend = u.onend; r.onboundary = u.onboundary;
+        setTimeout(() => { try { speechSynthesis.resume(); } catch(e){} ssKeep.push(r); speechSynthesis.speak(r); }, 150); }, 2500); }
     if (wait > 0 || ssT) { ssQ.push(u); if (!ssT) ssT = setTimeout(() => { ssT = null; const q = ssQ; ssQ = []; try { speechSynthesis.resume(); } catch(e){} q.forEach(x => speechSynthesis.speak(x)); }, Math.max(wait, 0)); return; }
     try { speechSynthesis.resume(); } catch(e){}
     speechSynthesis.speak(u);
@@ -751,7 +761,7 @@ function dotState(p, d, t){
 }
 /* Updates: phones and tablets keep pages open for days, so check for a newer version when the app comes back into view
    and reload it on the home screen only (never in the middle of a practice or exam). */
-const BUILD = '20261213023707';
+const BUILD = '20261213151924';
 let newer = false;
 async function checkUpdate(){
   if (!/^https?:/.test(location.protocol) || newer) return;
