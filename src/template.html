@@ -307,7 +307,7 @@ const daysBetween = (a, b) => Math.round((parse(b) - parse(a)) / 864e5);
 function satOnOrAfter(s){ const d = parse(s); d.setDate(d.getDate() + (6 - d.getDay() + 7) % 7); return iso(d); }
 
 /* ---------- storage: family website database (Supabase) when configured, plus this device's copy ---------- */
-let dirty = false, sb = null;
+let dirty = false, sb = null; const savedAt = {}; /* learner id -> p.updated as last read from or written to the database */
 const CFG = S.backend || null; /* {url, key, email}: public project address and publishable key; data is protected by row-level security */
 function localLoad(){ try { return JSON.parse(localStorage.getItem(LS) || 'null'); } catch(e){ return null; } }
 function localSave(){ try { localStorage.setItem(LS, JSON.stringify({progress: S.progress})); } catch(e){} }
@@ -323,9 +323,13 @@ async function save(){
   localSave(); dirty = true;
   if (!sb) return;
   try {
-    const rows = Object.entries(S.progress).map(([id, p]) => ({learner_id: id, data: p, updated_at: new Date(p.updated || Date.now()).toISOString()}));
+    /* 2026-12-12 fix: write only the learners changed on this device. Writing every learner let a device with an old copy
+       overwrite progress made on another device (several people practising at the same time) */
+    const ch = Object.entries(S.progress).filter(([id, p]) => p && (p.updated || 0) > (savedAt[id] ?? -1));
+    if (!ch.length) { dirty = false; return; }
+    const rows = ch.map(([id, p]) => ({learner_id: id, data: p, updated_at: new Date(p.updated || Date.now()).toISOString()}));
     const { error } = await sb.from('progress').upsert(rows);
-    if (!error) dirty = false;
+    if (!error) { dirty = false; ch.forEach(([id, p]) => { savedAt[id] = p.updated || 0; }); }
   } catch(e){ /* offline: this device keeps its copy and retries on the next action */ }
 }
 function loadScript(src){ return new Promise((ok, no) => { const t = document.createElement('script'); t.src = src; t.onload = ok; t.onerror = no; document.head.appendChild(t); }); }
@@ -365,7 +369,7 @@ async function loadAll(){
   if (l.error || s.error || p.error) { app.innerHTML = '<h1>Una frase al giorno</h1><p class="sub">Something went wrong loading. Try again in a moment.</p>'; return; }
   S.learners = l.data.map(x => ({id: x.id, name: x.name, theme: x.theme, strictness: x.strictness || undefined,
     sentences: s.data.filter(r => r.learner_id === x.id).map(r => ({id: r.id, w: r.week, en: r.en, it: r.it, alt: r.alt || []}))}));
-  S.progress = {}; p.data.forEach(r => { S.progress[r.learner_id] = r.data; });
+  S.progress = {}; p.data.forEach(r => { S.progress[r.learner_id] = r.data; savedAt[r.learner_id] = (r.data && r.data.updated) || 0; });
   noDots(); mergeLocal(); start();
 }
 let tts = null;
