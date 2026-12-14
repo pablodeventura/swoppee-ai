@@ -789,7 +789,7 @@ function dotState(p, d, t){
 }
 /* Updates: phones and tablets keep pages open for days, so check for a newer version when the app comes back into view
    and reload it on the home screen only (never in the middle of a practice or exam). */
-const BUILD = '20261213225135';
+const BUILD = '20261214010313';
 let newer = false;
 async function checkUpdate(){
   if (!/^https?:/.test(location.protocol) || newer) return;
@@ -1294,6 +1294,7 @@ function ask(id, s, frac, kind, cb, examMode, help){
     if (!inp.value.trim()) return;
     answered = true; const res = mark(inp.value, s, allowed(id)), right = res !== 'wrong'; inp.dataset.right = right ? '1' : '0'; inp.dataset.res = res;
     /* Exams (Paolo 2026-12-10): English only, one try, no answer shown and no feedback until the end-of-exam summary */
+    if (!right) noteWrong(id, s, inp.value, examMode ? 'test' : kind);
     if (examMode) return cb(right);
     inp.readOnly = true; inp.classList.add(right ? 'ok' : 'bad'); chime(right);
     if (res === 'right') { confetti(); $('#fb').innerHTML = '<div class="fb good pop"><b>' + cheer(id) + '</b><div class="it">' + esc(tf(s.it)) + '</div></div>'; }
@@ -1308,6 +1309,12 @@ function ask(id, s, frac, kind, cb, examMode, help){
     $('#chk').textContent = examMode || right ? 'Next' : 'Practise it 3 times';
     $('#chk').focus();
   };
+}
+/* 2026-12-14: keep the last 5 wrong answers typed for each sentence (progress.wrongTyped = {sentence id: [{d: date, t: typed, w: where}]}),
+   so a rejected answer can be traced from the database without asking the family for screenshots */
+function noteWrong(id, s, typed, where){
+  try { const p = prog(id), k = s.id || s.it; p.wrongTyped = p.wrongTyped || {}; const a = p.wrongTyped[k] = p.wrongTyped[k] || [];
+    a.push({d: today(), t: String(typed).slice(0, 200), w: where}); while (a.length > 5) a.shift(); p.updated = Date.now(); } catch(e){}
 }
 function accents(inp){
   app.querySelectorAll('.acc button').forEach(b => b.onclick = () => {
@@ -1333,7 +1340,7 @@ function retype(id, s, done){
       e.preventDefault();
       if (!inp.value.trim()) return;
       if (isRight(inp.value, s)) { n++; chime(true); if (n >= need) return done(); draw(); }
-      else { chime(false); inp.classList.add('bad'); const d = diff(inp.value, tf(s.it)); $('#fb').innerHTML = '<div class="fb bad"><b>Almost! Check the red words:</b>' + cmp(d) + '</div>'; inp.select(); }
+      else { chime(false); noteWrong(id, s, inp.value, 'write 3 times'); save(); inp.classList.add('bad'); const d = diff(inp.value, tf(s.it)); $('#fb').innerHTML = '<div class="fb bad"><b>Almost! Check the red words:</b>' + cmp(d) + '</div>'; inp.select(); }
     };
   };
   draw();
