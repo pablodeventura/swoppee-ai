@@ -90,6 +90,36 @@
     "provider": "Wikimedia Commons"
   },
   {
+    "id": "castel_santangelo",
+    "n": 1,
+    "title": "StAngelo Bridge Rome",
+    "author": "AngMoKio",
+    "license": "CC BY-SA 2.5",
+    "license_url": "https://creativecommons.org/licenses/by-sa/2.5",
+    "source_url": "https://commons.wikimedia.org/wiki/File:StAngelo_Bridge_Rome.jpg",
+    "provider": "Wikimedia Commons"
+  },
+  {
+    "id": "castel_santangelo",
+    "n": 2,
+    "title": "Castillo de Sant'Angelo, Roma, Italia, 2022-09-14, DD 55-57 HDR",
+    "author": "Diego Delso",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Castillo_de_Sant%27Angelo,_Roma,_Italia,_2022-09-14,_DD_55-57_HDR.jpg",
+    "provider": "Wikimedia Commons"
+  },
+  {
+    "id": "castel_santangelo",
+    "n": 3,
+    "title": "Castillo de Sant'Angelo, Roma, Italia, 2022-09-14, DD 58-60 HDR",
+    "author": "Diego Delso",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Castillo_de_Sant%27Angelo,_Roma,_Italia,_2022-09-14,_DD_58-60_HDR.jpg",
+    "provider": "Wikimedia Commons"
+  },
+  {
     "id": "david",
     "n": 1,
     "title": "Michelangelo's David - right view 2",
@@ -117,6 +147,36 @@
     "license": "CC BY-SA 4.0",
     "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
     "source_url": "https://commons.wikimedia.org/wiki/File:Michelangelo%27s_David_(Foreground).jpg",
+    "provider": "Wikimedia Commons"
+  },
+  {
+    "id": "dolomiti",
+    "n": 1,
+    "title": "Cristallo group from Prato Piazza, Val Pusteria, Trentino-Alto Adige, Italy, 2025 October",
+    "author": "Ximonic (Simo Räsänen)",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Cristallo_group_from_Prato_Piazza,_Val_Pusteria,_Trentino-Alto_Adige,_Italy,_2025_October.jpg",
+    "provider": "Wikimedia Commons"
+  },
+  {
+    "id": "dolomiti",
+    "n": 2,
+    "title": "Valle della Rienza and Tre Cime di Lavaredo from Alpe Specie, Val Pusteria, Trentino-Alto Adige, Italy, 2025 October",
+    "author": "Ximonic (Simo Räsänen)",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Valle_della_Rienza_and_Tre_Cime_di_Lavaredo_from_Alpe_Specie,_Val_Pusteria,_Trentino-Alto_Adige,_Italy,_2025_October.jpg",
+    "provider": "Wikimedia Commons"
+  },
+  {
+    "id": "dolomiti",
+    "n": 3,
+    "title": "Cristallo group over Lago di Landro, Trentino-Alto Adige, Italy, 2025 October",
+    "author": "Ximonic (Simo Räsänen)",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Cristallo_group_over_Lago_di_Landro,_Trentino-Alto_Adige,_Italy,_2025_October.jpg",
     "provider": "Wikimedia Commons"
   },
   {
@@ -420,6 +480,36 @@
     "provider": "Wikimedia Commons"
   },
   {
+    "id": "uomo_vitruviano",
+    "n": 1,
+    "title": "Da Vinci Vitruve Luc Viatour",
+    "author": "Leonardo da Vinci",
+    "license": "Public domain",
+    "license_url": "No license needed (public domain)",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Da_Vinci_Vitruve_Luc_Viatour.jpg",
+    "provider": "Wikimedia Commons"
+  },
+  {
+    "id": "uomo_vitruviano",
+    "n": 2,
+    "title": "Vitruvian",
+    "author": "Leonardo da Vinci",
+    "license": "Public domain",
+    "license_url": "No license needed (public domain)",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Vitruvian.jpg",
+    "provider": "Wikimedia Commons"
+  },
+  {
+    "id": "uomo_vitruviano",
+    "n": 3,
+    "title": "Vitruvian Man by Leonardo da Vinci",
+    "author": "Paris Orlando",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Vitruvian_Man_by_Leonardo_da_Vinci.jpg",
+    "provider": "Wikimedia Commons"
+  },
+  {
     "id": "venere_botticelli",
     "n": 1,
     "title": "Sandro Botticelli 046",
@@ -447,6 +537,36 @@
     "license": "Public domain",
     "license_url": "No license needed (public domain)",
     "source_url": "https://commons.wikimedia.org/wiki/File:La_nascita_di_Venere_(Botticelli).jpg",
+    "provider": "Wikimedia Commons"
+  },
+  {
+    "id": "vittoriano",
+    "n": 1,
+    "title": "Piazza Venezia - Il Vittoriano",
+    "author": "Paolo Costa Baldi",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Piazza_Venezia_-_Il_Vittoriano.jpg",
+    "provider": "Wikimedia Commons"
+  },
+  {
+    "id": "vittoriano",
+    "n": 2,
+    "title": "Piazza Venezia - Il Vittoriano (cropped)",
+    "author": "Paolo Costa Baldi",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Piazza_Venezia_-_Il_Vittoriano_(cropped).jpg",
+    "provider": "Wikimedia Commons"
+  },
+  {
+    "id": "vittoriano",
+    "n": 3,
+    "title": "Altar della Patria September 2015-1",
+    "author": "Alvesgaspar",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Altar_della_Patria_September_2015-1.jpg",
     "provider": "Wikimedia Commons"
   }
 ]
