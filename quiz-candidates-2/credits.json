@@ -150,6 +150,16 @@
     "provider": "Wikimedia Commons"
   },
   {
+    "id": "compagnoni",
+    "n": 1,
+    "title": "Paolo De Chiesa and Deborah Compagnoni",
+    "author": "Luca Viscardi from milano, italy",
+    "license": "CC BY-SA 2.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Paolo_De_Chiesa_and_Deborah_Compagnoni.jpg",
+    "provider": "Wikimedia Commons"
+  },
+  {
     "id": "david",
     "n": 1,
     "title": "Michelangelo's David - right view 2",
@@ -330,6 +340,96 @@
     "provider": "Wikimedia Commons"
   },
   {
+    "id": "funny_yankee_stadium",
+    "n": 1,
+    "title": "Yankee Stadium upper deck 2010",
+    "author": "Matt Boulton",
+    "license": "CC BY-SA 2.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Yankee_Stadium_upper_deck_2010.jpg",
+    "provider": "Wikimedia Commons"
+  },
+  {
+    "id": "funny_yankee_stadium",
+    "n": 2,
+    "title": "Yankee Stadium aerial from Blackhawk",
+    "author": "Severin St. Martin",
+    "license": "CC BY 2.0",
+    "license_url": "https://creativecommons.org/licenses/by/2.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Yankee_Stadium_aerial_from_Blackhawk.jpg",
+    "provider": "Wikimedia Commons"
+  },
+  {
+    "id": "funny_yankee_stadium",
+    "n": 3,
+    "title": "Yankee-stadium-2023",
+    "author": "Rachel Nicastro",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Yankee-stadium-2023.jpg",
+    "provider": "Wikimedia Commons"
+  },
+  {
+    "id": "ganna",
+    "n": 1,
+    "title": "2022-08-17 European Championships 2022 – Road Cycling Men's Time Trial by Sandro Halank–103",
+    "author": "Sandro Halank , Wikimedia Commons",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:2022-08-17_European_Championships_2022_%E2%80%93_Road_Cycling_Men%27s_Time_Trial_by_Sandro_Halank%E2%80%93103.jpg",
+    "provider": "Wikimedia Commons"
+  },
+  {
+    "id": "ganna",
+    "n": 2,
+    "title": "Podium - Filippo Ganna - Niklas Larsen - Remco Evenepoel - 2025 European championship - TT - Étoile-sur-Rhône",
+    "author": "Kakoula10",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Podium_-_Filippo_Ganna_-_Niklas_Larsen_-_Remco_Evenepoel_-_2025_European_championship_-_TT_-_%C3%89toile-sur-Rh%C3%B4ne.jpg",
+    "provider": "Wikimedia Commons"
+  },
+  {
+    "id": "ganna",
+    "n": 3,
+    "title": "Étoile de Bessèges 2022 - étape 5 - Filippo Ganna 2",
+    "author": "Marianne Casamance",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:%C3%89toile_de_Bess%C3%A8ges_2022_-_%C3%A9tape_5_-_Filippo_Ganna_2.jpg",
+    "provider": "Wikimedia Commons"
+  },
+  {
+    "id": "goggia",
+    "n": 1,
+    "title": "Sofia Goggia in Courchevel, 20 december 2015 04",
+    "author": "Krzysztof Golik",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Sofia_Goggia_in_Courchevel,_20_december_2015_04.JPG",
+    "provider": "Wikimedia Commons"
+  },
+  {
+    "id": "goggia",
+    "n": 2,
+    "title": "Sofia Goggia in Courchevel, 20 december 2015 01",
+    "author": "Krzysztof Golik",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Sofia_Goggia_in_Courchevel,_20_december_2015_01.JPG",
+    "provider": "Wikimedia Commons"
+  },
+  {
+    "id": "goggia",
+    "n": 3,
+    "title": "Sofia Goggia in Courchevel, 20 december 2015 05",
+    "author": "Krzysztof Golik",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Sofia_Goggia_in_Courchevel,_20_december_2015_05.JPG",
+    "provider": "Wikimedia Commons"
+  },
+  {
     "id": "gondola_venezia",
     "n": 1,
     "title": "Gondola on the Canal Grande in Venice",
@@ -357,6 +457,36 @@
     "license": "CC BY 4.0",
     "license_url": "https://creativecommons.org/licenses/by/4.0",
     "source_url": "https://commons.wikimedia.org/wiki/File:Gondola_in_Venice,_Italy.jpg",
+    "provider": "Wikimedia Commons"
+  },
+  {
+    "id": "kostner",
+    "n": 1,
+    "title": "Jielbeaumadier Virtue Moir Kostner Chan Szolkowy Savchenko WFSC Nice 2012",
+    "author": "Jiel Beaumadier",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Jielbeaumadier_Virtue_Moir_Kostner_Chan_Szolkowy_Savchenko_WFSC_Nice_2012.jpg",
+    "provider": "Wikimedia Commons"
+  },
+  {
+    "id": "kostner",
+    "n": 2,
+    "title": "Carolina Kostner at 2013 Italian Figure Skating Championships",
+    "author": "Deneb7000",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Carolina_Kostner_at_2013_Italian_Figure_Skating_Championships.jpg",
+    "provider": "Wikimedia Commons"
+  },
+  {
+    "id": "kostner",
+    "n": 3,
+    "title": "2018 EC Carolina Kostner 2018-01-18 17-34-31 (2)",
+    "author": "Luu",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:2018_EC_Carolina_Kostner_2018-01-18_17-34-31_(2).jpg",
     "provider": "Wikimedia Commons"
   },
   {
@@ -507,6 +637,36 @@
     "license": "CC BY-SA 3.0",
     "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
     "source_url": "https://commons.wikimedia.org/wiki/File:Fireworks_over_Ponte_Vecchio.JPG",
+    "provider": "Wikimedia Commons"
+  },
+  {
+    "id": "rossi_vale",
+    "n": 1,
+    "title": "Yamaha MotoGP factory rider Valentino Rossi",
+    "author": "Artem Lepesin",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Yamaha_MotoGP_factory_rider_Valentino_Rossi.jpg",
+    "provider": "Wikimedia Commons"
+  },
+  {
+    "id": "rossi_vale",
+    "n": 2,
+    "title": "Yamaha MotoGP factory rider Valentino Rossi (cut-out)",
+    "author": "Original: Artem Lepesin / Derivative work: Danyele",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Yamaha_MotoGP_factory_rider_Valentino_Rossi_(cut-out).jpg",
+    "provider": "Wikimedia Commons"
+  },
+  {
+    "id": "rossi_vale",
+    "n": 3,
+    "title": "Valentino Rossi (15131853765)",
+    "author": "Nic Redhead from Birmingham, UK",
+    "license": "CC BY-SA 2.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Valentino_Rossi_(15131853765).jpg",
     "provider": "Wikimedia Commons"
   },
   {
