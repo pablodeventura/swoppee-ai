@@ -60,6 +60,66 @@
     "provider": "Wikimedia Commons"
   },
   {
+    "id": "athlete_carl_lewis",
+    "n": 1,
+    "title": "Save The World Awards 2009 show06 - Carl Lewis",
+    "author": "Manfred Werner - Tsui",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Save_The_World_Awards_2009_show06_-_Carl_Lewis.jpg",
+    "provider": "Wikimedia Commons"
+  },
+  {
+    "id": "athlete_carl_lewis",
+    "n": 2,
+    "title": "Carl Lewis 1996",
+    "author": "Kingkongphoto & www.celebrity-photos.com from Laurel Maryland, USA",
+    "license": "CC BY-SA 2.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Carl_Lewis_1996.jpg",
+    "provider": "Wikimedia Commons"
+  },
+  {
+    "id": "athlete_carl_lewis",
+    "n": 3,
+    "title": "Carl Lewis in Singapore (2006)",
+    "author": "https://www.flickr.com/photos/moi-carine moi-carine",
+    "license": "CC BY-SA 2.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Carl_Lewis_in_Singapore_(2006).jpg",
+    "provider": "Wikimedia Commons"
+  },
+  {
+    "id": "athlete_usain_bolt",
+    "n": 1,
+    "title": "Usain Bolt Olympics Celebration",
+    "author": "Richard Giles",
+    "license": "CC BY-SA 2.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Usain_Bolt_Olympics_Celebration.jpg",
+    "provider": "Wikimedia Commons"
+  },
+  {
+    "id": "athlete_usain_bolt",
+    "n": 2,
+    "title": "Usain Bolt and Perri",
+    "author": "Brunel University from London, UK",
+    "license": "CC BY 2.0",
+    "license_url": "https://creativecommons.org/licenses/by/2.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Usain_Bolt_and_Perri.jpg",
+    "provider": "Wikimedia Commons"
+  },
+  {
+    "id": "athlete_usain_bolt",
+    "n": 3,
+    "title": "Usain Bolt (9391715151)",
+    "author": "Neil",
+    "license": "CC BY 2.0",
+    "license_url": "https://creativecommons.org/licenses/by/2.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Usain_Bolt_(9391715151).jpg",
+    "provider": "Wikimedia Commons"
+  },
+  {
     "id": "cappella_sistina",
     "n": 1,
     "title": "CAPPELLA SISTINA Ceiling",
@@ -847,6 +907,96 @@
     "license": "Public domain",
     "license_url": "No license needed (public domain)",
     "source_url": "https://commons.wikimedia.org/wiki/File:Mona_Lisa_headcrop.jpg",
+    "provider": "Wikimedia Commons"
+  },
+  {
+    "id": "person_carlsen",
+    "n": 1,
+    "title": "Carlsen Magnus (30238051906)",
+    "author": "Andreas Kontokanis from Piraeus, Greece",
+    "license": "CC BY-SA 2.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Carlsen_Magnus_(30238051906).jpg",
+    "provider": "Wikimedia Commons"
+  },
+  {
+    "id": "person_carlsen",
+    "n": 2,
+    "title": "FIDE World FR Chess Championship 2019 - Magnus Carlsen",
+    "author": "Lennart Ootes",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:FIDE_World_FR_Chess_Championship_2019_-_Magnus_Carlsen.jpg",
+    "provider": "Wikimedia Commons"
+  },
+  {
+    "id": "person_carlsen",
+    "n": 3,
+    "title": "FIDE World FR Chess Championship 2019 - Magnus Carlsen (cropped)",
+    "author": "Lennart Ootes",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:FIDE_World_FR_Chess_Championship_2019_-_Magnus_Carlsen_(cropped).jpg",
+    "provider": "Wikimedia Commons"
+  },
+  {
+    "id": "person_einstein",
+    "n": 1,
+    "title": "Albert Einstein Head cleaned",
+    "author": "Oren Jack Turner",
+    "license": "Public domain",
+    "license_url": "No license needed (public domain)",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Albert_Einstein_Head_cleaned.jpg",
+    "provider": "Wikimedia Commons"
+  },
+  {
+    "id": "person_einstein",
+    "n": 2,
+    "title": "Albert Einstein sticks his tongue",
+    "author": "International News Service",
+    "license": "Public domain",
+    "license_url": "No license needed (public domain)",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Albert_Einstein_sticks_his_tongue.jpg",
+    "provider": "Wikimedia Commons"
+  },
+  {
+    "id": "person_einstein",
+    "n": 3,
+    "title": "Albert Einstein Head",
+    "author": "Photograph by Orren Jack Turner , Princeton, N.J. Modified with Photoshop by PM_Poon and later by Dantadd .",
+    "license": "Public domain",
+    "license_url": "No license needed (public domain)",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Albert_Einstein_Head.jpg",
+    "provider": "Wikimedia Commons"
+  },
+  {
+    "id": "person_langlang",
+    "n": 1,
+    "title": "Apteeker Melchior - 1 - Autor Robert Lang - 4717",
+    "author": "Robert Lang",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Apteeker_Melchior_-_1_-_Autor_Robert_Lang_-_4717.jpg",
+    "provider": "Wikimedia Commons"
+  },
+  {
+    "id": "person_langlang",
+    "n": 2,
+    "title": "John Masey Wright - John Rogers - Robert Burns - Auld Lang Syne",
+    "author": "Adam Cuerden",
+    "license": "Public domain",
+    "license_url": "No license needed (public domain)",
+    "source_url": "https://commons.wikimedia.org/wiki/File:John_Masey_Wright_-_John_Rogers_-_Robert_Burns_-_Auld_Lang_Syne.jpg",
+    "provider": "Wikimedia Commons"
+  },
+  {
+    "id": "person_langlang",
+    "n": 3,
+    "title": "Remiremont - Gymnase Georges-Lang - 10",
+    "author": "Mathieu Kappler",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Remiremont_-_Gymnase_Georges-Lang_-_10.jpg",
     "provider": "Wikimedia Commons"
   },
   {
