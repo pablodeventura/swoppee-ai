@@ -490,6 +490,36 @@
     "provider": "Wikimedia Commons"
   },
   {
+    "id": "funny_soft_serve",
+    "n": 1,
+    "title": "Soft Serve",
+    "author": "Ossewa",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Soft_Serve.jpg",
+    "provider": "Wikimedia Commons"
+  },
+  {
+    "id": "funny_soft_serve",
+    "n": 2,
+    "title": "Black sesame soft ice cream",
+    "author": "Kwekwe",
+    "license": "CC BY-SA 3.0",
+    "license_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Black_sesame_soft_ice_cream.jpg",
+    "provider": "Wikimedia Commons"
+  },
+  {
+    "id": "funny_soft_serve",
+    "n": 3,
+    "title": "Dickey's BBQ Pit Soft Serve Ice Cream Cone (20070080633)",
+    "author": "Willis Lam",
+    "license": "CC BY-SA 2.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Dickey%27s_BBQ_Pit_Soft_Serve_Ice_Cream_Cone_(20070080633).jpg",
+    "provider": "Wikimedia Commons"
+  },
+  {
     "id": "funny_surfer",
     "n": 1,
     "title": "Surfer on waves",
@@ -517,6 +547,36 @@
     "license": "CC BY-SA 2.0",
     "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
     "source_url": "https://commons.wikimedia.org/wiki/File:Surfer_girls.jpg",
+    "provider": "Wikimedia Commons"
+  },
+  {
+    "id": "funny_teapot",
+    "n": 1,
+    "title": "Teapot 2010 G1",
+    "author": "George Chernilevsky",
+    "license": "Public domain",
+    "license_url": "No license needed (public domain)",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Teapot_2010_G1.jpg",
+    "provider": "Wikimedia Commons"
+  },
+  {
+    "id": "funny_teapot",
+    "n": 2,
+    "title": "Teapot MET DP207945",
+    "author": "American Pottery Manufacturing Company",
+    "license": "CC0",
+    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Teapot_MET_DP207945.jpg",
+    "provider": "Wikimedia Commons"
+  },
+  {
+    "id": "funny_teapot",
+    "n": 3,
+    "title": "2025.12.27 Minsk Flea Market Minsk Porcelain Factory Teapot Sugar Bowl",
+    "author": "Tess Mattew",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:2025.12.27_Minsk_Flea_Market_Minsk_Porcelain_Factory_Teapot_Sugar_Bowl.jpg",
     "provider": "Wikimedia Commons"
   },
   {
