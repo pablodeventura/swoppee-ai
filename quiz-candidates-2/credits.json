@@ -282,31 +282,31 @@
   {
     "id": "duomo_firenze",
     "n": 1,
-    "title": "Florence Cathedral seen from Piazzale Michelangelo night dllu",
-    "author": "Dllu",
-    "license": "CC BY-SA 4.0",
-    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
-    "source_url": "https://commons.wikimedia.org/wiki/File:Florence_Cathedral_seen_from_Piazzale_Michelangelo_night_dllu.jpg",
+    "title": "The Facade of Cattedrale di Santa Maria del Fiore (Cathedral of Saint Mary of the Flowers), Florence",
+    "author": "Ray in Manila",
+    "license": "CC BY 2.0",
+    "license_url": "https://creativecommons.org/licenses/by/2.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:The_Facade_of_Cattedrale_di_Santa_Maria_del_Fiore_(Cathedral_of_Saint_Mary_of_the_Flowers),_Florence.jpg",
     "provider": "Wikimedia Commons"
   },
   {
     "id": "duomo_firenze",
     "n": 2,
-    "title": "Florence Duomo from Michelangelo hill",
-    "author": "Petar Milošević",
-    "license": "CC BY-SA 4.0",
-    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
-    "source_url": "https://commons.wikimedia.org/wiki/File:Florence_Duomo_from_Michelangelo_hill.jpg",
+    "title": "Florence, Duomo di Firenze",
+    "author": "George M. Groutas",
+    "license": "CC BY 2.0",
+    "license_url": "https://creativecommons.org/licenses/by/2.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Florence,_Duomo_di_Firenze.jpg",
     "provider": "Wikimedia Commons"
   },
   {
     "id": "duomo_firenze",
     "n": 3,
-    "title": "Dome of Cattedrale di Santa Maria del Fiore (Florence)",
-    "author": "Livioandronico2013",
+    "title": "Piazza Del Duomo Chapel",
+    "author": "Sharkwire",
     "license": "CC BY-SA 4.0",
     "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
-    "source_url": "https://commons.wikimedia.org/wiki/File:Dome_of_Cattedrale_di_Santa_Maria_del_Fiore_(Florence).jpg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Piazza_Del_Duomo_Chapel.jpg",
     "provider": "Wikimedia Commons"
   },
   {
@@ -430,6 +430,36 @@
     "provider": "Wikimedia Commons"
   },
   {
+    "id": "funny_deep_dish",
+    "n": 1,
+    "title": "Deep-Dish Pizza Chicago Style (16934681309)",
+    "author": "Prayitno / Thank you for (12 millions +) view from Los Angeles, USA",
+    "license": "CC BY 2.0",
+    "license_url": "https://creativecommons.org/licenses/by/2.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Deep-Dish_Pizza_Chicago_Style_(16934681309).jpg",
+    "provider": "Wikimedia Commons"
+  },
+  {
+    "id": "funny_deep_dish",
+    "n": 2,
+    "title": "Paxtis Chicago Style Deep Dish Pizza",
+    "author": "Victorgrigas",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Paxtis_Chicago_Style_Deep_Dish_Pizza.jpg",
+    "provider": "Wikimedia Commons"
+  },
+  {
+    "id": "funny_deep_dish",
+    "n": 3,
+    "title": "Pizzeria Uno Chicago-style deep-dish pizza",
+    "author": "Bobak Ha'Eri",
+    "license": "CC BY 3.0",
+    "license_url": "https://creativecommons.org/licenses/by/3.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Pizzeria_Uno_Chicago-style_deep-dish_pizza.jpg",
+    "provider": "Wikimedia Commons"
+  },
+  {
     "id": "funny_dog_park",
     "n": 1,
     "title": "Dog park Signage Hundeauslauffläche",
@@ -547,6 +577,36 @@
     "license": "CC BY-SA 3.0",
     "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
     "source_url": "https://commons.wikimedia.org/wiki/File:Mount_Fuji_from_Mount_Aino.jpg",
+    "provider": "Wikimedia Commons"
+  },
+  {
+    "id": "funny_slushie",
+    "n": 1,
+    "title": "Tiki Bar and Frozen Drink Machines",
+    "author": "Don Williams",
+    "license": "CC BY 3.0",
+    "license_url": "https://creativecommons.org/licenses/by/3.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Tiki_Bar_and_Frozen_Drink_Machines.JPG",
+    "provider": "Wikimedia Commons"
+  },
+  {
+    "id": "funny_slushie",
+    "n": 2,
+    "title": "Cider slushie sign - Indiana State Fair",
+    "author": "Dominic",
+    "license": "CC0",
+    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Cider_slushie_sign_-_Indiana_State_Fair.jpg",
+    "provider": "Wikimedia Commons"
+  },
+  {
+    "id": "funny_slushie",
+    "n": 3,
+    "title": "A slushy stream runs through Arches National Park (8420543101)",
+    "author": "Arches National Park",
+    "license": "Public domain",
+    "license_url": "No license needed (public domain)",
+    "source_url": "https://commons.wikimedia.org/wiki/File:A_slushy_stream_runs_through_Arches_National_Park_(8420543101).jpg",
     "provider": "Wikimedia Commons"
   },
   {
@@ -907,6 +967,36 @@
     "license": "Public domain",
     "license_url": "No license needed (public domain)",
     "source_url": "https://commons.wikimedia.org/wiki/File:Mona_Lisa_headcrop.jpg",
+    "provider": "Wikimedia Commons"
+  },
+  {
+    "id": "ossobuco",
+    "n": 1,
+    "title": "Ossobuco con risotto alla milanese",
+    "author": "pier",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Ossobuco_con_risotto_alla_milanese.jpg",
+    "provider": "Wikimedia Commons"
+  },
+  {
+    "id": "ossobuco",
+    "n": 2,
+    "title": "Ossobuco",
+    "author": "Mogens Engelund",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Ossobuco.jpg",
+    "provider": "Wikimedia Commons"
+  },
+  {
+    "id": "ossobuco",
+    "n": 3,
+    "title": "Risotto alla milanese con ossobuco di vitello piemontese (4520611482)",
+    "author": "Micaela & Massimo from Vaprio d'Adda (MI), Italy",
+    "license": "CC BY 2.0",
+    "license_url": "https://creativecommons.org/licenses/by/2.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Risotto_alla_milanese_con_ossobuco_di_vitello_piemontese_(4520611482).jpg",
     "provider": "Wikimedia Commons"
   },
   {
