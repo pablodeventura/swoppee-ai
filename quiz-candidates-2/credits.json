@@ -310,6 +310,36 @@
     "provider": "Wikimedia Commons"
   },
   {
+    "id": "funny_caesar_salad",
+    "n": 1,
+    "title": "Caesar Salad - Purezza 2023-11-22",
+    "author": "Andy Li",
+    "license": "CC0",
+    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Caesar_Salad_-_Purezza_2023-11-22.jpg",
+    "provider": "Wikimedia Commons"
+  },
+  {
+    "id": "funny_caesar_salad",
+    "n": 2,
+    "title": "Caesar-salad",
+    "author": "Telluride",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Caesar-salad.jpg",
+    "provider": "Wikimedia Commons"
+  },
+  {
+    "id": "funny_caesar_salad",
+    "n": 3,
+    "title": "Caesar salad (2)",
+    "author": "Geoff Peters from Vancouver, BC, Canada",
+    "license": "CC BY 2.0",
+    "license_url": "https://creativecommons.org/licenses/by/2.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Caesar_salad_(2).jpg",
+    "provider": "Wikimedia Commons"
+  },
+  {
     "id": "funny_caesars_palace",
     "n": 1,
     "title": "Las Vegas (Nevada, USA), The Strip -- 2012 -- 6232",
@@ -337,6 +367,96 @@
     "license": "CC BY-SA 3.0",
     "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
     "source_url": "https://commons.wikimedia.org/wiki/File:Las_Vegas,_Caesars_Palace_01.jpg",
+    "provider": "Wikimedia Commons"
+  },
+  {
+    "id": "funny_grilled_cheese",
+    "n": 1,
+    "title": "Grilled cheese sandwich with roasted tomato soup",
+    "author": "jeffreyw",
+    "license": "CC BY 2.0",
+    "license_url": "https://creativecommons.org/licenses/by/2.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Grilled_cheese_sandwich_with_roasted_tomato_soup.jpg",
+    "provider": "Wikimedia Commons"
+  },
+  {
+    "id": "funny_grilled_cheese",
+    "n": 2,
+    "title": "Brisket and grilled cheese sandwich with a side of French fries",
+    "author": "Ser Amantio di Nicolao",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Brisket_and_grilled_cheese_sandwich_with_a_side_of_French_fries.jpg",
+    "provider": "Wikimedia Commons"
+  },
+  {
+    "id": "funny_grilled_cheese",
+    "n": 3,
+    "title": "Broccoli cheddar soup and grilled cheese sandwich",
+    "author": "Photos of Japan",
+    "license": "CC0",
+    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Broccoli_cheddar_soup_and_grilled_cheese_sandwich.jpg",
+    "provider": "Wikimedia Commons"
+  },
+  {
+    "id": "funny_surfer",
+    "n": 1,
+    "title": "Surfer on waves",
+    "author": "Jon Sullivan",
+    "license": "Public domain",
+    "license_url": "No license needed (public domain)",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Surfer_on_waves.jpg",
+    "provider": "Wikimedia Commons"
+  },
+  {
+    "id": "funny_surfer",
+    "n": 2,
+    "title": "A surfer surfing on the ocean (Unsplash)",
+    "author": "Ben Warren wazzastudio",
+    "license": "CC0",
+    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "source_url": "https://commons.wikimedia.org/wiki/File:A_surfer_surfing_on_the_ocean_(Unsplash).jpg",
+    "provider": "Wikimedia Commons"
+  },
+  {
+    "id": "funny_surfer",
+    "n": 3,
+    "title": "Surfer girls",
+    "author": "bandita",
+    "license": "CC BY-SA 2.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Surfer_girls.jpg",
+    "provider": "Wikimedia Commons"
+  },
+  {
+    "id": "funny_venetian_vegas",
+    "n": 1,
+    "title": "Las Vegas-5603 (The Venetian)",
+    "author": "Frank Schulenburg",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Las_Vegas-5603_(The_Venetian).jpg",
+    "provider": "Wikimedia Commons"
+  },
+  {
+    "id": "funny_venetian_vegas",
+    "n": 2,
+    "title": "Las vegas 2016 The Venetian Hotel (3)",
+    "author": "© Pierre André",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Las_vegas_2016_The_Venetian_Hotel_(3).JPG",
+    "provider": "Wikimedia Commons"
+  },
+  {
+    "id": "funny_venetian_vegas",
+    "n": 3,
+    "title": "Las Vegas (Nevada, USA), The Venetian -- 2012 -- 6331",
+    "author": "Dietmar Rabich",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Las_Vegas_(Nevada,_USA),_The_Venetian_--_2012_--_6331.jpg",
     "provider": "Wikimedia Commons"
   },
   {
