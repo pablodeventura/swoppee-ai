@@ -1360,6 +1360,36 @@
     "provider": "Wikimedia Commons"
   },
   {
+    "id": "vesuvio",
+    "n": 1,
+    "title": "Johan Christian Dahl - View of Mount Vesuvius from the Bay of Naples - Vesuv sett fra Napoli-golfen - Nasjonalmuseet - NG.K&H.B.02637",
+    "author": "Johan Christian Dahl",
+    "license": "Public domain",
+    "license_url": "No license needed (public domain)",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Johan_Christian_Dahl_-_View_of_Mount_Vesuvius_from_the_Bay_of_Naples_-_Vesuv_sett_fra_Napoli-golfen_-_Nasjonalmuseet_-_NG.K%26H.B.02637.jpg",
+    "provider": "Wikimedia Commons"
+  },
+  {
+    "id": "vesuvio",
+    "n": 2,
+    "title": "Mount Vesuvius viewed from the Bay of Napoli - panoramio",
+    "author": "Colin W",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Mount_Vesuvius_viewed_from_the_Bay_of_Napoli_-_panoramio.jpg",
+    "provider": "Wikimedia Commons"
+  },
+  {
+    "id": "vesuvio",
+    "n": 3,
+    "title": "ISS030-E-118767 - View of Italy - Mount Vesuvius - Naples - Acerra - Province of Caserta - Marcianise - Maddaloni - Monte San Leucio - Santa Maria Capua Vetere - Monte Tifata (cropped)",
+    "author": "Earth Science and Remote Sensing Unit , Lyndon B. Johnson Space Center",
+    "license": "Public domain",
+    "license_url": "No license needed (public domain)",
+    "source_url": "https://commons.wikimedia.org/wiki/File:ISS030-E-118767_-_View_of_Italy_-_Mount_Vesuvius_-_Naples_-_Acerra_-_Province_of_Caserta_-_Marcianise_-_Maddaloni_-_Monte_San_Leucio_-_Santa_Maria_Capua_Vetere_-_Monte_Tifata_(cropped).jpg",
+    "provider": "Wikimedia Commons"
+  },
+  {
     "id": "vittoriano",
     "n": 1,
     "title": "Piazza Venezia - Il Vittoriano",
