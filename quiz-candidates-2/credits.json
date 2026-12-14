@@ -1,5 +1,35 @@
 [
   {
+    "id": "arancini",
+    "n": 1,
+    "title": "Arancini 002",
+    "author": "No machine-readable author provided. Gmelfi assumed (based on copyright claims).",
+    "license": "Public domain",
+    "license_url": "No license needed (public domain)",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Arancini_002.jpg",
+    "provider": "Wikimedia Commons"
+  },
+  {
+    "id": "arancini",
+    "n": 2,
+    "title": "Arancini (veggie) - Nanninella 2025-10-21",
+    "author": "Andy Li",
+    "license": "CC0",
+    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Arancini_(veggie)_-_Nanninella_2025-10-21.jpg",
+    "provider": "Wikimedia Commons"
+  },
+  {
+    "id": "arancini",
+    "n": 3,
+    "title": "Arancini Al Ragu' - Giuseppes 2026-06-11",
+    "author": "Andy Li",
+    "license": "CC0",
+    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Arancini_Al_Ragu%27_-_Giuseppes_2026-06-11.jpg",
+    "provider": "Wikimedia Commons"
+  },
+  {
     "id": "arena_verona",
     "n": 1,
     "title": "Piazza Bra seen from the arenas (Verona)",
@@ -240,6 +270,36 @@
     "provider": "Wikimedia Commons"
   },
   {
+    "id": "fiat_500",
+    "n": 1,
+    "title": "Fiat Nuova 500 20",
+    "author": "böhringer friedrich",
+    "license": "CC BY-SA 2.5",
+    "license_url": "https://creativecommons.org/licenses/by-sa/2.5",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Fiat_Nuova_500_20.JPG",
+    "provider": "Wikimedia Commons"
+  },
+  {
+    "id": "fiat_500",
+    "n": 2,
+    "title": "Fiat 500 d'epoca accanto a Citroën Ami",
+    "author": "Marcxosm",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Fiat_500_d%27epoca_accanto_a_Citro%C3%ABn_Ami.jpg",
+    "provider": "Wikimedia Commons"
+  },
+  {
+    "id": "fiat_500",
+    "n": 3,
+    "title": "Fiat 500 L (second generation) (side view) at 14th Ibaraki Vintage Car Show",
+    "author": "Aos.1905",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Fiat_500_L_(second_generation)_(side_view)_at_14th_Ibaraki_Vintage_Car_Show.jpg",
+    "provider": "Wikimedia Commons"
+  },
+  {
     "id": "funny_caesars_palace",
     "n": 1,
     "title": "Las Vegas (Nevada, USA), The Strip -- 2012 -- 6232",
@@ -297,6 +357,36 @@
     "license": "CC BY 4.0",
     "license_url": "https://creativecommons.org/licenses/by/4.0",
     "source_url": "https://commons.wikimedia.org/wiki/File:Gondola_in_Venice,_Italy.jpg",
+    "provider": "Wikimedia Commons"
+  },
+  {
+    "id": "maritozzo",
+    "n": 1,
+    "title": "Maritozzo da Iginio Massari",
+    "author": "Asdalol",
+    "license": "CC0",
+    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Maritozzo_da_Iginio_Massari.jpg",
+    "provider": "Wikimedia Commons"
+  },
+  {
+    "id": "maritozzo",
+    "n": 2,
+    "title": "Two Sweet Cream Buns at WikiConference India 2026",
+    "author": "ReetiSingh14",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Two_Sweet_Cream_Buns_at_WikiConference_India_2026.jpg",
+    "provider": "Wikimedia Commons"
+  },
+  {
+    "id": "maritozzo",
+    "n": 3,
+    "title": "Italian Cream Bun 'Maritozzo' - Caffè Nero 2025-01-05",
+    "author": "Andy Li",
+    "license": "CC0",
+    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Italian_Cream_Bun_%27Maritozzo%27_-_Caff%C3%A8_Nero_2025-01-05.jpg",
     "provider": "Wikimedia Commons"
   },
   {
@@ -417,6 +507,36 @@
     "license": "CC BY-SA 3.0",
     "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
     "source_url": "https://commons.wikimedia.org/wiki/File:Fireworks_over_Ponte_Vecchio.JPG",
+    "provider": "Wikimedia Commons"
+  },
+  {
+    "id": "tomba",
+    "n": 1,
+    "title": "Alberto Tomba",
+    "author": "ATwiki1966",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Alberto_Tomba.jpg",
+    "provider": "Wikimedia Commons"
+  },
+  {
+    "id": "tomba",
+    "n": 2,
+    "title": "Alberto Tomba 2024",
+    "author": "Original: Barcex Derivative work: StomboyCarGeek",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Alberto_Tomba_2024.jpg",
+    "provider": "Wikimedia Commons"
+  },
+  {
+    "id": "tomba",
+    "n": 3,
+    "title": "25th Laureus World Sports Awards - Red Carpet - Alberto Tomba - 240422 185152",
+    "author": "Barcex",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:25th_Laureus_World_Sports_Awards_-_Red_Carpet_-_Alberto_Tomba_-_240422_185152.jpg",
     "provider": "Wikimedia Commons"
   },
   {
