@@ -1373,15 +1373,23 @@ function retype(id, s, done){
       meAbove(id) + '<div class="panel">' + '<span class="small">' + esc(s.en) + '</span><div class="it" style="margin:10px 0 6px">' + esc(tf(s.it)) + '</div><button class="say" id="say" aria-label="Listen" title="Listen">' + MEGA + '</button>' +
       '<div class="times">' + [...Array(need)].map((_, k) => '<span class="' + (k < n ? 'on' : '') + '">' + (k + 1) + '</span>').join('') + '</div>' +
       '<form id="f" autocomplete="off"><input type="text" id="in" autocapitalize="sentences" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Copy the Italian sentence">' +
-        '<div id="fb"></div><button class="go" id="chk">Check</button></form></div>';
+        '<div id="fb"></div><div class="row"><button class="go" id="chk">Check</button>' +
+        '<button type="button" class="go blue" id="retypeNext" hidden>Next</button></div></form></div>';
     const inp = $('#in'); inp.focus(); accents(inp);
+    $('#retypeNext').onclick = () => { hush(); done(); };
     $('#back').onclick = () => menu(id);
     $('#say').onclick = () => speak(s.it);
     $('#f').onsubmit = e => {
       e.preventDefault();
       if (!inp.value.trim()) return;
       if (isRight(inp.value, s)) { n++; chime(true); if (n >= need) return done(); draw(); }
-      else { chime(false); noteWrong(id, s, inp.value, 'write 3 times'); save(); inp.classList.add('bad'); const d = diff(inp.value, tf(s.it)); $('#fb').innerHTML = '<div class="fb bad"><b>Almost! Check the red words:</b>' + cmp(d) + '</div>'; inp.select(); }
+      else {
+        chime(false); noteWrong(id, s, inp.value, 'write 3 times'); save(); inp.classList.add('bad');
+        const d = diff(inp.value, tf(s.it));
+        $('#fb').innerHTML = '<div class="fb bad"><b>Almost! Check the red words:</b>' + cmp(d) + '</div>';
+        $('#retypeNext').hidden = false;
+        inp.select();
+      }
     };
   };
   draw();
