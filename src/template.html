@@ -701,7 +701,7 @@ function qSpread(ids, taken, max){
 }
 function qPlanIds(p){
   const q = qprog(p), t = today(), e = q.days[t];
-  if (e && e.plan) return e.plan;
+  if (e && e.plan) return e.plan.filter(qById);
   if (e && e.q) return [e.q];
   const lock = q.mode === 'week' && q.week > p.week;
   if (q.mode === 'week' && !lock && !qWeekQs(q.week).length) return []; /* no questions loaded for this week yet: the sentence alone counts */
@@ -736,7 +736,7 @@ function qRecord(p, qq, right){
   const a = askedToday(p); if (!a.q.includes(qq.id)) a.q.push(qq.id);
   qMark(q, qq.id, right); qMarkSeen(p, qq.id); p.updated = Date.now();
 }
-const qDoneCount = p => { const e = qprog(p).days[today()]; return e ? (e.plan ? Object.keys(e.ans || {}).length : 1) : 0; };
+const qDoneCount = p => { const e = qprog(p).days[today()]; return e ? (e.plan ? Object.keys(e.ans || {}).filter(qById).length : 1) : 0; };
 /* learn ahead (Paolo 2026-12-11): after today's questions, the next days' questions of THIS week only; one try, never counted */
 function qAheadList(p, early){
   const q = qprog(p); if (q.mode !== 'week' || quizLocked(p)) return [];
@@ -777,7 +777,7 @@ function qTestReady(p){
 function quizOk(p, d){
   const e = qprog(p).days[d];
   if (!e) return d === today() ? !qPlanIds(p).length : !qToday(p);
-  return !e.plan || e.plan.every(k => k in (e.ans || {}));
+  return !e.plan || e.plan.every(k => !qById(k) || k in (e.ans || {}));
 }
 const dayDone = (p, d) => !!p.days[d] && quizOk(p, d);
 /* Q24 a: the last 10% needs both the sentence exam and the quiz test passed in that Saturday to Friday week */

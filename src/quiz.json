@@ -347,21 +347,6 @@
    },
    "kind": "pasta"
   },
-  "gricia": {
-   "category": "Food",
-   "kind": "pasta",
-   "it": "Rigatoni alla gricia",
-   "en": "Rigatoni alla gricia",
-   "hint": "Rigatoni with guanciale, pecorino and pepper",
-   "fact": "The mother of Roman pasta: carbonara without the egg, amatriciana without the tomato.",
-   "image": "quiz-images/gricia.jpg",
-   "credit": {
-    "credit_line": "Family photo",
-    "page_url": "Family photo, no web source",
-    "license": "Family photo, owned by the family (Q89 a)",
-    "license_url": "Not applicable (own photo)"
-   }
-  },
   "carciofi_romana": {
    "category": "Food",
    "kind": "starter",
@@ -1325,26 +1310,6 @@
    }
   },
   {
-   "id": "quiz-gricia-n2p",
-   "w": 3,
-   "d": 0,
-   "item": "gricia",
-   "form": "N2P",
-   "wrong": [
-    "carbonara",
-    "culurgiones",
-    "cacio_pepe"
-   ],
-   "n2p": {
-    "en": "Which one is Rigatoni alla gricia?",
-    "it": "Quali sono i rigatoni alla gricia?"
-   },
-   "p2n": {
-    "en": "What pasta is this?",
-    "it": "Che pasta è questa?"
-   }
-  },
-  {
    "id": "quiz-sfogliatella-p2n",
    "w": 4,
    "d": 0,
@@ -1451,7 +1416,7 @@
    "item": "cacio_pepe",
    "form": "N2P",
    "wrong": [
-    "gricia",
+    "amatriciana",
     "trenette_pesto",
     "carbonara"
    ],
@@ -1502,26 +1467,6 @@
    "p2n": {
     "en": "What dessert is this?",
     "it": "Che dolce è questo?"
-   }
-  },
-  {
-   "id": "quiz-gricia-p2n",
-   "w": 4,
-   "d": 0,
-   "item": "gricia",
-   "form": "P2N",
-   "wrong": [
-    "cacio_pepe",
-    "tortellini",
-    "trenette_pesto"
-   ],
-   "n2p": {
-    "en": "Which one is Rigatoni alla gricia?",
-    "it": "Quali sono i rigatoni alla gricia?"
-   },
-   "p2n": {
-    "en": "What pasta is this?",
-    "it": "Che pasta è questa?"
    }
   },
   {
@@ -1772,7 +1717,7 @@
    "form": "P2N",
    "wrong": [
     "amatriciana",
-    "gricia",
+    "vongole",
     "cacio_pepe"
    ],
    "n2p": {
@@ -1892,7 +1837,7 @@
    "form": "P2N",
    "wrong": [
     "carbonara",
-    "gricia",
+    "trenette_pesto",
     "culurgiones"
    ],
    "n2p": {
@@ -1993,7 +1938,7 @@
    "wrong": [
     "amatriciana",
     "culurgiones",
-    "gricia"
+    "vongole"
    ],
    "n2p": {
     "en": "Which one is Tortellini in broth?",
