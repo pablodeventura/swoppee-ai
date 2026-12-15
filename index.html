@@ -810,7 +810,7 @@ function dotState(p, d, t){
 }
 /* Updates: phones and tablets keep pages open for days, so check for a newer version when the app comes back into view
    and reload it on the home screen only (never in the middle of a practice or exam). */
-const BUILD = '20261214235034';
+const BUILD = '20261215115151';
 let newer = false;
 async function checkUpdate(){
   if (!/^https?:/.test(location.protocol) || newer) return;
@@ -1005,7 +1005,7 @@ function menu(id){
     (noSentences && !qq ? '' : '<div class="two"><button class="gobig" id="prac" data-n="' + set.length + '">' + ITALYMAP + PASSPORT + '<span>Lo vuoi il passaporto italiano?</span></button><button class="gobig lazy" id="nope"><span>No, I am lazy!</span></button></div>') +
     /* Paolo 2026-12-12: no test buttons on the learner page; the one weekly test opens from the Week box, the end-of-week screen or the passport button */
     '</div>' +
-    (p.exams.length || qprog(p).tests.length ? '<div class="panel myex"><h3>I miei test</h3><div class="exhead"><span></span><span>Data</span><span>Test</span><span>Punteggio</span></div>' +
+    (p.exams.length || qprog(p).tests.length ? '<div class="panel myex"><h3>Le mie stelle</h3><div class="exhead"><span></span><span>Data</span><span>Test</span><span>Punteggio</span></div>' +
       /* Paolo 2026-12-13: playful, plain rows: 13 December 2026 / Week 1 / 100% Passed (no table lines, a star on each pass) */
       myTests(p).sort((a, b) => a.date < b.date ? -1 : 1).slice(-6).reverse().map(e => { const ok = passed(e), pc = Math.round(e.score / e.total * 100);
         return '<div class="exrow ' + (ok ? 'yes' : 'no') + '"><span class="exic">' + (ok ? MINISTAR : '') + '</span><span class="exd">' + esc(longDate(e.date)) + '</span><span class="exw">' + esc(e.type === 'week' ? 'Settimana ' + e.week : 'Settimane ' + Math.max(1, e.week - WPM() + 1) + '-' + e.week) + '</span><span class="exs"><b>' + pc + '%</b> ' + (ok ? 'Superato' : 'Riprova') + '</span></div>'; }).join('') + '</div>' : '');
