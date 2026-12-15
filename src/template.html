@@ -1244,7 +1244,7 @@ function wireMic(s){
       const d = voiceDiff(heard[0] || '', s);
       fb.innerHTML = 'Riprova, ho sentito: <i class="heard"></i><span class="right">' + tf('La frase invece è') + ': ' + d.words.map((w, i) => d.bad[i] ? '<b class="miss">' + esc(tf(w)) + '</b>' : esc(tf(w))).join(' ') + '</span>';
       playBack(heard[0] || '', fb.querySelector('.heard'), 'Riprova, ho sentito:', tts ? () => speak('La frase invece è: ' + d.words.join(' ')) : () => speakStressed(d)); };
-    r.onerror = e => { fb.className = 'micfb no'; fb.textContent = e.error === 'not-allowed' || e.error === 'service-not-allowed' ? (IOS_OTHER ? 'This browser cannot use the microphone. Open swoppee.ai in Safari.' : 'The microphone is off. Ask a grown-up to allow it.') : 'I did not hear you. Try again.'; };
+    r.onerror = e => { fb.className = 'micfb no'; fb.textContent = e.error === 'not-allowed' || e.error === 'service-not-allowed' ? (IOS_OTHER ? 'This browser cannot use the microphone. Open ticklish.ai in Safari.' : 'The microphone is off. Ask a grown-up to allow it.') : 'I did not hear you. Try again.'; };
     r.onend = () => { b.classList.remove('on'); if (fb.textContent === 'Listening...') { fb.className = 'micfb no'; fb.textContent = 'I did not hear you. Try again.'; } };
     try { r.start(); } catch(e){ b.classList.remove('on'); }
   };
