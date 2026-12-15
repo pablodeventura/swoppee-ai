@@ -1151,8 +1151,7 @@ function practice(id, mix){
   const rest = shuffle(set.filter(i => !fresh.includes(i)));
   drill(id, fresh.concat(rest), set.length, null, mix, {set: new Set(fresh), early: false});
 }
-/* Quiz box (Paolo 2026-12-11): one exercise. Today's first Italy question, then the sentences with today's other Italy questions in between (Q79: 4 a day);
-   any left over come after the last sentence */
+/* One daily exercise combining sentences and Italy questions. */
 function passportYes(id){
   const l = learner(id), p = prog(id), t = today();
   runLabel = {t: 'Week ' + (sentLocked(p) ? p.week - 1 : p.week) + ' learning', c: 'learn'};
@@ -1173,12 +1172,31 @@ const qLeft = p => { const e = qprog(p).days[today()]; if (e && !e.plan) return 
 const justShown = new Set();
 const mixRnd = () => window.__UNA_TEST && window.__UNA_RND ? window.__UNA_RND() : Math.random(); /* tests can fix the order */
 const dailyMix = id => ({left: () => qLeft(prog(id)), ask: then => quizDaily(id, then, 'Italy question')});
-/* mix: true = today's Italy questions, or {left(), ask(then)}; each next question is an Italy question with probability (Italy questions left) / (all questions left).
+/* Index gaps by sentences remaining. Prefer interior gaps and use both ends
+   before doubling up. On short days spread unavoidable runs evenly. */
+function quizGaps(sentences, quizzes){
+  const count = sentences + 1;
+  const gaps = Array(count).fill(Math.floor(quizzes / count));
+  const extra = quizzes % count;
+  if (extra && extra === sentences) {
+    const skip = mixRnd() < 0.5 ? 0 : sentences;
+    return gaps.map((n, i) => i === skip ? n : n + 1);
+  }
+  const slots = Array.from({length: count}, (_, i) => i);
+  if (extra && extra <= sentences - 1) { slots.pop(); slots.shift(); }
+  for (let i = 0; i < extra; i++){
+    const j = Math.min(slots.length - 1, Math.floor(mixRnd() * slots.length));
+    gaps[slots.splice(j, 1)[0]]++;
+  }
+  return gaps;
+}
+/* mix: true = today's Italy questions, or {left(), ask(then)}.
    Practice with a mix (the daily practice and the next day) shows the Italian sentence and its sound on every sentence question (Paolo 2026-12-12). */
 function drill(id, queue, total, onFinish, mix, fresh){
   inRun(id);
   const l = learner(id), p = prog(id), mx = mix === true ? dailyMix(id) : mix || null;
   const all = total + (mx ? mx.left() : 0); let pos = 0;
+  const gaps = quizGaps(queue.length, all - total);
   let firstTry = 0, mistakes = 0, n = 0; const missed = new Set();
   const step = () => {
     const ql = mx ? mx.left() : 0;
@@ -1186,7 +1204,9 @@ function drill(id, queue, total, onFinish, mix, fresh){
     const js = queue.findIndex(x => justShown.has(x));
     if (js > 0) queue.unshift(queue.splice(js, 1)[0]);
     const isNew = fresh && queue.length && fresh.set.has(queue[0]);
-    if (js < 0 && !isNew && ql && (!queue.length || mixRnd() < ql / (ql + queue.length))) { pos++; return mx.ask(step); }
+    if (js < 0 && ql && (!queue.length || gaps[queue.length] > 0)) {
+      gaps[queue.length]--; pos++; return mx.ask(step);
+    }
     if (isNew) { const i = queue[0]; fresh.set.delete(i); return intro(id, [i], step, fresh.early); } /* New sentence screen, then it is typed right away (justShown) */
     if (!queue.length) return onFinish ? onFinish() : finishPractice(id, total, mistakes, total ? (total - missed.size) / total : 1);
     n++; pos++;
