@@ -163,10 +163,10 @@ main:has(.qbox){max-width:820px}
 .enbtn{background:transparent;border:2px solid var(--line);padding:4px 8px;min-height:40px;flex:none}.enbtn .flag-ic{width:36px;height:18px;display:block}
 .qgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px auto 0;max-width:calc((100vh - 290px) * 1.333 + 12px)}
 .qpic{padding:0;min-height:0;border:4px solid var(--line);border-radius:18px;overflow:hidden;background:var(--card);aspect-ratio:4/3}
-.myex h3{font-family:inherit}.exhead,.exrow{display:grid;grid-template-columns:34px 1.3fr 1fr 1fr;align-items:center;gap:10px}
-.exhead{font-size:14px;color:#7a869a;font-weight:700;margin:6px 0 2px}.exrow{padding:10px 0;font-size:19px}.exrow+.exrow{border-top:2px dashed #e3e8f0}
+.myex h3{font-family:inherit}.exrow{display:grid;grid-template-columns:34px 1.3fr 1fr 1fr;align-items:center;gap:10px}
+.exrow{padding:10px 0;font-size:19px}.exrow+.exrow{border-top:2px dashed #e3e8f0}
 .exic{position:relative}.exic .ministar{position:static;width:30px;height:30px;display:block}.exw{font-weight:800}.exs b{font-size:24px}.exrow.yes .exs{color:var(--green)}.exrow.no .exs{color:var(--red)}
-@media (max-width:640px){.exhead,.exrow{grid-template-columns:28px 1.4fr 1fr 1.1fr;gap:6px}.exrow{font-size:15px}.exs b{font-size:18px}}
+@media (max-width:640px){.exrow{grid-template-columns:28px 1.4fr 1fr 1.1fr;gap:6px}.exrow{font-size:15px}.exs b{font-size:18px}}
 .wl{display:inline}.ws{display:none}.gs{display:none}
 .ldays .dot{width:auto;min-width:clamp(34px,5vw,48px);padding:0 clamp(8px,1.2vw,16px);border-radius:999px;white-space:nowrap}
 @media (max-width:820px){.wk.done .wsub{display:none}.wl{display:none}.ws{display:inline}.gl{display:none}.gs{display:inline}.ldays .dot{padding:0 6px}}
@@ -810,7 +810,7 @@ function dotState(p, d, t){
 }
 /* Updates: phones and tablets keep pages open for days, so check for a newer version when the app comes back into view
    and reload it on the home screen only (never in the middle of a practice or exam). */
-const BUILD = '20261215115152';
+const BUILD = '20261215115235';
 let newer = false;
 async function checkUpdate(){
   if (!/^https?:/.test(location.protocol) || newer) return;
@@ -1005,7 +1005,7 @@ function menu(id){
     (noSentences && !qq ? '' : '<div class="two"><button class="gobig" id="prac" data-n="' + set.length + '">' + ITALYMAP + PASSPORT + '<span>Lo vuoi il passaporto italiano?</span></button><button class="gobig lazy" id="nope"><span>No, I am lazy!</span></button></div>') +
     /* Paolo 2026-12-12: no test buttons on the learner page; the one weekly test opens from the Week box, the end-of-week screen or the passport button */
     '</div>' +
-    (p.exams.length || qprog(p).tests.length ? '<div class="panel myex"><h3>Le mie stelle</h3><div class="exhead"><span></span><span>Data</span><span>Test</span><span>Punteggio</span></div>' +
+    (p.exams.length || qprog(p).tests.length ? '<div class="panel myex"><h3>Le mie stelle</h3>' +
       /* Paolo 2026-12-13: playful, plain rows: 13 December 2026 / Week 1 / 100% Passed (no table lines, a star on each pass) */
       myTests(p).sort((a, b) => a.date < b.date ? -1 : 1).slice(-6).reverse().map(e => { const ok = passed(e), pc = Math.round(e.score / e.total * 100);
         return '<div class="exrow ' + (ok ? 'yes' : 'no') + '"><span class="exic">' + (ok ? MINISTAR : '') + '</span><span class="exd">' + esc(longDate(e.date)) + '</span><span class="exw">' + esc(e.type === 'week' ? 'Settimana ' + e.week : 'Settimane ' + Math.max(1, e.week - WPM() + 1) + '-' + e.week) + '</span><span class="exs"><b>' + pc + '%</b> ' + (ok ? 'Superato' : 'Riprova') + '</span></div>'; }).join('') + '</div>' : '');
