@@ -1,5 +1,35 @@
 [
   {
+    "id": "amalfi",
+    "n": 1,
+    "title": "20050128 1519 2 sea seen from the amalfi coast",
+    "author": "Sabine Cretella",
+    "license": "CC BY-SA 2.5",
+    "license_url": "https://creativecommons.org/licenses/by-sa/2.5",
+    "source_url": "https://commons.wikimedia.org/wiki/File:20050128_1519_2_sea_seen_from_the_amalfi_coast.JPG",
+    "provider": "Wikimedia Commons"
+  },
+  {
+    "id": "amalfi",
+    "n": 2,
+    "title": "Amalfi Coast (100814001)",
+    "author": "Steve Femminineo",
+    "license": "CC BY 3.0",
+    "license_url": "https://creativecommons.org/licenses/by/3.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Amalfi_Coast_(100814001).jpeg",
+    "provider": "Wikimedia Commons"
+  },
+  {
+    "id": "amalfi",
+    "n": 3,
+    "title": "Amalfi Coast (247891351)",
+    "author": "Kailash U",
+    "license": "CC0",
+    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Amalfi_Coast_(247891351).jpeg",
+    "provider": "Wikimedia Commons"
+  },
+  {
     "id": "arancini",
     "n": 1,
     "title": "Arancini 002",
@@ -120,6 +150,36 @@
     "provider": "Wikimedia Commons"
   },
   {
+    "id": "bocca_verita",
+    "n": 1,
+    "title": "10552 - Rome - Bocca della Verita (3507031124)",
+    "author": "xiquinhosilva",
+    "license": "CC BY 2.0",
+    "license_url": "https://creativecommons.org/licenses/by/2.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:10552_-_Rome_-_Bocca_della_Verita_(3507031124).jpg",
+    "provider": "Wikimedia Commons"
+  },
+  {
+    "id": "bocca_verita",
+    "n": 2,
+    "title": "2019-06 Roma (101)",
+    "author": "Marek Mróz",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:2019-06_Roma_(101).jpg",
+    "provider": "Wikimedia Commons"
+  },
+  {
+    "id": "bocca_verita",
+    "n": 3,
+    "title": "Basilica di Santa Maria in Cosmedin - panoramio (10)",
+    "author": "Pierfelice Licitra",
+    "license": "CC BY 3.0",
+    "license_url": "https://creativecommons.org/licenses/by/3.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Basilica_di_Santa_Maria_in_Cosmedin_-_panoramio_(10).jpg",
+    "provider": "Wikimedia Commons"
+  },
+  {
     "id": "cappella_sistina",
     "n": 1,
     "title": "CAPPELLA SISTINA Ceiling",
@@ -177,6 +237,36 @@
     "license": "CC BY-SA 3.0",
     "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
     "source_url": "https://commons.wikimedia.org/wiki/File:Capri_BW_2013-05-14_15-19-56_DxO.jpg",
+    "provider": "Wikimedia Commons"
+  },
+  {
+    "id": "carnevale_viareggio",
+    "n": 1,
+    "title": "Carnaval Viareggio (3)",
+    "author": "Alain meier",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Carnaval_Viareggio_(3).jpg",
+    "provider": "Wikimedia Commons"
+  },
+  {
+    "id": "carnevale_viareggio",
+    "n": 2,
+    "title": "Carnaval Viareggio (4)",
+    "author": "Alain meier",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Carnaval_Viareggio_(4).jpg",
+    "provider": "Wikimedia Commons"
+  },
+  {
+    "id": "carnevale_viareggio",
+    "n": 3,
+    "title": "Cittadella del carnevale di viareggio ",
+    "author": "Andrea Mazzi Viareggio",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Cittadella_del_carnevale_di_viareggio_.jpg",
     "provider": "Wikimedia Commons"
   },
   {
@@ -337,6 +427,36 @@
     "license": "CC BY-SA 4.0",
     "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
     "source_url": "https://commons.wikimedia.org/wiki/File:Milano,_Duomo_with_Milan_Cathedral_and_Galleria_Vittorio_Emanuele_II,_2016.jpg",
+    "provider": "Wikimedia Commons"
+  },
+  {
+    "id": "etna",
+    "n": 1,
+    "title": "\"Bianco della neve e Nero della pietra\"",
+    "author": "Igor Greco",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:%22Bianco_della_neve_e_Nero_della_pietra%22.jpg",
+    "provider": "Wikimedia Commons"
+  },
+  {
+    "id": "etna",
+    "n": 2,
+    "title": "A spontaneous sanctuary nearby Mount Etna. East coast of Sicily, Italy (close to Messina and Catania)",
+    "author": "Mstyslav Chernov",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:A_spontaneous_sanctuary_nearby_Mount_Etna._East_coast_of_Sicily,_Italy_(close_to_Messina_and_Catania).jpg",
+    "provider": "Wikimedia Commons"
+  },
+  {
+    "id": "etna",
+    "n": 3,
+    "title": "Aa Lava Flow over Tephra at Mount Etna on Sicily in Italy",
+    "author": "Vicky Brock",
+    "license": "CC BY-SA 2.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Aa_Lava_Flow_over_Tephra_at_Mount_Etna_on_Sicily_in_Italy.jpg",
     "provider": "Wikimedia Commons"
   },
   {
@@ -910,6 +1030,66 @@
     "provider": "Wikimedia Commons"
   },
   {
+    "id": "lago_como",
+    "n": 1,
+    "title": "016-BPorta di Releccio2",
+    "author": "Carlo Maria Pensa",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:016-BPorta_di_Releccio2.jpg",
+    "provider": "Wikimedia Commons"
+  },
+  {
+    "id": "lago_como",
+    "n": 2,
+    "title": "017-120 BPorta di Releccio1",
+    "author": "Carlo Maria Pensa",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:017-120_BPorta_di_Releccio1.jpg",
+    "provider": "Wikimedia Commons"
+  },
+  {
+    "id": "lago_como",
+    "n": 3,
+    "title": "018-BPorta dei Buoi Crottoni1",
+    "author": "Carlo Maria Pensa",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:018-BPorta_dei_Buoi_Crottoni1.jpg",
+    "provider": "Wikimedia Commons"
+  },
+  {
+    "id": "lupa",
+    "n": 1,
+    "title": "Campidoglio - topiario lupa 1220101",
+    "author": "Lalupa",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Campidoglio_-_topiario_lupa_1220101.JPG",
+    "provider": "Wikimedia Commons"
+  },
+  {
+    "id": "lupa",
+    "n": 2,
+    "title": "Carrara, accademia, lupa capitolina e lapide referendum 1944",
+    "author": "Francesco Bini",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Carrara,_accademia,_lupa_capitolina_e_lapide_referendum_1944.jpg",
+    "provider": "Wikimedia Commons"
+  },
+  {
+    "id": "lupa",
+    "n": 3,
+    "title": "House of the Fortuna Annonaria 03",
+    "author": "MumblerJamie",
+    "license": "CC BY-SA 2.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:House_of_the_Fortuna_Annonaria_03.jpg",
+    "provider": "Wikimedia Commons"
+  },
+  {
     "id": "maritozzo",
     "n": 1,
     "title": "Maritozzo da Iginio Massari",
@@ -997,6 +1177,36 @@
     "license": "CC BY 2.0",
     "license_url": "https://creativecommons.org/licenses/by/2.0",
     "source_url": "https://commons.wikimedia.org/wiki/File:Risotto_alla_milanese_con_ossobuco_di_vitello_piemontese_(4520611482).jpg",
+    "provider": "Wikimedia Commons"
+  },
+  {
+    "id": "palio_siena",
+    "n": 1,
+    "title": "Chiarine lg giorni di palio (7)",
+    "author": "Roberto Vicario",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Chiarine_lg_giorni_di_palio_(7).jpg",
+    "provider": "Wikimedia Commons"
+  },
+  {
+    "id": "palio_siena",
+    "n": 2,
+    "title": "Horse Recsue Vehicle at the Palio in Siena August 2025",
+    "author": "FbrG",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Horse_Recsue_Vehicle_at_the_Palio_in_Siena_August_2025.jpg",
+    "provider": "Wikimedia Commons"
+  },
+  {
+    "id": "palio_siena",
+    "n": 3,
+    "title": "Il Maestro che firma",
+    "author": "Ave Di Mark",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Il_Maestro_che_firma.jpg",
     "provider": "Wikimedia Commons"
   },
   {
@@ -1090,6 +1300,16 @@
     "provider": "Wikimedia Commons"
   },
   {
+    "id": "piazza_navona",
+    "n": 1,
+    "title": "FIL7403 2",
+    "author": "Filippo.Palluzzi",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:FIL7403_2.jpg",
+    "provider": "Wikimedia Commons"
+  },
+  {
     "id": "piazza_san_marco",
     "n": 1,
     "title": "Giacomo Guardi - St Mark's Square, Venice LW ROAH CGD 1 7-001",
@@ -1117,6 +1337,36 @@
     "license": "CC BY 4.0",
     "license_url": "https://creativecommons.org/licenses/by/4.0",
     "source_url": "https://commons.wikimedia.org/wiki/File:Piazza_San_Marco,_St_Mark%27s_Square,_Venice,_Italy.jpg",
+    "provider": "Wikimedia Commons"
+  },
+  {
+    "id": "pompei",
+    "n": 1,
+    "title": "Ancient Pompeii (LHS), Modern Pompeii (RHS) and Vesuvius (Centre) (52786653083)",
+    "author": "Tracey Hind from Aups, France",
+    "license": "CC BY-SA 2.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Ancient_Pompeii_(LHS),_Modern_Pompeii_(RHS)_and_Vesuvius_(Centre)_(52786653083).jpg",
+    "provider": "Wikimedia Commons"
+  },
+  {
+    "id": "pompei",
+    "n": 2,
+    "title": "ISS047-E-129762 - View of Earth",
+    "author": "Earth Science and Remote Sensing Unit , Lyndon B. Johnson Space Center",
+    "license": "Public domain",
+    "license_url": "No license needed (public domain)",
+    "source_url": "https://commons.wikimedia.org/wiki/File:ISS047-E-129762_-_View_of_Earth.jpg",
+    "provider": "Wikimedia Commons"
+  },
+  {
+    "id": "pompei",
+    "n": 3,
+    "title": "ISS047-E-129762 - View of Italy - Amalfi Coast - Atrani - Minori - Agerola - Vico Equense - Monte Faito - Monte Muto (Monti Lattari) - Castellammare di Stabia - Pompeii (cropped)",
+    "author": "Earth Science and Remote Sensing Unit , Lyndon B. Johnson Space Center",
+    "license": "Public domain",
+    "license_url": "No license needed (public domain)",
+    "source_url": "https://commons.wikimedia.org/wiki/File:ISS047-E-129762_-_View_of_Italy_-_Amalfi_Coast_-_Atrani_-_Minori_-_Agerola_-_Vico_Equense_-_Monte_Faito_-_Monte_Muto_(Monti_Lattari)_-_Castellammare_di_Stabia_-_Pompeii_(cropped).jpg",
     "provider": "Wikimedia Commons"
   },
   {
@@ -1177,6 +1427,26 @@
     "license": "CC BY-SA 3.0",
     "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
     "source_url": "https://commons.wikimedia.org/wiki/File:Fireworks_over_Ponte_Vecchio.JPG",
+    "provider": "Wikimedia Commons"
+  },
+  {
+    "id": "portofino",
+    "n": 1,
+    "title": "Portofino harbor",
+    "author": "Quintin Soloviev",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Portofino_harbor.jpg",
+    "provider": "Wikimedia Commons"
+  },
+  {
+    "id": "portofino",
+    "n": 2,
+    "title": "פורטופינו בשקיעה",
+    "author": "Gefenluzon",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:%D7%A4%D7%95%D7%A8%D7%98%D7%95%D7%A4%D7%99%D7%A0%D7%95_%D7%91%D7%A9%D7%A7%D7%99%D7%A2%D7%94.jpg",
     "provider": "Wikimedia Commons"
   },
   {
@@ -1267,6 +1537,36 @@
     "license": "CC BY-SA 3.0",
     "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
     "source_url": "https://commons.wikimedia.org/wiki/File:Pisa_Duomo.jpg",
+    "provider": "Wikimedia Commons"
+  },
+  {
+    "id": "trulli",
+    "n": 1,
+    "title": "Alberobello 100 88",
+    "author": "FrDr",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Alberobello_100_88.jpg",
+    "provider": "Wikimedia Commons"
+  },
+  {
+    "id": "trulli",
+    "n": 2,
+    "title": "Alberobello con il drone",
+    "author": "ParisTaras",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Alberobello_con_il_drone.jpg",
+    "provider": "Wikimedia Commons"
+  },
+  {
+    "id": "trulli",
+    "n": 3,
+    "title": "Alberobello con il drone 2",
+    "author": "ParisTaras",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Alberobello_con_il_drone_2.jpg",
     "provider": "Wikimedia Commons"
   },
   {
