@@ -1546,7 +1546,7 @@ function speakFact(itemId, keep){
 }
 function dumDum(el){
   if (el) { el.className = 'qmsg no moaimsg'; el.innerHTML = MOAI + '<span class="bubble">Gum gum!</span><span class="mtxt">The green one is right. It will come back another day!</span>'; }
-  try { const u = new SpeechSynthesisUtterance('Gum gum!'); u.lang = 'en-US'; const v = moaiVoice(); if (v) u.voice = v; u.pitch = 0.1; u.rate = 0.55; ssCancel(); ssSpeak(u); } catch(e){}
+  try { const u = new SpeechSynthesisUtterance('Gum gum!'); u.lang = 'en-US'; const v = moaiVoice(); if (v) u.voice = v; u.pitch = 0.1; u.rate = 0.62; ssCancel(); ssSpeak(u); } catch(e){}
 }
 /* Quiz is for fun, not drill (Paolo 2026-12-11): one try per question. A wrong tap shows the right answer in green and the fact card,
    and the question comes back on a later day (q.again = {question id: date it is due again}). Answered, right or wrong, counts for the day (Q40 b). */
