@@ -779,7 +779,16 @@ function quizOk(p, d){
   if (!e) return d === today() ? !qPlanIds(p).length : !qToday(p);
   return !e.plan || e.plan.every(k => !qById(k) || k in (e.ans || {}));
 }
-const dayDone = (p, d) => !!p.days[d] && quizOk(p, d);
+/* Calendar totals span learning weeks. Day buttons belong to the current week.
+   Treat untagged results on the unlock date as belonging to the previous week. */
+const calendarDone = (p, d) => !!p.days[d] && quizOk(p, d);
+function sentenceDone(p, d){
+  if (!p.days[d]) return false;
+  const week = (p.dayWeek || {})[d];
+  if (week != null) return week === p.week;
+  return !p.opened || d > p.opened;
+}
+const dayDone = (p, d) => sentenceDone(p, d) && quizOk(p, d);
 /* Q24 a: the last 10% needs both the sentence exam and the quiz test passed in that Saturday to Friday week */
 function examsPassedIn(p, wk){
   const sent = (p.exams || []).some(x => wk.includes(x.date) && passed(x));
@@ -793,7 +802,7 @@ function examsPassedIn(p, wk){
    a weekly or monthly exam passed this week adds the last 10%. 100% = stella. */
 function stellaBar(p){
   const wk = calWeek();
-  const n = p ? wk.filter(d => dayDone(p, d)).length : 0;
+  const n = p ? wk.filter(d => calendarDone(p, d)).length : 0;
   const exam = !!p && examsPassedIn(p, wk);
   const pct = Math.round(n / 7 * 90 + (exam ? 10 : 0));
   return '<span class="sbar" role="progressbar" aria-label="Weekly STELLA" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><span class="bar"><i style="width:' + pct + '%"><b>' + pct + '%</b></i>' + (pct ? '' : '<b class="zero">0%</b>') + '</span></span>';
@@ -802,7 +811,7 @@ function stellaBar(p){
    yellow = done with at least 70% (percentage of the day's sentences right first time); red = practice more (below 70%, or a past day missed).
    A day practised more than once keeps its best result. */
 function dotState(p, d, t){
-  if (!p || d > t) return 'w';
+  if (!p || d > t || (p.opened && d < p.opened)) return 'w';
   if (!dayDone(p, d)) return d < t && d >= (p.started || p.weekStart) ? 'r' : 'w';
   const s = (p.dayScore || {})[d];
   if (s === undefined || s >= 1) return 'g';
@@ -948,7 +957,7 @@ function monthPct(p){
   if (!p) return 0;
   const first = p.week - ((p.week - 1) % WPM()), from = monthStart(p);
   const tests = new Set((p.exams || []).filter(e => e.type === 'week' && e.week >= first && e.week <= p.week && passed(e)).map(e => e.week)).size;
-  const days = Object.keys(p.days || {}).filter(d => d >= from && dayDone(p, d)).length;
+  const days = Object.keys(p.days || {}).filter(d => d >= from && calendarDone(p, d)).length;
   const won = (p.exams || []).some(e => e.type === 'month' && e.date === today() && passed(e));
   if (won) return 100;
   return Math.min(MONTH_W.cap, Math.min(MONTH_W.tests, tests * MONTH_W.test) + Math.min(MONTH_W.days, days * MONTH_W.day));
@@ -986,7 +995,7 @@ function menu(id){
   route('menu', [id]);
   const l = learner(id), p = prog(id), set = practiceSet(l, p), t = today();
   setTimeout(() => qPreWeek(p), 50); /* fetch this week's and next week's quiz pictures while the learner page is open */
-  const doneToday = dayDone(p, t), sentDone = !!p.days[t];
+  const doneToday = dayDone(p, t), sentDone = sentenceDone(p, t);
   const label = p.mode === 'monthly' ? 'Monthly exam time' : p.mode === 'review' ? 'Review week, day ' + dayOfWeek(p) + ' of 7' : 'Week ' + p.week + ', day ' + dayOfWeek(p) + ' of 7';
   const examName = p.mode === 'week' && !monthWeek(p) ? 'Weekly exam' : 'Monthly exam';
   const examN = examSet(l, p).length;
@@ -1157,7 +1166,7 @@ function passportYes(id){
   runLabel = {t: 'Week ' + (sentLocked(p) ? p.week - 1 : p.week) + ' learning', c: 'learn'};
   const sentences = practiceSet(l, p).filter(notAsked(l, p)).length > 0;
   /* Paolo 2026-12-12: one sequence that mixes sentence and Italy questions at random (replaces: first Italy question before the sentences) */
-  if (sentences || (!p.days[t] && practiceSet(l, p).length)) return practice(id, true);
+  if (sentences || (!sentenceDone(p, t) && practiceSet(l, p).length)) return practice(id, true);
   if (qPending(p)) return quizDaily(id);
   /* 2026-12-12 fix: today's practice is done and nothing may be asked twice today, so the passport goes on to the next day,
      or to the week options once the whole week is learned (it used to open an empty "Practice done!" screen) */
@@ -1397,7 +1406,10 @@ function retype(id, s, done){
 
 async function finishPractice(id, total, mistakes, score){
   const p = prog(id), t = today(), first = !dayDone(p, t), before = monthPct(p);
-  p.days[t] = true; p.dayScore = p.dayScore || {}; p.dayScore[t] = Math.max(p.dayScore[t] ?? 0, score ?? 1); p.updated = Date.now();
+  const previous = sentenceDone(p, t) ? (p.dayScore || {})[t] : 0;
+  p.dayWeek = p.dayWeek || {};
+  p.dayWeek[t] = sentLocked(p) ? p.week - 1 : p.week;
+  p.days[t] = true; p.dayScore = p.dayScore || {}; p.dayScore[t] = Math.max(previous ?? 0, score ?? 1); p.updated = Date.now();
   const quizNext = !quizOk(p, t);
   const all = !quizNext && weekAllDone(learner(id), p);
   app.innerHTML = '<div class="panel pdone" style="text-align:center">' + (quizNext ? STAR : '') + '<h2>' + (quizNext ? 'Now the Italy questions!' : first ? 'Today is done!' : 'Practice done!') + '</h2>' + (all ? WKDONE_H : '') + (quizNext ? '' : doneBar(p, before, first && dayDone(p, t))) + '<div class="row" style="justify-content:center;margin-top:16px">' + (quizNext ? '<button class="go" id="qnext">Go</button><button class="ghost" id="ok">Back</button>' : all ? weekDoneBtns(learner(id), p) : (nextDayReady(learner(id), p) ? '<button class="go" id="nday">Go to the next day</button><button class="ghost" id="ok">Back</button>' : '<button class="go" id="ok">Back</button>')) + '</div></div>';
@@ -1591,7 +1603,7 @@ function quizDaily(id, then, label){
     else { btn.classList.add('qright'); chime(true); }
     const was = dayDone(p, t), before = monthPct(p);
     qRecord(p, qq, right);
-    const now = dayDone(p, t), more = !!qPending(p), sentNext = !p.days[t] && practiceSet(l, p).length > 0;
+    const now = dayDone(p, t), more = !!qPending(p), sentNext = !sentenceDone(p, t) && practiceSet(l, p).length > 0;
     const next = then ? 'Next' : sentNext ? 'Next' : more ? 'Next question' : '';
     const wkAll = !next && !then && now && weekAllDone(l, p);
     setTimeout(() => {
@@ -1732,7 +1744,7 @@ function grown(){
   app.innerHTML = '<div class="top"><div><h1>Admin</h1></div><a class="ghost btnlink" href="/">Kids\' page</a></div>' +
     '<div class="panel"><table class="stack"><thead><tr><th>Learner</th><th>Where</th><th>This week, Saturday to Friday (first tick sentence, second tick Italy quiz)</th><th>Last exam</th><th>Italy quiz</th><th></th></tr></thead><tbody>' +
     S.learners.map(l => { const p = S.progress[l.id]; const e = p && p.exams[p.exams.length - 1];
-      return '<tr><td><b>' + esc(l.name) + '</b></td><td>' + (p ? esc(p.mode === 'week' ? 'Week ' + p.week + ', day ' + dayOfWeek(p) : p.mode === 'monthly' ? 'Monthly exam due (week ' + p.week + ')' : 'Review week, day ' + dayOfWeek(p)) : 'Not started') + '</td><td>' + wk.map((d, i) => '<span class="adm"><b>' + 'SSMTWTF'[i] + '</b> ' + (p && p.days[d] ? '&#10003;' : '.') + (p && qprog(p).days[d] && quizOk(p, d) ? '&#10003;' : '.') + '</span>').join('') + '<br>' + (p ? wk.filter(d => dayDone(p, d)).length : 0) + ' of 7 days done</td><td>' + (e ? esc(e.date) + ', ' + Math.round(e.score / e.total * 100) + '% (' + e.score + ' of ' + e.total + ' sentences)' : 'None yet') + '</td><td>' + (p ? (() => { const q = qprog(p), e2 = q.tests[q.tests.length - 1]; return esc((q.mode === 'review' ? 'Review week' : 'Quiz week ' + q.week) + (e2 ? ', last test ' + e2.date + ', ' + Math.round(e2.score / e2.total * 100) + '% (' + e2.score + ' of ' + e2.total + ' questions)' : '')); })() : 'Not started') + '</td><td>' + (!p || !examReady(p) || !qTestReady(p) ? '<button class="ghost" data-u="' + esc(l.id) + '">Open exam now</button>' : '') + '</td></tr>'; }).join('') +
+      return '<tr><td><b>' + esc(l.name) + '</b></td><td>' + (p ? esc(p.mode === 'week' ? 'Week ' + p.week + ', day ' + dayOfWeek(p) : p.mode === 'monthly' ? 'Monthly exam due (week ' + p.week + ')' : 'Review week, day ' + dayOfWeek(p)) : 'Not started') + '</td><td>' + wk.map((d, i) => '<span class="adm"><b>' + 'SSMTWTF'[i] + '</b> ' + (p && p.days[d] ? '&#10003;' : '.') + (p && qprog(p).days[d] && quizOk(p, d) ? '&#10003;' : '.') + '</span>').join('') + '<br>' + (p ? wk.filter(d => calendarDone(p, d)).length : 0) + ' of 7 days done</td><td>' + (e ? esc(e.date) + ', ' + Math.round(e.score / e.total * 100) + '% (' + e.score + ' of ' + e.total + ' sentences)' : 'None yet') + '</td><td>' + (p ? (() => { const q = qprog(p), e2 = q.tests[q.tests.length - 1]; return esc((q.mode === 'review' ? 'Review week' : 'Quiz week ' + q.week) + (e2 ? ', last test ' + e2.date + ', ' + Math.round(e2.score / e2.total * 100) + '% (' + e2.score + ' of ' + e2.total + ' questions)' : '')); })() : 'Not started') + '</td><td>' + (!p || !examReady(p) || !qTestReady(p) ? '<button class="ghost" data-u="' + esc(l.id) + '">Open exam now</button>' : '') + '</td></tr>'; }).join('') +
     '</tbody></table><p class="small" style="margin-top:14px">Saved: first names, practice days and exam scores only. Sentence lists are edited with Claude.</p></div>';
   app.querySelectorAll('[data-u]').forEach(b => b.onclick = async () => { const p = prog(b.dataset.u); p.unlocked = true; qprog(p).unlocked = true; p.updated = Date.now(); grown(); await save(); });
 }
