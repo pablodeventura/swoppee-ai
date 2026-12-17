@@ -561,6 +561,9 @@ async function loadAll(){
 let tts = null;
 if (window.claude && window.claude.use) window.claude.use('tts').then(t => { tts = t; }).catch(() => {});
 const phoneAudio = /iPhone|iPad|iPod|CriOS|Mobile\//i.test(navigator.userAgent || '') || (navigator.maxTouchPoints>0 && window.matchMedia?.('(pointer: coarse)').matches) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+// Desktop Firefox can read Italian with the default system language.
+const firefoxAudio = !phoneAudio && /Firefox\//i.test(navigator.userAgent);
+const lessonAudio = phoneAudio || firefoxAudio;
 let voiceWorker, voicePlayer, preparedVoice, clipId=0;
 function endVoice(){
   if (voicePlayer){ voicePlayer.pause(); voicePlayer.remove(); voicePlayer = null; }
@@ -650,8 +653,8 @@ function prepareItalian(text){
 }
 function bindListen(btn,text){
   btn.onclick=()=>listen(btn,text);
-  if (phoneAudio){
-    if (btn.querySelector('svg') && !btn.textContent.trim()) btn.append('Listen');
+  if (lessonAudio){
+    if (phoneAudio && btn.querySelector('svg') && !btn.textContent.trim()) btn.append('Listen');
     prepareItalian(text).ready.catch(()=>{});
   }
 }
@@ -673,7 +676,7 @@ async function playItalian(text,btn){
   });
   removal.observe(app,{childList:true,subtree:true});
   function deviceVoice(){
-    if (!canSpeak()) return;
+    if (!canSpeak() || (firefoxAudio && !italianVoice()?.localService)) return;
     const retry=document.createElement('button');
     retry.type='button'; retry.className='say'; retry.textContent='Use device voice';
     retry.onclick=()=>{status.remove(); browserSpeak(text);};
@@ -704,7 +707,7 @@ async function playItalian(text,btn){
   } catch { fail(); }
 }
 function listen(btn,text){
-  if (phoneAudio || !canSpeak()) return playItalian(text,btn);
+  if (lessonAudio || !canSpeak()) return playItalian(text,btn);
   speak(text);
 }
 function speak(text){
@@ -1162,7 +1165,7 @@ function dotState(p, d, t){
 }
 /* Updates: phones and tablets keep pages open for days, so check for a newer version when the app comes back into view
    and reload it on the home screen only (never in the middle of a practice or exam). */
-const BUILD = '20261217114130';
+const BUILD = '20261217114357';
 let newer = false;
 async function checkUpdate(){
   if (!/^https?:/.test(location.protocol) || newer) return;
@@ -1759,7 +1762,7 @@ function wireMic(s){
 window.addEventListener('pagehide',ssCancel);
 document.addEventListener('visibilitychange',()=>{ if (document.hidden) stopInput?.(); });
 function repeatAloud(id, s, done){
-  const voice = phoneAudio || canSpeak();
+  const voice = lessonAudio || canSpeak();
   app.innerHTML = '<div class="top"><span class="pill">Say it out loud</span><button class="ghost" id="back">Stop</button></div>' +
     meAbove(id) + '<div class="panel">' + '<div class="steps">' +
     '<span class="stp">1) Read</span><div class="frow"><span class="flagp">' + FLAG_EN + '</span><div class="en">' + esc(s.en) + '</div></div>' +
@@ -1768,7 +1771,7 @@ function repeatAloud(id, s, done){
     ('<span class="stp">' + (voice ? '4' : '3') + ') Repeat</span><div class="reprow">' + micBtn() + '<div id="micfb" class="micfb"></div></div>') +
     '</div><div class="row" style="margin-top:18px"><button class="go" id="ok">Next</button></div></div>';
   $('#back').onclick = () => menu(id);
-  if (voice) { bindListen($('#say'),s.it); if (!phoneAudio) speak(s.it); }
+  if (voice) { bindListen($('#say'),s.it); if (firefoxAudio) listen($('#say'),s.it); else if (!phoneAudio) speak(s.it); }
   wireMic(s);
   $('#ok').onclick = () => { ssCancel(); done(); };
 }
@@ -1783,7 +1786,7 @@ function ask(id, s, frac, kind, cb, examMode, help){
       '<span class="arr" aria-hidden="true">&rarr;</span><span class="pair"><span class="flagp">' + FLAG_IT + '</span><span class="it">' + esc(tf(s.it)) + '</span><span class="nsbtns"><button type="button" class="say" id="hsay" aria-label="Listen" title="Listen">' + MEGA + '</button>' + micBtn() + '</span></span></div></div>' + '<div id="micfb" role="status" class="micfb"></div>' +
       '<div class="row" style="margin-top:18px"><button class="go" id="ok">Got it!</button></div></div>';
     $('#back').onclick = () => menu(id);
-    bindListen($('#hsay'),s.it); wireMic(s); if (!phoneAudio && canSpeak()) speak(s.it);
+    bindListen($('#hsay'),s.it); wireMic(s); if (firefoxAudio) listen($('#hsay'),s.it); else if (!phoneAudio && canSpeak()) speak(s.it);
     $('#ok').onclick = () => { ssCancel(); ask(id, s, frac, kind, cb, examMode, 'typed'); };
     return;
   }
@@ -1810,9 +1813,9 @@ function ask(id, s, frac, kind, cb, examMode, help){
     else if (right) { const d = diff(inp.value, tf(s.it)); $('#fb').innerHTML = '<div class="fb good pop"><b>' + cheer(id) + '</b><div class="small" style="margin:4px 0">Counted as right. Watch the spelling of the red words:</div>' + cmp(d) + '</div>'; }
     else { $('#conf').innerHTML = ''; const d = diff(inp.value, tf(s.it)); $('#fb').innerHTML = '<div class="fb bad"><b>Not quite!</b>' + cmp(d) + '</div>'; }
     if (right) { /* listen and repeat on the same screen (Q15, Q33), optional */
-      const voice = phoneAudio || canSpeak();
+      const voice = lessonAudio || canSpeak();
       $('#fb').firstChild.insertAdjacentHTML('beforeend', ('<div class="reprow" style="margin-top:10px">' + (voice ? '<button type="button" class="say" id="say" aria-label="Listen" title="Listen">' + MEGA + '</button>' : '') + micBtn() + '<div id="micfb" class="micfb"></div></div>'));
-      if (voice) { bindListen($('#say'),s.it); if (!phoneAudio) speak(s.it); }
+      if (voice) { bindListen($('#say'),s.it); if (firefoxAudio) listen($('#say'),s.it); else if (!phoneAudio) speak(s.it); }
       wireMic(s);
     }
     $('#chk').textContent = examMode || right ? 'Next' : 'Practise it 3 times';
