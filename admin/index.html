@@ -470,18 +470,44 @@ async function boot(){
   const go = () => (data && data.session) ? loadAll() : login('');
   return go();
 }
+function loginProblem(error){
+  if (error.status === 429 || error.code === 'over_request_rate_limit') return 'Too many attempts. Please wait a few minutes before trying again.';
+  if (error.code === 'invalid_credentials' || error.message === 'Invalid login credentials') return 'The family login was rejected. Check the password, including spaces and capital letters.';
+  if (error.code === 'email_not_confirmed') return 'The family account needs email confirmation.';
+  if (!error.status || error.status >= 500) return 'Could not reach the sign-in service. Check your connection and try again.';
+  return 'Sign-in failed (HTTP ' + Number(error.status) + '). Please try again.';
+}
 function login(err){
   signedOut = true; doorShow(false);
   app.innerHTML = '<h1>Una frase al giorno</h1><div class="panel"><h2>Password</h2>' +
-    '<form id="f" autocomplete="on"><input type="password" id="pw" autocomplete="current-password" aria-label="Password" style="width:100%;font:600 22px Nunito,sans-serif;padding:14px 16px;border-radius:16px;border:3px solid var(--line);background:var(--bg);color:var(--ink)">' +
-    '<p class="small" id="err" style="color:var(--red)">' + esc(err) + '</p><button class="go" id="chk">Enter</button></form></div>';
-  $('#pw').focus();
+    '<form id="f" method="post" autocomplete="on"><input type="text" hidden autocomplete="username" name="username" value="' + esc(CFG?.email || '') + '">' +
+    '<input type="password" id="pw" name="password" required autocomplete="current-password" autocorrect="off" autocapitalize="none" spellcheck="false" aria-label="Password" style="width:100%;font:600 22px Nunito,sans-serif;padding:14px 16px;border-radius:16px;border:3px solid var(--line);background:var(--bg);color:var(--ink)">' +
+    '<label style="display:block;padding:12px 0"><input type="checkbox" id="reveal"> Show password</label>' +
+    '<p class="small" role="alert" id="err" style="color:var(--red)">' + esc(err) + '</p><button class="go" id="chk">Enter</button></form></div>';
+  const input = $('#pw'), button = $('#chk'), message = $('#err'), reveal = $('#reveal');
+  reveal.onchange = () => { input.type = reveal.checked ? 'text' : 'password'; };
+  input.focus();
   $('#f').onsubmit = async e => {
-    e.preventDefault(); $('#chk').disabled = true;
-    if (!sb) { signedOut = false; return start(); } /* private preview only: no backend, no real password */
-    const { error } = await sb.auth.signInWithPassword({email: CFG.email, password: $('#pw').value});
-    if (error) return login(error.status === 400 ? 'Check your password and try again.' : 'Could not connect. Try again shortly.');
-    loadAll();
+    e.preventDefault();
+    if (button.disabled) return;
+    if (!sb) { if (!CFG) start(); else message.textContent = 'Reload the page to reconnect.'; return; }
+    reveal.checked = false; input.type = 'password';
+    button.disabled = true; button.textContent = 'Signing in…'; message.textContent = '';
+    try {
+      const {data,error} = await sb.auth.signInWithPassword({email: CFG.email, password: input.value});
+      if (!button.isConnected) return;
+      if (error || !data?.session) {
+        message.textContent = loginProblem(error || {});
+        if (input.value !== input.value.trim()) message.textContent += ' There is a space at the start or end.';
+        return;
+      }
+      input.value = '';
+      return loadAll();
+    } catch {
+      message.textContent = 'Could not connect to sign in. Please try again.';
+    } finally {
+      button.disabled = false; button.textContent = 'Enter';
+    }
   };
 }
 async function readPages(name, order){
@@ -505,7 +531,7 @@ async function loadAll(){
     readPages('sentences',['week','position','id']),
     readPages('progress',['learner_id'])]);
   if (l.error || s.error || p.error) {
-    app.innerHTML = '<h1>Una frase al giorno</h1><p class="sub">Could not load your lessons.</p><button class="go" id="retry">Retry</button>';
+    app.innerHTML = '<h1>Una frase al giorno</h1><p class="sub">Signed in, but lessons could not load.</p><button class="go" id="retry">Retry</button>';
     $('#retry').onclick = loadAll; return;
   }
   const groups = new Map();
@@ -978,7 +1004,7 @@ function dotState(p, d, t){
 }
 /* Updates: phones and tablets keep pages open for days, so check for a newer version when the app comes back into view
    and reload it on the home screen only (never in the middle of a practice or exam). */
-const BUILD = '20261217100608';
+const BUILD = '20261217101454';
 let newer = false;
 async function checkUpdate(){
   if (!/^https?:/.test(location.protocol) || newer) return;

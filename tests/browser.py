@@ -18,6 +18,29 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
  html=html.replace('\nboot();','''
  const testResult = document.createElement('pre'); document.body.append(testResult);
  window.onerror = message => testResult.textContent = message;
+ (async()=>{
+ let response = {error:{status:400,code:'invalid_credentials'}};
+ sb={auth:{async signInWithPassword({email,password}){
+   if(email!==CFG.email || password!==' Test! ')throw Error('modified input');
+   if(response===null)throw Error('offline');
+   return response;
+ }}};
+ login('');
+ $('#pw').value=' Test! ';
+ $('#reveal').click();
+ if($('#pw').type!=='text')throw Error('show password');
+ const submit = () => $('#f').onsubmit({preventDefault(){}});
+ await submit();
+ if(!$('#err').textContent.includes('rejected') || $('#pw').type!=='password')throw Error('login error');
+ response={error:{status:429}}; await submit();
+ if(!$('#err').textContent.includes('Too many'))throw Error('rate limit');
+ response=null;await submit();
+ if($('#chk').disabled || !$('#err').textContent.includes('connect'))throw Error('retry');
+ response={data:{session:{}}};
+ const load=loadAll;let loaded=false;loadAll=()=>{loaded=true;};
+ await submit();
+ if(!loaded || $('#pw').value)throw Error('session');
+ loadAll=load;sb=null;
  S.learners=[{name:"Sample",id:"a",theme:"travel",sentences:Array.from({length:42},(_,i)=>({en:"English",it:"Italian",id:"s"+i,w:1+Math.floor(i/7)}))}];
  start();menu("a");
  if(!document.querySelector(".wdays"))throw Error("missing dashboard");
@@ -65,6 +88,7 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
    },500);
  },500);
  }
+ })().catch(e=>testResult.textContent=String(e));
 ''')
  p=d/'index.html';p.write_text(html,encoding='utf8')
  r=subprocess.run([r'C:\Program Files\Google\Chrome\Application\chrome.exe','--headless','--window-size=390,844','--disable-gpu','--no-first-run','--user-data-dir='+tmp+'/profile','--virtual-time-budget=4000','--dump-dom',p.as_uri()],capture_output=True,timeout=30)
