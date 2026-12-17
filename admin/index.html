@@ -570,7 +570,92 @@ function endVoice(){
 
 }
 // Load fixed, integrity-checked meSpeak resources. No lesson text in network requests.
+// Firefox only. Piper Paola (it_IT), inference in a dedicated worker.
+// Only pinned public assets are fetched. Never cache learner text or generated audio.
+function paolaWorker(){
+  const cdn='https://cdn.jsdelivr.net/npm/';
+  const ortBase=cdn+'onnxruntime-web@1.17.3/dist/';
+  const model='https://huggingface.co/rhasspy/piper-voices/resolve/890beba2eedb/it/it_IT/paola/medium/it_IT-paola-medium.onnx';
+  async function asset(url,hash){
+    let cache;
+    try { cache=await caches.open('ticklish-paola-1'); } catch {}
+    const saved=await cache?.match(url).catch(()=>null);
+    const response=saved || await fetch(url,{credentials:'omit',referrerPolicy:'no-referrer'});
+    if (!response.ok) throw Error('Download failed '+response.status);
+    const bytes=await response.arrayBuffer();
+    const digest=await crypto.subtle.digest('SHA-256',bytes);
+    if (btoa(String.fromCharCode(...new Uint8Array(digest)))!==hash){
+      await cache?.delete(url).catch(()=>{});
+      throw Error('Invalid voice asset');
+    }
+    if (!saved && cache) await cache.put(url,new Response(bytes)).catch(()=>{});
+    return bytes;
+  }
+  async function load(){
+    const espeak=cdn+'espeak-phonemizer@0.2.0/dist/';
+    const [js,wasm,phonemes,config,weights]=await Promise.all([
+      asset(ortBase+'ort.wasm.min.js','ZUQ16tLYI+VtWJPsU75J9t236CcJZWGq5jUBBxRwzyM='),
+      asset(ortBase+'ort-wasm-simd.wasm','Z4P81mR84bQmpSfDFBKpxAiUVS+qYJ6ckxsyOaNDgHE='),
+      import(espeak+'espeak.mjs'),
+      asset(model+'.json','EORuhTTdLUBR8VNLplQvGJ+FRFSs6kSm1F/0ZKgyYPo='),
+      asset(model,'+bhliqjAH4KAqohIj252Q6Y5tiJagVFMQEQKAfY2SiA=')
+    ]);
+    const blob=(data,type='text/javascript')=>URL.createObjectURL(new Blob([data],{type}));
+    const runtime=blob(js),binary=blob(wasm,'application/wasm');
+    try {
+      importScripts(runtime);
+      await phonemes.initialize(espeak);
+      await phonemes.setVoice('it');
+      const phonemize=text=>phonemes.getPhonemes(text).map(part=>part.phonemes+(part.terminator || ''));
+      ort.env.wasm.numThreads=1;
+      ort.env.wasm.wasmPaths={'ort-wasm-simd.wasm':binary};
+      const session=await ort.InferenceSession.create(weights,{executionProviders:['wasm']});
+      return {session,phonemize,config:JSON.parse(new TextDecoder().decode(config))};
+    } finally { [runtime,binary].forEach(url=>URL.revokeObjectURL(url)); }
+  }
+  function wav(samples,rate){
+    const bytes=new Uint8Array(44+samples.length*2),view=new DataView(bytes.buffer);
+    bytes.set(new TextEncoder().encode('RIFF    WAVEfmt '));
+    bytes.set(new TextEncoder().encode('data'),36);
+    for(const [i,v] of [[4,bytes.length-8],[16,16],[24,rate],[28,rate*2],[40,bytes.length-44]]) view.setUint32(i,v,true);
+    for(const [i,v] of [[20,1],[22,1],[32,2],[34,16]]) view.setUint16(i,v,true);
+    let peak=0;
+    for(const v of samples) peak=Math.max(peak,Math.abs(v));
+    if (!peak) throw Error('Empty speech');
+    for(let i=0;i<samples.length;i++) view.setInt16(44+i*2,samples[i]*30000/peak,true);
+    return bytes;
+  }
+  let ready;
+  onmessage=async ({data:{id,text}})=>{
+    try {
+      const {session,phonemize,config}=await (ready ||= load());
+      const map=config.phoneme_id_map;
+      const ids=[...map['^'],...map._];
+      const sounds=phonemize(text).join(' ');
+      for(let i=0;i<sounds.length;i++){
+        const pair=sounds.slice(i,i+2);
+        const key=map[pair] ? (i++,pair) : sounds[i];
+        if(map[key]) ids.push(...map[key],...map._);
+      }
+      ids.push(...map['$']);
+      const {noise_scale,noise_w}=config.inference;
+      const result=await session.run({
+        input:new ort.Tensor('int64',BigInt64Array.from(ids,BigInt),[1,ids.length]),
+        input_lengths:new ort.Tensor('int64',BigInt64Array.of(BigInt(ids.length)),[1]),
+        scales:new ort.Tensor('float32',Float32Array.of(noise_scale,1.08,noise_w),[3])
+      });
+      const bytes=wav(result[session.outputNames[0]].data,config.audio.sample_rate);
+      postMessage({id,bytes},[bytes.buffer]);
+    } catch(e){ postMessage({id,error:String(e)}); }
+  };
+}
+
+let paolaFailed=false;
 async function italianEngine(){
+  if (firefoxAudio && !paolaFailed){
+    const url=URL.createObjectURL(new Blob(['('+paolaWorker.toString()+')()'],{type:'text/javascript'}));
+    try { return new Worker(url); } finally { setTimeout(()=>URL.revokeObjectURL(url),30000); }
+  }
   const resources = [
     ['src/ESpeak.js','jFs6bql42vkYH5WaPKzT4NCcSPtzyrUcEEQWvraK/Gs='],
     ['src/index.js','wmHD1dgzxsk/LmBifdIDDX7/uQDUzUo71odhrxMmjPU='],
@@ -607,6 +692,7 @@ function mediaPlayer(){
 function prepareItalian(text){
   if (preparedVoice?.text===text) return preparedVoice;
   const clip=preparedVoice={text};
+  const neural=firefoxAudio && !paolaFailed;
   const engine=voiceWorker ||= italianEngine();
   const id=++clipId;
   clip.ready=new Promise((resolve,reject)=>{
@@ -619,13 +705,17 @@ function prepareItalian(text){
       else {
         if (preparedVoice===clip) preparedVoice=null;
         if (voiceWorker===engine) { voiceWorker=null; engine.then(w=>w.terminate(),()=>{}); }
-        reject(Error('Voice unavailable'));
+        if (neural){
+          paolaFailed=true;
+          resolve(prepareItalian(text).ready);
+        } else reject(Error('Voice unavailable'));
       }
     }
     const fail=()=>finish(null);
-    const timer=setTimeout(fail,18000);
+    const timer=setTimeout(fail,neural ? 90000 : 18000);
     function receive({data}){
       if (data.id!==id) return;
+      if (data.error) { console.warn('Italian neural voice unavailable'); return fail(); }
       const wav=new DataView(data.bytes.buffer);
       if (wav.byteLength<=44 || wav.getUint16(20,true)!==1 || wav.getUint16(22,true)!==1 || wav.getUint16(34,true)!==16) return fail();
       wav.setUint32(4,wav.byteLength-8,true);
@@ -666,7 +756,7 @@ async function playItalian(text,btn){
   status.className='micfb voiceStatus'; status.setAttribute('role','status');
   panel.querySelector('.voiceStatus')?.remove();
   (btn.closest('.nswrap,.reprow') || btn).after(status);
-  status.textContent='Preparing Italian audio…';
+  status.textContent=firefoxAudio && !paolaFailed ? 'Preparing Italian voice (81 MB on first use)…' : 'Preparing Italian audio…';
   audioMode('playback');
   const active = () => id === speechGeneration && status.isConnected;
   const removal = new MutationObserver(()=>{
@@ -697,7 +787,7 @@ async function playItalian(text,btn){
     const label=document.createTextNode('Tap ▶ to listen.');
     status.replaceChildren(label,audio);
     deviceVoice();
-    audio.onplaying=()=>{label.data='Playing Italian…';};
+    audio.onplaying=()=>{label.data=firefoxAudio && !paolaFailed ? 'Playing Paola…' : 'Playing Italian…';};
     audio.onpause=()=>{label.data='Tap ▶ to listen.';};
     audio.onended=()=>{label.data='Tap Listen to play again.';};
     audio.onerror=fail;
@@ -1165,7 +1255,7 @@ function dotState(p, d, t){
 }
 /* Updates: phones and tablets keep pages open for days, so check for a newer version when the app comes back into view
    and reload it on the home screen only (never in the middle of a practice or exam). */
-const BUILD = '20261217114357';
+const BUILD = '20261217115632';
 let newer = false;
 async function checkUpdate(){
   if (!/^https?:/.test(location.protocol) || newer) return;
