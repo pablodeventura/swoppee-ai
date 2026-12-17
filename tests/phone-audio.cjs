@@ -12,6 +12,7 @@ await p.route('https://ticklish.test/**',r=>r.request().isNavigationRequest()?r.
 await p.goto('https://ticklish.test/');
 await p.locator('.who').first().tap();
 await p.locator('#prac').tap();
+if (!(await p.locator('#say').textContent()).includes('Listen')) throw Error('missing mobile label');
 await p.locator('#say').tap();
 await p.waitForFunction(()=>document.querySelector('.voiceStatus audio')?.duration>0);
 await p.waitForFunction(()=>document.querySelector('.voiceStatus')?.textContent.includes('Tap Listen to play again.'));
@@ -29,6 +30,11 @@ await p.locator('#micfb audio').evaluate(a=>a.play());
 await p.waitForFunction(()=>document.querySelector('#micfb audio')?.currentTime>0);
 await p.locator('#say').tap();
 await p.waitForFunction(()=>document.querySelector('.voiceStatus audio')?.ended);
+await p.locator('.voiceStatus button').tap();
+await p.waitForSelector('.voiceStatus',{state:'detached'});
+await p.evaluate(()=>{navigator.mediaDevices.getUserMedia=async()=>{throw new DOMException('Denied','NotAllowedError')}});
+await p.locator('#mic').tap();
+await p.waitForFunction(()=>document.querySelector('#micfb').textContent.includes('Microphone access was denied'));
 console.log('Italian PCM, native player, synthetic microphone and replay passed');
 }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

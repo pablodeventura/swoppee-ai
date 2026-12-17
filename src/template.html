@@ -560,12 +560,10 @@ async function loadAll(){
 }
 let tts = null;
 if (window.claude && window.claude.use) window.claude.use('tts').then(t => { tts = t; }).catch(() => {});
-const phoneAudio = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-let voiceWorker, voicePlayer, voiceURL, preparedVoice, clipId=0;
+const phoneAudio = /iPhone|iPad|iPod|CriOS|Mobile\//i.test(navigator.userAgent || '') || (navigator.maxTouchPoints>0 && window.matchMedia?.('(pointer: coarse)').matches) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+let voiceWorker, voicePlayer, preparedVoice, clipId=0;
 function endVoice(){
   if (voicePlayer){ voicePlayer.pause(); voicePlayer.remove(); voicePlayer = null; }
-  if (voiceURL) URL.revokeObjectURL(voiceURL);
-  voiceURL = null;
 
 }
 // Load fixed, integrity-checked meSpeak resources. No lesson text in network requests.
@@ -610,11 +608,11 @@ function prepareItalian(text){
   const id=++clipId;
   clip.ready=new Promise((resolve,reject)=>{
     let worker;
-    function finish(blob){
+    function finish(src){
       clearTimeout(timer);
       worker?.removeEventListener('message',receive);
       worker?.removeEventListener('error',fail);
-      if (blob) { clip.blob=blob; resolve(blob); }
+      if (src) { clip.src=src; resolve(src); }
       else {
         if (preparedVoice===clip) preparedVoice=null;
         if (voiceWorker===engine) { voiceWorker=null; engine.then(w=>w.terminate(),()=>{}); }
@@ -634,7 +632,11 @@ function prepareItalian(text){
       for (const sample of samples) peak=Math.max(peak,Math.abs(sample));
       if (!peak) return fail();
       if (peak<29000) for (let i=0;i<samples.length;i++) samples[i]*=29000/peak;
-      finish(new Blob([data.bytes],{type:'audio/wav'}));
+      // Keep the complete WAV immediately available without blob URL range requests.
+      let binary='';
+      for (let i=0;i<data.bytes.length;i+=8192)
+        binary+=String.fromCharCode(...data.bytes.subarray(i,i+8192));
+      finish('data:audio/wav;base64,'+btoa(binary));
     }
     engine.then(w=>{
       if (engine!==voiceWorker) return fail();
@@ -647,8 +649,11 @@ function prepareItalian(text){
   return clip;
 }
 function bindListen(btn,text){
-  if (phoneAudio) prepareItalian(text).ready.catch(()=>{});
   btn.onclick=()=>listen(btn,text);
+  if (phoneAudio){
+    if (btn.querySelector('svg') && !btn.textContent.trim()) btn.append('Listen');
+    prepareItalian(text).ready.catch(()=>{});
+  }
 }
 async function playItalian(text,btn){
   ssCancel();
@@ -667,27 +672,33 @@ async function playItalian(text,btn){
     if (id === speechGeneration) endVoice();
   });
   removal.observe(app,{childList:true,subtree:true});
-  const fail = () => {
-    if (!active()) return;
-    status.textContent='Voice unavailable. ';
+  function deviceVoice(){
+    if (!canSpeak()) return;
     const retry=document.createElement('button');
     retry.type='button'; retry.className='say'; retry.textContent='Use device voice';
     retry.onclick=()=>{status.remove(); browserSpeak(text);};
     status.append(retry);
+  }
+  const fail=()=>{
+    if (!active()) return;
+    endVoice();
+    status.textContent='Voice unavailable. ';
+    deviceVoice();
   };
   try {
     const clip=prepareItalian(text);
     // Keep play() inside the tap event whenever the sentence is ready.
-    const blob=clip.blob || await clip.ready;
+    const src=clip.src || await clip.ready;
     if (!active()) return;
     const audio=voicePlayer=mediaPlayer();
     const label=document.createTextNode('Tap ▶ to listen.');
     status.replaceChildren(label,audio);
+    deviceVoice();
     audio.onplaying=()=>{label.data='Playing Italian…';};
     audio.onpause=()=>{label.data='Tap ▶ to listen.';};
     audio.onended=()=>{label.data='Tap Listen to play again.';};
     audio.onerror=fail;
-    audio.src=voiceURL=URL.createObjectURL(blob);
+    audio.src=src;
     try { await audio.play(); }
     catch (e) { if (e.name!=='NotAllowedError' && e.name!=='AbortError') fail(); }
   } catch { fail(); }
@@ -1216,7 +1227,7 @@ function lookBack(){
     app.replaceChildren(...snap.nodes.map(n => n.cloneNode(true)));
     app.querySelectorAll('input, textarea').forEach(e => { e.readOnly = true; e.tabIndex = -1; });
     app.querySelectorAll('button').forEach(b => {
-      if (b.classList.contains('say') && !b.classList.contains('mic') && snap.it) { b.onclick = () => speak(snap.it); return; }
+      if (b.classList.contains('say') && !b.classList.contains('mic') && snap.it) { bindListen(b,snap.it); return; }
       if (b.closest('.top')) { b.remove(); return; }
       /* Paolo 2026-12-12: no dimmed buttons when looking back; action buttons are hidden, Continue is the way on */
       if (b.matches('.go, .ghost, .mic, #chk, #ok')) { b.remove(); return; }
@@ -1679,9 +1690,15 @@ function wireMic(s){
       recorder.start();
       session.timer = setTimeout(() => { if (recorder.state === 'recording') recorder.stop(); },10000);
       show('Recording for up to 10 seconds. Tap the microphone to stop.');
-    } catch {
+    } catch (error) {
       if (current !== session) return;
-      reset(); show('Allow microphone access for ticklish.ai in browser and device settings, then retry.');
+      reset();
+      const reason={
+        NotAllowedError:'Microphone access was denied. Allow the microphone for this browser and ticklish.ai.',
+        NotFoundError:'No microphone was found.',
+        NotReadableError:'The microphone is busy or unavailable. Close other recording apps and try again.'
+      };
+      show(reason[error.name] || 'Recording could not start. Try again.');
     }
   }
   const activate = (check = false) => {
@@ -1716,7 +1733,12 @@ function wireMic(s){
         fb.innerHTML = 'Riprova, ho sentito: <i class="heard"></i><span class="right">' + tf('La frase invece è') + ': ' + d.words.map((w,i)=>d.bad[i] ? '<b class="miss">'+esc(tf(w))+'</b>' : esc(tf(w))).join(' ') + '</span>';
         playBack(heard[0],fb.querySelector('.heard'),'Riprova, ho sentito:',()=>speakStressed(d));
       };
-      r.onerror = e => fail(/not-allowed|audio-capture/.test(e.error) ? 'Check microphone and speech recognition permissions for this browser.' : 'Speech check failed. Tap the microphone to retry.');
+      r.onerror = e => {
+        if (current !== session) return;
+        if (/not-allowed|audio-capture/.test(e.error)){
+          fail(canRecord ? 'Automatic pronunciation check unavailable. You can still try recording.' : 'Automatic pronunciation check unavailable.');
+        } else fail('Speech check failed. Tap the microphone to retry.');
+      };
       r.onend = () => fail('No speech detected. Please try again.');
       session.timer = setTimeout(()=>fail('Speech check timed out.'),15000);
       r.start();
