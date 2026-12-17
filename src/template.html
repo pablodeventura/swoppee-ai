@@ -561,13 +561,12 @@ async function loadAll(){
 let tts = null;
 if (window.claude && window.claude.use) window.claude.use('tts').then(t => { tts = t; }).catch(() => {});
 const phoneAudio = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-let voiceWorker, voicePlayer, voiceURL, voiceContext, voiceSource;
+let voiceWorker, voicePlayer, voiceURL, preparedVoice, clipId=0;
 function endVoice(){
   if (voicePlayer){ voicePlayer.pause(); voicePlayer.remove(); voicePlayer = null; }
   if (voiceURL) URL.revokeObjectURL(voiceURL);
   voiceURL = null;
-  try { voiceSource?.stop(); } catch {}
-  voiceSource = null;
+
 }
 // Load fixed, integrity-checked meSpeak resources. No lesson text in network requests.
 async function italianEngine(){
@@ -592,6 +591,65 @@ async function italianEngine(){
   const url = URL.createObjectURL(new Blob([code],{type:'text/javascript'}));
   try { return new Worker(url); } finally { setTimeout(()=>URL.revokeObjectURL(url),30000); }
 }
+function mediaPlayer(){
+  const audio=document.createElement('audio');
+  audio.controls=true;
+  audio.preload='auto';
+  audio.muted=false;
+  audio.playsInline=true;
+  audio.onplay=()=>{
+    audioMode('playback');
+    app.querySelectorAll('audio').forEach(other=>{ if (other!==audio) other.pause(); });
+  };
+  return audio;
+}
+function prepareItalian(text){
+  if (preparedVoice?.text===text) return preparedVoice;
+  const clip=preparedVoice={text};
+  const engine=voiceWorker ||= italianEngine();
+  const id=++clipId;
+  clip.ready=new Promise((resolve,reject)=>{
+    let worker;
+    function finish(blob){
+      clearTimeout(timer);
+      worker?.removeEventListener('message',receive);
+      worker?.removeEventListener('error',fail);
+      if (blob) { clip.blob=blob; resolve(blob); }
+      else {
+        if (preparedVoice===clip) preparedVoice=null;
+        if (voiceWorker===engine) { voiceWorker=null; engine.then(w=>w.terminate(),()=>{}); }
+        reject(Error('Voice unavailable'));
+      }
+    }
+    const fail=()=>finish(null);
+    const timer=setTimeout(fail,18000);
+    function receive({data}){
+      if (data.id!==id) return;
+      const wav=new DataView(data.bytes.buffer);
+      if (wav.byteLength<=44 || wav.getUint16(20,true)!==1 || wav.getUint16(22,true)!==1 || wav.getUint16(34,true)!==16) return fail();
+      wav.setUint32(4,wav.byteLength-8,true);
+      wav.setUint32(40,wav.byteLength-44,true);
+      const samples=new Int16Array(data.bytes.buffer,44);
+      let peak=0;
+      for (const sample of samples) peak=Math.max(peak,Math.abs(sample));
+      if (!peak) return fail();
+      if (peak<29000) for (let i=0;i<samples.length;i++) samples[i]*=29000/peak;
+      finish(new Blob([data.bytes],{type:'audio/wav'}));
+    }
+    engine.then(w=>{
+      if (engine!==voiceWorker) return fail();
+      worker=w;
+      w.addEventListener('message',receive);
+      w.addEventListener('error',fail);
+      w.postMessage({id,text});
+    }).catch(fail);
+  });
+  return clip;
+}
+function bindListen(btn,text){
+  if (phoneAudio) prepareItalian(text).ready.catch(()=>{});
+  btn.onclick=()=>listen(btn,text);
+}
 async function playItalian(text,btn){
   ssCancel();
   const id = speechGeneration;
@@ -611,67 +669,28 @@ async function playItalian(text,btn){
   removal.observe(app,{childList:true,subtree:true});
   const fail = () => {
     if (!active()) return;
-    voiceWorker?.then(w=>w.terminate(),()=>{});
-    voiceWorker=null;
     status.textContent='Voice unavailable. ';
     const retry=document.createElement('button');
     retry.type='button'; retry.className='say'; retry.textContent='Use device voice';
     retry.onclick=()=>{status.remove(); browserSpeak(text);};
     status.append(retry);
   };
-  const timer=setTimeout(fail,18000);
   try {
-    try {
-      voiceContext ||= new (window.AudioContext || window.webkitAudioContext)();
-      voiceContext.resume().catch(()=>{});
-    } catch {}
-    const worker = await (voiceWorker ||= italianEngine());
-    if (!active()) {clearTimeout(timer);return;}
-    worker.onerror = () => {clearTimeout(timer);fail();};
-    worker.onmessage = async ({data}) => {
-      if (data.id !== id || !active()) return;
-      clearTimeout(timer);
-      if (data.bytes.length < 44) return fail();
-      // meSpeak returns mono 16-bit PCM. Normalize the WAV sizes for native players.
-      const wav = new DataView(data.bytes.buffer);
-      if (wav.getUint16(20,true)!==1 || wav.getUint16(22,true)!==1 || wav.getUint16(34,true)!==16) return fail();
-      wav.setUint32(4,wav.byteLength-8,true);
-      wav.setUint32(40,wav.byteLength-44,true);
-      const audio=voicePlayer=document.createElement('audio');
-      audio.controls=true; audio.preload='auto';
-      audio.src=voiceURL=URL.createObjectURL(new Blob([data.bytes],{type:'audio/wav'}));
-      status.textContent='Tap ▶ to listen again.';
-      status.append(audio);
-      audio.onplay=()=>{try { voiceSource?.stop(); } catch {}};
-      function playSamples(){
-        if (!active()) return;
-        try {
-          audio.pause();
-          try { voiceSource?.stop(); } catch {}
-          const buffer=voiceContext.createBuffer(1,(wav.byteLength-44)/2,wav.getUint32(24,true));
-          const samples=buffer.getChannelData(0);
-          for (let n=0;n<samples.length;n++) samples[n]=wav.getInt16(44+2*n,true)/32768;
-          const source=voiceSource=voiceContext.createBufferSource();
-          source.buffer=buffer;
-          source.connect(voiceContext.destination);
-          source.onended=()=>{ if (active() && voiceSource===source) status.firstChild.textContent='Tap Listen to play again.'; };
-          status.firstChild.textContent='Playing Italian…';
-          source.start();
-        } catch {status.firstChild.textContent='Tap ▶ to listen.';}
-      }
-      audio.onerror=()=>{
-        if (!active() || !voiceContext) return;
-        audio.hidden=true;
-        const replay=document.createElement('button');
-        replay.type='button'; replay.className='say'; replay.textContent='Replay';
-        replay.onclick=()=>{voiceContext.resume(); playSamples();};
-        status.append(replay);
-      };
-      if (voiceContext?.state==='running') playSamples();
-      else try { await audio.play(); } catch { if (active()) status.firstChild.textContent='Tap ▶ to listen.'; }
-    };
-    worker.postMessage({id,text});
-  } catch { clearTimeout(timer); fail(); }
+    const clip=prepareItalian(text);
+    // Keep play() inside the tap event whenever the sentence is ready.
+    const blob=clip.blob || await clip.ready;
+    if (!active()) return;
+    const audio=voicePlayer=mediaPlayer();
+    const label=document.createTextNode('Tap ▶ to listen.');
+    status.replaceChildren(label,audio);
+    audio.onplaying=()=>{label.data='Playing Italian…';};
+    audio.onpause=()=>{label.data='Tap ▶ to listen.';};
+    audio.onended=()=>{label.data='Tap Listen to play again.';};
+    audio.onerror=fail;
+    audio.src=voiceURL=URL.createObjectURL(blob);
+    try { await audio.play(); }
+    catch (e) { if (e.name!=='NotAllowedError' && e.name!=='AbortError') fail(); }
+  } catch { fail(); }
 }
 function listen(btn,text){
   if (phoneAudio || !canSpeak()) return playItalian(text,btn);
@@ -1465,7 +1484,7 @@ function intro(id, queue, done, early){
     '<span class="arr" aria-hidden="true">&rarr;</span><span class="pair"><span class="flagp">' + FLAG_IT + '</span><span class="it">' + esc(tf(s.it)) + '</span><span class="nsbtns"><button class="say" id="say" aria-label="Listen" title="Listen">' + MEGA + '</button>' + micBtn() + '</span></span></div></div>' + '<div id="micfb" role="status" class="micfb"></div>' +
     '<div class="row" style="margin-top:18px"><button class="go" id="ok">Got it!</button></div></div>';
   $('#back').onclick = () => menu(id);
-  $('#say').onclick = e => listen(e.currentTarget,s.it); wireMic(s);
+  bindListen($('#say'),s.it); wireMic(s);
   $('#ok').onclick = () => { ssCancel(); justShown.add(i); if (!early) p.introduced = Math.max(p.introduced, weekIdx(l, p.week).indexOf(i) + 1); intro(id, queue.slice(1), done, early); };
 }
 
@@ -1631,7 +1650,7 @@ function wireMic(s){
     fb.append(' ',button);
   };
   const begin = () => {
-    ssCancel(); release(); audioMode('play-and-record');
+    ssCancel(); release(); audioMode('auto');
     stopInput = cancel; b.classList.add('on'); b.setAttribute('aria-pressed','true');
     return current = {};
   };
@@ -1653,7 +1672,7 @@ function wireMic(s){
         reset();
         if (!chunks.length) return show('No sound recorded. Please try again.');
         url = URL.createObjectURL(new Blob(chunks,{type:recorder.mimeType || chunks[0].type}));
-        replay = document.createElement('audio'); replay.controls = true; replay.src = url;
+        replay = mediaPlayer(); replay.src = url;
         show('Listen to your recording. No automatic score.');
         fb.append(replay);
       };
@@ -1727,7 +1746,7 @@ function repeatAloud(id, s, done){
     ('<span class="stp">' + (voice ? '4' : '3') + ') Repeat</span><div class="reprow">' + micBtn() + '<div id="micfb" class="micfb"></div></div>') +
     '</div><div class="row" style="margin-top:18px"><button class="go" id="ok">Next</button></div></div>';
   $('#back').onclick = () => menu(id);
-  if (voice) { $('#say').onclick = e => listen(e.currentTarget,s.it); if (!phoneAudio) speak(s.it); }
+  if (voice) { bindListen($('#say'),s.it); if (!phoneAudio) speak(s.it); }
   wireMic(s);
   $('#ok').onclick = () => { ssCancel(); done(); };
 }
@@ -1742,7 +1761,7 @@ function ask(id, s, frac, kind, cb, examMode, help){
       '<span class="arr" aria-hidden="true">&rarr;</span><span class="pair"><span class="flagp">' + FLAG_IT + '</span><span class="it">' + esc(tf(s.it)) + '</span><span class="nsbtns"><button type="button" class="say" id="hsay" aria-label="Listen" title="Listen">' + MEGA + '</button>' + micBtn() + '</span></span></div></div>' + '<div id="micfb" role="status" class="micfb"></div>' +
       '<div class="row" style="margin-top:18px"><button class="go" id="ok">Got it!</button></div></div>';
     $('#back').onclick = () => menu(id);
-    $('#hsay').onclick = e => listen(e.currentTarget,s.it); wireMic(s); if (!phoneAudio && canSpeak()) speak(s.it);
+    bindListen($('#hsay'),s.it); wireMic(s); if (!phoneAudio && canSpeak()) speak(s.it);
     $('#ok').onclick = () => { ssCancel(); ask(id, s, frac, kind, cb, examMode, 'typed'); };
     return;
   }
@@ -1771,7 +1790,7 @@ function ask(id, s, frac, kind, cb, examMode, help){
     if (right) { /* listen and repeat on the same screen (Q15, Q33), optional */
       const voice = phoneAudio || canSpeak();
       $('#fb').firstChild.insertAdjacentHTML('beforeend', ('<div class="reprow" style="margin-top:10px">' + (voice ? '<button type="button" class="say" id="say" aria-label="Listen" title="Listen">' + MEGA + '</button>' : '') + micBtn() + '<div id="micfb" class="micfb"></div></div>'));
-      if (voice) { $('#say').onclick = e => listen(e.currentTarget,s.it); if (!phoneAudio) speak(s.it); }
+      if (voice) { bindListen($('#say'),s.it); if (!phoneAudio) speak(s.it); }
       wireMic(s);
     }
     $('#chk').textContent = examMode || right ? 'Next' : 'Practise it 3 times';
@@ -1799,7 +1818,7 @@ function retype(id, s, done){
     const inp = $('#in'); inp.focus(); accents(inp);
     $('#retypeNext').onclick = () => { hush(); done(); };
     $('#back').onclick = () => menu(id);
-    $('#say').onclick = e => listen(e.currentTarget,s.it);
+    bindListen($('#say'),s.it);
     $('#f').onsubmit = e => {
       e.preventDefault();
       if (!inp.value.trim()) return;
@@ -2147,7 +2166,7 @@ function dayView(id, k){
     '<div class="row" style="justify-content:space-between;margin-top:16px">' + (k > 1 && dayOpen(p, k - 1) ? '<button class="ghost onpage" id="prevd">&larr; ' + names[k - 2] + '</button>' : '<span></span>') + (k < 7 && dayOpen(p, k + 1) ? '<button class="go" id="nextd">' + names[k] + ' &rarr;</button>' : '') + '</div>' +
     '';
   $('#back').onclick = () => menu(id);
-  if ($('#say')) $('#say').onclick = e => listen(e.currentTarget,s.it);
+  if ($('#say')) bindListen($('#say'),s.it);
   if ($('#prevd')) $('#prevd').onclick = () => dayView(id, k - 1);
   if ($('#nextd')) $('#nextd').onclick = () => dayView(id, k + 1);
   window.scrollTo(0, 0);
