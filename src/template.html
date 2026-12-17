@@ -313,6 +313,7 @@ main > .top:has(.hi){flex-wrap:nowrap;align-items:flex-start}main > .top:has(.hi
   .wdays .dot{min-width:0;width:100%;padding:0 2px;height:38px;font-size:clamp(13px,3.6vw,16px)}
 }
 @media(max-width:400px){.wdays{padding-inline:6px}.wdays .dot{font-size:12px}}
+.micfb audio{display:block;max-width:100%;margin-top:8px}.say{touch-action:manipulation}.say svg{pointer-events:none}
 </style>
 </head>
 <body>
@@ -536,41 +537,72 @@ function italianVoices(){
     return vs.slice().sort((a, b) => rank(a) - rank(b)); } catch(e){ return []; }
 }
 function italianVoice(alt){ const vs = italianVoices(); return vs[alt ? 1 : 0] || null; }
-/* Paolo 2026-12-12 (volume not working): every utterance goes through ssSpeak. It keeps a reference to each utterance (Chrome can drop unreferenced ones),
-   wakes a stuck speech engine (resume), waits a moment after a cancel (Chrome can drop a speak sent right after cancel), and retries an Italian utterance
-   with the next Italian voice when the first voice fails (online voices can fail silently). */
-let ssCancelAt = 0, ssQ = [], ssT = null; const ssKeep = [];
-const SS_APPLE = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-/* 2026-12-13: on iPhone and iPad only Safari lets a web page use the microphone; other browsers (Chrome, Edge, Firefox, in-app browsers) carry no "Version/... Safari" mark */
-const IOS_OTHER = SS_APPLE && !/Version\/[\d.]+.*Safari/.test(navigator.userAgent);
-/* iPhone and iPad: the first tap anywhere unlocks speech for the page (a silent empty utterance), so later automatic readings are not blocked */
-(function(){ const un = () => { try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch(e){} document.removeEventListener('touchend', un, true); document.removeEventListener('click', un, true); };
-  if (SS_APPLE && typeof speechSynthesis !== 'undefined') { document.addEventListener('touchend', un, true); document.addEventListener('click', un, true); } })();
-function ssCancel(){ try { speechSynthesis.cancel(); } catch(e){} ssCancelAt = Date.now(); ssQ = []; if (ssT) { clearTimeout(ssT); ssT = null; } }
-function ssSpeak(u){
-  try {
-    ssKeep.push(u); if (ssKeep.length > 30) ssKeep.shift();
-    if (/^it/i.test(u.lang || '') && !u.__retry) {
-      const orig = u.onerror;
-      u.onerror = e => { if (orig) orig(e); if (e && /interrupted|canceled/.test(e.error || '')) return;
-        const alt = italianVoice(true); if (!alt || alt === u.voice) return;
-        const r = new SpeechSynthesisUtterance(u.text); r.lang = u.lang; r.voice = alt; r.rate = u.rate; r.pitch = u.pitch; r.__retry = 1; r.onend = u.onend; r.onboundary = u.onboundary; ssSpeak(r); };
-    }
-    /* 2026-12-13 megaphone fix: iPhone and iPad speak only from inside the tap, so there the utterance goes out at once (no wait after a cancel) */
-    const wait = SS_APPLE ? 0 : 120 - (Date.now() - ssCancelAt);
-    if (/^it/i.test(u.lang || '') && !u.__retry && !u.__dog) { u.__dog = 1; let started = false; const os = u.onstart; u.onstart = e => { started = true; if (os) os(e); };
-      /* watchdog: a speech engine that never starts within 2.5 seconds is reset and the sentence is sent again with the next Italian voice */
-      setTimeout(() => { if (started || ssKeep[ssKeep.length - 1] !== u) return; try { speechSynthesis.cancel(); } catch(e){}
-        const r = new SpeechSynthesisUtterance(u.text); r.lang = u.lang; r.voice = italianVoice(true) || u.voice; r.rate = u.rate; r.pitch = u.pitch; r.__retry = 1; r.onend = u.onend; r.onboundary = u.onboundary;
-        setTimeout(() => { try { speechSynthesis.resume(); } catch(e){} ssKeep.push(r); speechSynthesis.speak(r); }, 150); }, 2500); }
-    if (wait > 0 || ssT) { ssQ.push(u); if (!ssT) ssT = setTimeout(() => { ssT = null; const q = ssQ; ssQ = []; try { speechSynthesis.resume(); } catch(e){} q.forEach(x => speechSynthesis.speak(x)); }, Math.max(wait, 0)); return; }
-    try { speechSynthesis.resume(); } catch(e){}
-    speechSynthesis.speak(u);
-  } catch(e){}
+// Keep the audio request in the original tap. Do not prime with a silent utterance.
+let stopInput = null, speechGeneration = 0;
+const speaking = new Set();
+function audioMode(type){
+  try { if (navigator.audioSession) navigator.audioSession.type = type; } catch {}
 }
-function canSpeak(){ return !!tts || (typeof speechSynthesis !== 'undefined' && !!italianVoice()); }
-try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => {}; } catch(e){}
-function browserSpeak(text){ try { const u = new SpeechSynthesisUtterance(text); u.lang = 'it-IT'; const v = italianVoice(); if (v) u.voice = v; u.rate = .85; ssCancel(); ssSpeak(u); } catch(e){} }
+function ssCancel(){
+  stopInput?.();
+  speechGeneration++;
+  speaking.clear();
+  try { if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel(); } catch {}
+}
+function speechNotice(message){
+  let box = $('#speechNotice');
+  if (!box){
+    box = document.createElement('div'); box.id = 'speechNotice'; box.className = 'micfb';
+    box.setAttribute('role','status');
+    (app.querySelector('.panel') || app).append(box);
+  }
+  box.textContent = message;
+}
+function ssSpeak(u){
+  const generation = speechGeneration;
+  const start = u.onstart, end = u.onend, error = u.onerror;
+  const first = !speaking.size;
+  speaking.add(u);
+  let timer;
+  const active = () => generation === speechGeneration && speaking.has(u);
+  u.onstart = e => {
+    if (!active()) return;
+    clearTimeout(timer);
+    $('#speechNotice')?.remove();
+    start?.(e);
+  };
+  u.onend = e => {
+    if (!active()) return;
+    clearTimeout(timer); speaking.delete(u); end?.(e);
+  };
+  u.onerror = e => {
+    if (!active()) return;
+    clearTimeout(timer); speaking.delete(u);
+    if (e.error === 'canceled' || e.error === 'interrupted') return;
+    speechNotice('Audio unavailable. Check media volume and the Italian voice, then tap Listen again.');
+    error?.(e);
+  };
+  try {
+    audioMode('playback');
+    if (speechSynthesis.paused) speechSynthesis.resume();
+    if (first) timer = setTimeout(() => {
+      if (active()) speechNotice('No sound? Turn up media volume and tap Listen again.');
+    },4000);
+    speechSynthesis.speak(u);
+  } catch { u.onerror({error:'unavailable'}); }
+}
+function canSpeak(){ return !!tts || (typeof speechSynthesis !== 'undefined' && typeof SpeechSynthesisUtterance !== 'undefined'); }
+try { speechSynthesis.getVoices(); } catch {}
+function browserSpeak(text){
+  ssCancel();
+  try {
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'it-IT'; u.rate = .85; u.volume = 1;
+    const voice = italianVoice();
+    if (voice?.localService && !$('#speechNotice')) u.voice = voice;
+    ssSpeak(u);
+  } catch { speechNotice('Speech playback is unavailable on this device.'); }
+}
 
 /* ---------- marking (placeholder rules, Q4) ---------- */
 function norm(s){
@@ -658,10 +690,9 @@ const passed = e => typeof e.pass === 'boolean' ? e.pass : e.score / e.total >= 
 const sentLocked = p => p.mode === 'week' && QZ.questions.length > 0 && qprog(p).week < p.week;
 const quizLocked = p => qprog(p).mode === 'week' && qprog(p).week > p.week;
 function practiceSet(l, p){
-  if (sentLocked(p)) return weekIdx(l, p.week - 1);
-  if (p.mode === 'review') return p.review.map(k => l.sentences.findIndex(s => s.id === k)).filter(i => i >= 0);
-  const idx = weekIdx(l, p.week);
-  return idx.slice(0, Math.max(newCount(p), p.introduced));
+  const list = p.mode === 'review' ? p.review.map(k => l.sentences.findIndex(s => s.id === k)).filter(i => i >= 0)
+    : weekIdx(l, sentLocked(p) ? p.week - 1 : p.week);
+  return list.length ? [list[(dayOfWeek(p) - 1) % list.length]] : [];
 }
 /* Practise ahead (Paolo 2026-12-10): after today's practice, a learner may learn the next sentences of the current week, one at a time.
    It never marks a day done (no stella progress) and never adds to the daily practice: each day still asks for the sentences up to that day. */
@@ -773,7 +804,7 @@ const qimg = it => QIMG + QZ.items[it].image;
 /* 2026-12-13 (Paolo: pictures slow): pictures are fetched ahead of time and kept in memory; the current question's answers stay locked until its pictures have loaded */
 const qImgCache = {};
 function qPre(items){ items.forEach(it => { if (!QZ.items[it]) return; const src = qimg(it); if (qImgCache[src]) return; const im = new Image(); im.decoding = 'async'; im.src = src; qImgCache[src] = im; }); }
-function qPreWeek(p){ try { const q = qprog(p), ws = [q.week, q.week + 1]; QZ.questions.filter(x => ws.includes(x.w)).forEach(x => qPre([x.item].concat(x.wrong || []))); } catch(e){} }
+function qPreWeek(p){ const x = qPending(p); if (x) qPre(qPics(x)); }
 const qWeekQs = w => QZ.questions.filter(x => x.w === w).sort((a, b) => a.d - b.d);
 const qById = id => QZ.questions.find(x => x.id === id);
 function qprog(p){
@@ -791,20 +822,25 @@ function qprog(p){
 const qDay = q => Math.min(7, Math.max(1, daysBetween(q.opened && q.opened > q.weekStart ? q.opened : q.weekStart, today()) + 1));
 /* question of the day (day 1 = Saturday), or null when no questions are loaded for this quiz week yet */
 function qToday(p){
-  const q = qprog(p), d = qDay(q);
-  if (q.mode === 'review') { const r = q.review.map(qById).filter(Boolean); return r.length ? r[(d - 1) % r.length] : null; }
-  return qWeekQs(q.week).find(x => x.d === d) || null;
+  const q = qprog(p), d = q.week === p.week && q.mode === 'week' ? dayOfWeek(p) : qDay(q);
+  if (q.mode === 'review') { const r = q.review.map(qById).filter(Boolean); if (r.length) return r[(d - 1) % r.length]; }
+  const list = scheduled(q.week);
+  if (!list.length){
+    // Weeks without their own bank use a fixed review item, with no extra exam requirement.
+    const reserve = QZ.questions.filter(x => x.d === 0 && x.w < q.week);
+    return reserve.length ? reserve[((q.week - 1) * 7 + d - 1) % reserve.length] : null;
+  }
+  const seen = qSeenAll(p);
+  const current = list.find(x => x.d === d);
+  if (current && !seen.has(current.id)) return current;
+  const missed = list.find(x => !seen.has(x.id));
+  if (missed) return missed;
+  const due = Object.entries(q.again || {}).filter(([id,date]) => date <= today() && qById(id)?.w <= q.week)
+    .sort((a,b) => a[1].localeCompare(b[1]))[0];
+  return (due && qById(due[0])) || current || list[0];
 }
-/* Q79 (Paolo 2026-12-11): 4 Italy questions a day. Today's plan: the questions scheduled for today, then ones answered wrong and due again,
-   then this week's questions not seen yet, then ones seen on earlier days (longest ago first), then earlier weeks' questions. Never next week's (locked until the test is passed).
-   The plan is saved when the first question is answered: q.days[date] = {plan: [ids], ans: {id: right}, q, right}. Old records {q, right} count as a finished day. */
-const QPD = 4;
-function qSeenBefore(q, t){
-  const last = {};
-  Object.entries(q.days).filter(([d]) => d < t).forEach(([d, e]) => { if (!e) return; [e.q].concat(Object.keys(e.ans || {})).filter(Boolean).forEach(k => { last[k] = d; }); });
-  (q.ahead || []).forEach(k => { if (!(k in last)) last[k] = t; });
-  return last;
-}
+const QPD = 1;
+const scheduled = w => qWeekQs(w).filter(x => x.d >= 1 && x.d <= 7);
 /* Paolo 2026-12-12: never the same question twice on the same day (sentences and Italy questions, daily practice and Go to the next day; tests excepted).
    p.asked = {date, s: [sentence ids], q: [Italy question ids]} holds only today's. */
 function askedToday(p){ const t = today(); if (!p.asked || p.asked.date !== t) p.asked = {date: t, s: [], q: []}; return p.asked; }
@@ -822,31 +858,19 @@ function quizEntry(q, d){
   return (e.week != null ? e.week === q.week : !q.opened || d > q.opened) ? e : null;
 }
 function qPlanIds(p){
-  const q = qprog(p), t = today(), e = quizEntry(q, t);
-  if (e && e.plan) return e.plan.filter(qById);
-  if (e && e.q) return [e.q];
-  const lock = q.mode === 'week' && q.week > p.week;
-  if (q.mode === 'week' && !lock && !qWeekQs(q.week).length) return []; /* no questions loaded for this week yet: the sentence alone counts */
-  const out = [], add = x => { if (x && qById(x) && !out.includes(x)) out.push(x); }, d = qDay(q), again = q.again || {};
-  if (q.mode === 'review') { const r = q.review.filter(qById); for (let k = 0; k < r.length; k++) add(r[((d - 1) * QPD + k) % r.length]); }
-  const seenAll = qSeenAll(p);
-  if (q.mode !== 'review' && !lock) qWeekQs(q.week).filter(x => x.d === d && !seenAll.has(x.id)).forEach(x => add(x.id));
-  Object.keys(again).filter(k => again[k] <= t).sort((a, b) => again[a] < again[b] ? -1 : again[a] > again[b] ? 1 : a < b ? -1 : 1).forEach(add);
-  const last = qSeenBefore(q, t);
-  const rank = x => x.d >= 1 && x.d <= d ? 0 : x.d === 0 ? 1 : 2; /* missed days first, then the week's extra questions (d 0), then later days */
-  if (q.mode === 'week' && !lock) qWeekQs(q.week).filter(x => !(x.id in last) && !seenAll.has(x.id)).sort((a, b) => rank(a) - rank(b) || a.d - b.d).forEach(x => add(x.id)); /* this week's questions not seen yet */
-  /* Q38 b: no new picture left this week: the next weeks' new questions come early, before any repeat */
-  if (q.mode === 'week' && !lock) for (let w = q.week + 1; w <= q.week + 4; w++) qWeekQs(w).filter(x => !seenAll.has(x.id)).forEach(x => add(x.id));
-  Object.keys(last).sort((a, b) => last[a] < last[b] ? -1 : last[a] > last[b] ? 1 : a < b ? -1 : 1).forEach(add);
-  for (let w = (q.mode === 'week' ? q.week : q.week + 1) - 1; w >= 1; w--) qWeekQs(w).forEach(x => add(x.id));
-  const asked = askedToday(p).q, pick = qSpread(out.filter(x => !asked.includes(x)), [], QPD); /* Q42 b (Paolo 2026-12-13): pictures kept apart within one learning day, not the whole calendar day */
-  /* only when the bank is too small to keep pictures apart: fill up to 4 with questions not yet asked today (Q79) */
-  out.filter(x => !asked.includes(x) && !pick.includes(x)).forEach(x => { if (pick.length < QPD) pick.push(x); });
-  return pick;
+  const q = qprog(p), e = quizEntry(q,today());
+  // Existing multi-question plans count as finished after the first recorded answer.
+  if (e){
+    const answered = e.q || Object.keys(e.ans || {})[0];
+    if (answered) return qById(answered) ? [answered] : [];
+    if (e.plan?.some(qById)) return [e.plan.find(qById)];
+  }
+  const x = qToday(p);
+  return x ? [x.id] : [];
 }
 function qPending(p){
   const q = qprog(p), e = quizEntry(q, today());
-  if (e && !e.plan) return null;
+  if (e && (e.q || !e.plan || Object.keys(e.ans || {}).length)) return null;
   const ans = (e && e.ans) || {};
   return qPlanIds(p).map(qById).find(x => x && !(x.id in ans)) || null;
 }
@@ -858,26 +882,21 @@ function qRecord(p, qq, right){
   const a = askedToday(p); if (!a.q.includes(qq.id)) a.q.push(qq.id);
   qMark(q, qq.id, right); qMarkSeen(p, qq.id); p.updated = Math.max(Date.now(), (p.updated || 0) + 1);
 }
-const qDoneCount = p => { const e = quizEntry(qprog(p), today()); return e ? (e.plan ? Object.keys(e.ans || {}).filter(qById).length : 1) : 0; };
-/* learn ahead (Paolo 2026-12-11): after today's questions, the next days' questions of THIS week only; one try, never counted */
-function qAheadList(p, early){
-  const q = qprog(p); if (q.mode !== 'week' || quizLocked(p)) return [];
-  if (q.aheadWeek !== q.week) { q.aheadWeek = q.week; q.ahead = []; }
-  const used = new Set((q.ahead || []).concat(qPlanIds(p)).concat(Object.keys(qSeenBefore(q, today())), [...qSeenAll(p)]));
-  const free = qWeekQs(q.week).filter(x => !used.has(x.id)).map(x => x.id);
-  /* Q38 b: on Go to the next day, when this week has no new picture left, the next weeks' new questions come early (never a repeat) */
-  if (early) for (let w = q.week + 1; w <= q.week + 4; w++) qWeekQs(w).filter(x => !used.has(x.id)).forEach(x => free.push(x.id));
-  return qSpread(free, [], free.length).map(qById); /* Q42 b: no two questions of one learning day share a picture; an earlier learning day of the same calendar day does not count */
+function qAheadList(p){
+  const q = qprog(p);
+  if (q.mode !== 'week' || quizLocked(p)) return [];
+  const seen = qSeenAll(p);
+  return scheduled(q.week).filter(x => !seen.has(x.id) && !qPlanIds(p).includes(x.id));
 }
 const qMonthWeek = q => q.mode === 'week' && q.week % WPM() === 0;
 const qTestType = q => q.mode === 'review' || qMonthWeek(q) ? 'month' : 'week';
 /* Spec v1.9: the Friday quiz challenge asks 7 questions picked at random from the week's items (one per item; the form is drawn at random when asked).
    Monthly challenge: 7 per week of the month (judgement 2026-12-11, the bank grew to about 22 questions a week; before it was all 28). */
 const QTN = 7;
-function qPick(w){ const by = {}; qWeekQs(w).forEach(x => { (by[x.item] = by[x.item] || []).push(x); }); return shuffle(Object.values(by)).slice(0, QTN).map(g => g[Math.floor(Math.random() * g.length)]); }
+function qPick(w){ const by = {}; scheduled(w).forEach(x => { (by[x.item] = by[x.item] || []).push(x); }); return shuffle(Object.values(by)).slice(0, QTN).map(g => g[Math.floor(Math.random() * g.length)]); }
 function hasQuizTest(q){
   const first = qTestType(q) === 'week' ? q.week : Math.max(1,q.week - WPM() + 1);
-  return QZ.questions.some(x => x.w >= first && x.w <= q.week);
+  return QZ.questions.some(x => x.d > 0 && x.d <= 7 && x.w >= first && x.w <= q.week);
 }
 function qTestSet(q){
   if (qTestType(q) === 'week') return qPick(q.week);
@@ -891,20 +910,20 @@ function qTestSet(q){
 function qMarkSeen(p, id){ const q = qprog(p); q.seen = q.seen || []; if (!q.seen.includes(id)) q.seen.push(id); }
 function qSeenAll(p){ const q = qprog(p); return new Set([].concat(q.seen || [], q.ahead || [], ...Object.values(q.days).map(e => e ? [e.q].concat(Object.keys(e.ans || {})) : [])).filter(Boolean)); }
 /* Q39 b (Paolo 2026-12-13): the weekly test opens only once every Italy question of the week has been answered at least once */
-function qWeekDone(p){ const q = qprog(p); if (p.unlocked || q.unlocked || !QZ.questions.length || quizLocked(p) || q.mode !== 'week') return true; const s = qSeenAll(p); return qWeekQs(q.week).every(x => s.has(x.id)); }
+function qWeekDone(p){ const q = qprog(p); if (p.unlocked || q.unlocked || !QZ.questions.length || quizLocked(p) || q.mode !== 'week') return true; const s = qSeenAll(p); return scheduled(q.week).every(x => s.has(x.id)); }
 function qTestReady(p){
   const q = qprog(p); if (quizLocked(p) || !hasQuizTest(q)) return false;
   if (q.unlocked) return true;
   if (q.mode === 'review') return daysBetween(q.weekStart, today()) >= 6 && !!quizEntry(q, today()) && quizOk(p, today());
   const seen = qSeenAll(p);
-  return qWeekQs(q.week).every(x => seen.has(x.id)) && quizOk(p, today());
+  return scheduled(q.week).every(x => seen.has(x.id)) && quizOk(p, today());
 }
 /* Q20 a: a practice day counts only with both the sentence and the quiz question; when no quiz question is loaded, the sentence alone counts */
 function quizOk(p, d){
   const e = quizEntry(qprog(p), d);
   if (d !== today() && p.attendance?.[d] && p.dayWeek?.[d] === p.week && p.lessons?.[p.week]?.[lessonNumber(p,d)]?.date === d) return true;
   if (!e) return d === today() ? !qPlanIds(p).length : !qToday(p);
-  return !e.plan || e.plan.every(k => !qById(k) || k in (e.ans || {}));
+  return !!e.q || !!Object.keys(e.ans || {}).length || !e.plan?.some(qById);
 }
 /* Calendar totals span learning weeks. Day buttons belong to the current week.
    Treat untagged results on the unlock date as belonging to the previous week. */
@@ -912,7 +931,7 @@ const calendarDone = (p, d) => {
   if (p.attendance?.[d]) return true;
   if (p.dayWeek?.[d] != null && p.dayWeek[d] === p.week) return dayDone(p,d);
   const e = qprog(p).days[d];
-  return !!p.days[d] && (!e || !e.plan || e.plan.every(k => !qById(k) || k in (e.ans || {})));
+  return !!p.days[d] && (!e || !!e.q || !!Object.keys(e.ans || {}).length || !e.plan?.some(qById));
 };
 function rememberDay(p, d){
   if (!dayDone(p, d)) return;
@@ -1143,24 +1162,21 @@ function home(){
 function menu(id){
   route('menu', [id]);
   const l = learner(id), p = prog(id), set = practiceSet(l, p), t = today();
-  setTimeout(() => qPreWeek(p), 50); /* fetch this week's and next week's quiz pictures while the learner page is open */
+  setTimeout(() => qPreWeek(p), 50); /* Preload only the current question on mobile. */
   const doneToday = dayDone(p, t), sentDone = sentenceDone(p, t);
   const label = p.mode === 'monthly' ? 'Monthly exam time' : p.mode === 'review' ? 'Review week, day ' + dayOfWeek(p) + ' of 7' : 'Week ' + p.week + ', day ' + dayOfWeek(p) + ' of 7';
   const examName = p.mode === 'week' && !monthWeek(p) ? 'Weekly exam' : 'Monthly exam';
   const examN = examSet(l, p).length;
   const noSentences = set.length === 0;
-  /* Learner page (Paolo 2026-12-11): Ciao name, the week boxes, the 7 days of this week, then one GO! button (Italy map + passport)
-     that starts the one exercise: today's quiz question, then the sentences with quiz review questions in between.
-     Tapping a week box shows its options; tapping a day shows that day's quiz question and sentence (looking only, never counted). */
-  const qp = qprog(p), qq = qPlanIds(p).length ? qToday(p) || qById(qPlanIds(p)[0]) : null, qtest = qq && qTestReady(p), wk = calWeek();
+  const wk = calWeek();
   const mn = moduleNo(p), mtxt = SHOW_MODNAMES && MODULES[mn] ? MODULES[mn].it : '', mend = /[!?.]$/.test(mtxt) ? '' : '!';
   app.innerHTML = '<div class="top"><div><h1 class="hi"><span>Ciao ' + esc(l.name) + '!' + (mtxt ? ' <button class="modbtn" id="modb" aria-label="Show English">' + esc(mtxt + mend) + '</button>' : '') + modMark(mn) + '</span>' + me(id).replace('class="me"', 'class="me inh"') + '</h1>' + (mtxt ? '<p class="qen modeng" id="moden" hidden>' + esc(MODULES[mn].en) + '</p>' : '') + (p.mode === 'week' ? '' : '<p class="sub">' + esc(label) + '</p>') + '</div><button class="ghost" id="back">Home</button></div>' +
     weekMap(l, p) +
     /* Paolo 2026-12-12 (Img0101a): the day circles sit in a yellow box titled Week N days, with a pointer up to that week's box */
     '<div class="wdays"><span class="wdtail" aria-hidden="true"></span><div class="ldays dots" aria-label="This week">' + wk.map((d, i) => { const st = dotState(p, d, t), open = dayOpen(p, i + 1); return '<button type="button" class="day" data-k="' + (i + 1) + '"' + (open ? '' : ' disabled aria-disabled="true"') + '><span class="dot ' + st + (d === t ? ' today' : '') + '" title="' + d + '"><span class="gl">' + GIORNI[i] + '</span><span class="gs">' + GIORNI[i].slice(0, 3) + '</span></span><span class="lab">' + (DOTLAB[st] || '') + '</span></button>'; }).join('') + '</div></div>' +
     (sentLocked(p) ? '<p class="lockmsg">&#128274; Week ' + p.week + ' opens when you pass the Italy quiz test. Until then you practise last week\'s sentences.</p>' : quizLocked(p) ? '<p class="lockmsg">&#128274; New Italy questions open when you pass the sentence exam.</p>' : '') +
-    '<div class="go1">' + (!doneToday && noSentences && !qq ? '<p class="sub">New sentences are coming soon. Ask Papà!</p>' : '') + /* Paolo 2026-12-12: no Today is done text on the learner page */
-    (noSentences && !qq ? '' : '<div class="two"><button class="gobig" id="prac" data-n="' + set.length + '">' + ITALYMAP + PASSPORT + '<span>Lo vuoi il passaporto italiano?</span></button><button class="gobig lazy" id="nope"><span>No, I am lazy!</span></button></div>') +
+    '<div class="go1">' + (!doneToday && noSentences ? '<p class="sub">New sentences are coming soon. Ask Papà!</p>' : '') + /* Paolo 2026-12-12: no Today is done text on the learner page */
+    (noSentences ? '' : '<div class="two"><button class="gobig" id="prac" data-n="' + set.length + '">' + ITALYMAP + PASSPORT + '<span>Lo vuoi il passaporto italiano?</span></button><button class="gobig lazy" id="nope"><span>No, I am lazy!</span></button></div>') +
     /* Paolo 2026-12-12: no test buttons on the learner page; the one weekly test opens from the Week box, the end-of-week screen or the passport button */
     '</div>' +
     (p.exams.length || qprog(p).tests.length ? '<div class="panel myex"><h3>Le mie stelle</h3>' +
@@ -1170,7 +1186,7 @@ function menu(id){
   $('#back').onclick = home;
   /* Paolo 2026-12-12: once the week's learning is done, the passport button shows the Week box options (Learn, Practice test, Take test) */
   const learnedAll = p.mode === 'week' && !sentLocked(p) && Math.max(p.introduced, p.ahead && p.ahead.week === p.week ? p.ahead.n : 0) >= weekIdx(l, p.week).length && weekIdx(l, p.week).length > 0;
-  if ($('#prac')) $('#prac').onclick = () => learnedAll && weekTestReady(l, p) ? weekChoose(id, p.week, null, $('.go1 .two')) : passportYes(id);
+  if ($('#prac')) $('#prac').onclick = () => doneToday && learnedAll && weekTestReady(l, p) ? weekChoose(id, p.week, null, $('.go1 .two')) : passportYes(id);
   if ($('#nope')) $('#nope').onclick = () => fakeItaly(id);
   if ($('#modb')) $('#modb').onclick = () => { const e = $('#moden'); if (e) e.hidden = !e.hidden; };
   app.querySelectorAll('.ldays .day').forEach(b => b.onclick = () => dayView(id, +b.dataset.k));
@@ -1225,7 +1241,7 @@ function weekView(id, w){
 }
 /* Paolo 2026-12-12: once every day of the week is learned, the done screen asks about the test: Back, Practice the weekly test, Take the weekly test */
 const WKDONE_H = '<h2 class="wkdone">Well done, you have completed your weekly learning. Do you want to practice the test?</h2>';
-function weekAllDone(l, p){ return p.mode === 'week' && !sentLocked(p) && weekLearned(p) && aheadNext(l, p) < 0 && (!nextDayReady(l, p) || daysBetween(p.weekStart, today()) >= 6) && weekIdx(l, p.week).length > 0; } /* all sentences learned, and nothing left ahead or it is the week's last day (Friday) */
+function weekAllDone(l, p){ return p.mode === 'week' && !sentLocked(p) && weekLearned(p) && !nextDayReady(l,p) && qWeekDone(p) && weekIdx(l, p.week).length > 0; } /* all sentences learned, and nothing left ahead or it is the week's last day (Friday) */
 function weekDoneBtns(l, p){
   const ready = weekTestReady(l, p);
   return '<button class="ghost" id="ok">Back</button><button class="go blue" id="wkprac">Practice the weekly test</button><button class="go red" id="wktest"' + (ready ? '' : ' disabled') + '>Take the weekly test</button>' +
@@ -1247,12 +1263,11 @@ function pracWeek(id, w, learned){
   }, mx);
 }
 
-/* Paolo 2026-12-12: from Today is done, go on to the next day of this week: its Italy questions and its new sentence, run like a normal day
-   (first question, then the sentence and the week's sentences so far, then the other questions). Learning ahead: never counted toward the STELLA. */
+/* Moving ahead is optional and uses the same sentence-first order. */
 function nextDayReady(l, p){ return aheadNext(l, p) >= 0 || qAheadList(p).length > 0; }
 function nextDay(id){
   inRun(id); runLabel = {t: 'Week ' + prog(id).week + ' learning', c: 'learn'};
-  const l = learner(id), p = prog(id), k = aheadNext(l, p), qs = qAheadList(p, true).slice(0, QPD), wk = weekIdx(l, p.week);
+  const l = learner(id), p = prog(id), k = aheadNext(l, p), qs = qAheadList(p).slice(0, QPD), wk = weekIdx(l, p.week);
   if (k < 0 && !qs.length) return menu(id);
   const done = () => {
     if (k >= 0) p.ahead = {week: p.week, n: k + 1};
@@ -1266,9 +1281,9 @@ function nextDay(id){
     $('#ok').onclick = () => menu(id);
     if ($('#nday')) $('#nday').onclick = () => nextDay(id);
   };
-  let qi = 0; const mx = {left: () => qs.length - qi, ask: then => { const qq = qs[qi++]; askAhead(id, [qq], then, qi - 1, qs.length); }};
-  const old = shuffle(wk.slice(0, k).filter(notAsked(l, p))); /* never a sentence already asked today */
-  if (k < 0) drill(id, [], 0, done, mx); else drill(id, [wk[k]].concat(old), old.length + 1, done, mx, {set: new Set([wk[k]]), early: true});
+  const quiz = () => qs.length ? askAhead(id, qs, done) : done();
+  if (k < 0) quiz();
+  else drill(id, [wk[k]], 1, quiz, null, {set: new Set([wk[k]]), early: true});
 }
 function ahead(id){
   const l = learner(id), p = prog(id), k = aheadNext(l, p);
@@ -1293,43 +1308,33 @@ function intro(id, queue, done, early){
   app.innerHTML = '<div class="top"><h2>New sentence!</h2><button class="ghost" id="back">Stop</button></div>' +
     /* Paolo 2026-12-12 (later): no step labels. One line: English with the megaphone, arrow, Italian with the microphone. Then Got it! */
     meAbove(id) + '<div class="panel">' + '<div class="nswrap"><div class="nsrow"><span class="pair"><span class="flagp">' + FLAG_EN + '</span><span class="en">' + esc(s.en) + '</span><span></span></span>' +
-    '<span class="arr" aria-hidden="true">&rarr;</span><span class="pair"><span class="flagp">' + FLAG_IT + '</span><span class="it">' + esc(tf(s.it)) + '</span><span class="nsbtns"><button class="say" id="say" aria-label="Listen" title="Listen">' + MEGA + '</button>' + micBtn() + '</span></span></div></div>' + (SR ? '<div id="micfb" class="micfb"></div>' : '') +
+    '<span class="arr" aria-hidden="true">&rarr;</span><span class="pair"><span class="flagp">' + FLAG_IT + '</span><span class="it">' + esc(tf(s.it)) + '</span><span class="nsbtns"><button class="say" id="say" aria-label="Listen" title="Listen">' + MEGA + '</button>' + micBtn() + '</span></span></div></div>' + '<div id="micfb" role="status" class="micfb"></div>' +
     '<div class="row" style="margin-top:18px"><button class="go" id="ok">Got it!</button></div></div>';
   $('#back').onclick = () => menu(id);
   $('#say').onclick = () => speak(s.it); wireMic(s);
   $('#ok').onclick = () => { justShown.add(i); if (!early) p.introduced = Math.max(p.introduced, weekIdx(l, p.week).indexOf(i) + 1); intro(id, queue.slice(1), done, early); };
 }
 
-const notAsked = (l, p) => i => !askedToday(p).s.includes(l.sentences[i].id || String(i));
-function practice(id, mix){
-  const l = learner(id), p = prog(id), set = practiceSet(l, p).filter(notAsked(l, p));
-  const wk = weekIdx(l, p.week);
-  const fresh = p.mode === 'week' ? set.filter(i => wk.indexOf(i) >= p.introduced) : [];
-  /* Paolo 2026-12-12: each new sentence is shown, then typed right away; new sentences come first, in order, then the random mix */
-  const rest = shuffle(set.filter(i => !fresh.includes(i)));
-  drill(id, fresh.concat(rest), set.length, null, mix, {set: new Set(fresh), early: false});
+function practice(id){
+  const l = learner(id), p = prog(id), set = practiceSet(l,p);
+  if (!set.length) return menu(id);
+  const fresh = weekIdx(l,p.week).indexOf(set[0]) >= p.introduced && p.mode === 'week';
+  drill(id,set,1,null,null,{set:new Set(fresh ? set : []),early:false});
 }
-/* One daily exercise combining sentences and Italy questions. */
 function passportYes(id){
   const l = learner(id), p = prog(id), t = today();
-  runLabel = {t: 'Week ' + (sentLocked(p) ? p.week - 1 : p.week) + ' learning', c: 'learn'};
-  const sentences = practiceSet(l, p).filter(notAsked(l, p)).length > 0;
-  /* Paolo 2026-12-12: one sequence that mixes sentence and Italy questions at random (replaces: first Italy question before the sentences) */
-  if (sentences || (!sentenceDone(p, t) && practiceSet(l, p).length)) return practice(id, true);
-  if (qPending(p)) return quizDaily(id);
-  /* 2026-12-12 fix: today's practice is done and nothing may be asked twice today, so the passport goes on to the next day,
-     or to the week options once the whole week is learned (it used to open an empty "Practice done!" screen) */
-  if (nextDayReady(l, p)) return nextDay(id);
-  if (weekTestReady(l, p)) { menu(id); return weekChoose(id, p.week, null, $('.go1 .two')); }
-  menu(id);
+  runLabel = {t:'Week ' + p.week + ' learning',c:'learn'};
+  if (!sentenceDone(p,t) && practiceSet(l,p).length) return practice(id);
+  if (qPending(p) && practiceSet(l,p).length) return quizDaily(id);
+  if (weekTestReady(l,p)) { menu(id); return weekChoose(id,p.week,null,$('.go1 .two')); }
+  app.innerHTML = '<div class="panel pdone"><h2>Today is done!</h2><div class="row"><button class="ghost" id="ok">Back</button>' +
+    (nextDayReady(l,p) ? '<button class="go" id="nday">Go to the next day</button>' : '') + '</div></div>';
+  $('#ok').onclick = () => menu(id);
+  if ($('#nday')) $('#nday').onclick = () => nextDay(id);
 }
-
-/* today's Italy questions still to answer */
-const qLeft = p => { const e = quizEntry(qprog(p), today()); if (e && !e.plan) return 0; const ans = (e && e.ans) || {}; return qPlanIds(p).filter(k => qById(k) && !(k in ans)).length; };
 /* a sentence just shown on the New sentence screen is not shown again before its first typing (Paolo 2026-12-12) */
 const justShown = new Set();
 const mixRnd = () => window.__UNA_TEST && window.__UNA_RND ? window.__UNA_RND() : Math.random(); /* tests can fix the order */
-const dailyMix = id => ({left: () => qLeft(prog(id)), ask: then => quizDaily(id, then, 'Italy question')});
 /* Index gaps by sentences remaining. Prefer interior gaps and use both ends
    before doubling up. On short days spread unavoidable runs evenly. */
 function quizGaps(sentences, quizzes){
@@ -1352,7 +1357,7 @@ function quizGaps(sentences, quizzes){
    Practice with a mix (the daily practice and the next day) shows the Italian sentence and its sound on every sentence question (Paolo 2026-12-12). */
 function drill(id, queue, total, onFinish, mix, fresh){
   inRun(id);
-  const l = learner(id), p = prog(id), mx = mix === true ? dailyMix(id) : mix || null;
+  const l = learner(id), p = prog(id), mx = mix || null;
   const all = total + (mx ? mx.left() : 0); let pos = 0;
   const gaps = quizGaps(queue.length, all - total);
   let firstTry = 0, mistakes = 0, n = 0; const missed = new Set();
@@ -1384,7 +1389,8 @@ function drill(id, queue, total, onFinish, mix, fresh){
    Nothing is stored or sent by this app; the browser maker may process the audio to recognise it. It never counts toward the stella. */
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 const MIC = '<svg class="mega" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M6 11a6 6 0 0012 0M12 17v4M8.5 21h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
-const micBtn = () => SR ? '<button type="button" class="say mic" id="mic" aria-label="Say it, I will check" title="Say it, I will check">' + MIC + '</button>' : '';
+const canRecord = !!(navigator.mediaDevices?.getUserMedia && window.MediaRecorder);
+const micBtn = () => '<button type="button" class="say mic" id="mic" aria-label="Say it, I will check" title="Say it, I will check">' + MIC + '</button>';
 const plainWords = x => String(x).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[’']/g, ' ').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
 function voiceMatch(heard, s){ const h = heard.map(plainWords); return [s.it].concat(s.alt || []).map(plainWords).some(x => h.includes(x)); }
 /* Q34 b (Paolo 2026-12-11): on Try again, the device voice reads back what it heard and the words appear one by one as they are spoken.
@@ -1431,23 +1437,119 @@ function speakStressed(d){
     runs.forEach(r => ssSpeak(r.bad ? itUtter(r.t, .55, 1.35) : itUtter(r.t, .85)));
   } catch(e){}
 }
+// Recording is an explicit, memory-only fallback when automatic recognition fails.
 function wireMic(s){
-  const b = $('#mic'), fb = $('#micfb'); if (!b || !SR) return;
+  const b = $('#mic'), fb = $('#micfb');
+  if (!b || !fb) return;
+  let current = null, url = null, replay = null;
+  fb.setAttribute('role','status');
+  const show = text => { fb.className = 'micfb'; fb.textContent = text; };
+  const release = () => {
+    replay?.pause(); replay = null;
+    if (url) URL.revokeObjectURL(url);
+    url = null;
+  };
+  const reset = () => {
+    const session = current;
+    current = null;
+    clearTimeout(session?.timer);
+    session?.stream?.getTracks().forEach(track => track.stop());
+    b.classList.remove('on'); b.setAttribute('aria-pressed','false');
+    audioMode('playback');
+    if (stopInput === cancel) stopInput = null;
+  };
+  function cancel(){
+    const session = current;
+    reset(); release();
+    try { session?.recognition?.abort(); } catch {}
+    if (session) show('');
+  }
+  const observer = new MutationObserver(() => {
+    if (!b.isConnected) { observer.disconnect(); if (current) cancel(); else release(); }
+  });
+  observer.observe(app,{childList:true,subtree:true});
+  const fallback = reason => {
+    show(reason);
+    if (!canRecord) return;
+    const button = document.createElement('button');
+    button.type = 'button'; button.className = 'ghost onpage'; button.textContent = 'Record and replay';
+    button.onclick = record;
+    fb.append(' ',button);
+  };
+  const begin = () => {
+    ssCancel(); release(); audioMode('play-and-record');
+    stopInput = cancel; b.classList.add('on'); b.setAttribute('aria-pressed','true');
+    return current = {};
+  };
+  async function record(){
+    const session = begin();
+    show('Allow microphone access to record your voice on this device.');
+    try {
+      session.timer = setTimeout(() => { if (current === session) { cancel(); show('Microphone request timed out. Please try again.'); } },20000);
+      const stream = await navigator.mediaDevices.getUserMedia({audio:true});
+      clearTimeout(session.timer);
+      if (current !== session || !b.isConnected){ stream.getTracks().forEach(t=>t.stop()); return; }
+      session.stream = stream;
+      const recorder = session.recorder = new MediaRecorder(stream), chunks = [];
+      recorder.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+      recorder.onerror = () => { if (current === session) { reset(); show('Recording failed. Tap the microphone to retry.'); } };
+      recorder.onstop = () => {
+        if (current !== session) return;
+        reset();
+        if (!chunks.length) return show('No sound recorded. Please try again.');
+        url = URL.createObjectURL(new Blob(chunks,{type:recorder.mimeType || chunks[0].type}));
+        replay = document.createElement('audio'); replay.controls = true; replay.src = url;
+        show('Listen to your recording. No automatic score.');
+        fb.append(replay);
+      };
+      recorder.start();
+      session.timer = setTimeout(() => { if (recorder.state === 'recording') recorder.stop(); },10000);
+      show('Recording for up to 10 seconds. Tap the microphone to stop.');
+    } catch {
+      if (current !== session) return;
+      reset(); show('Allow microphone access for ticklish.ai in browser and device settings, then retry.');
+    }
+  }
   b.onclick = () => {
-    ssCancel();
-    const r = new SR(); r.lang = 'it-IT'; r.interimResults = false; r.maxAlternatives = 5;
-    b.classList.add('on'); fb.className = 'micfb'; fb.textContent = 'Listening...';
-    r.onresult = e => { const heard = [...e.results[0]].map(a => a.transcript); const ok = voiceMatch(heard, s);
-      fb.className = 'micfb ' + (ok ? 'ok' : 'no');
-      if (ok) { fb.innerHTML = '&#10003; Bravo! Perfect'; return; }
-      const d = voiceDiff(heard[0] || '', s);
-      fb.innerHTML = 'Riprova, ho sentito: <i class="heard"></i><span class="right">' + tf('La frase invece è') + ': ' + d.words.map((w, i) => d.bad[i] ? '<b class="miss">' + esc(tf(w)) + '</b>' : esc(tf(w))).join(' ') + '</span>';
-      playBack(heard[0] || '', fb.querySelector('.heard'), 'Riprova, ho sentito:', tts ? () => speak('La frase invece è: ' + d.words.join(' ')) : () => speakStressed(d)); };
-    r.onerror = e => { fb.className = 'micfb no'; fb.textContent = e.error === 'not-allowed' || e.error === 'service-not-allowed' ? (IOS_OTHER ? 'This browser cannot use the microphone. Open ticklish.ai in Safari.' : 'The microphone is off. Ask a grown-up to allow it.') : 'I did not hear you. Try again.'; };
-    r.onend = () => { b.classList.remove('on'); if (fb.textContent === 'Listening...') { fb.className = 'micfb no'; fb.textContent = 'I did not hear you. Try again.'; } };
-    try { r.start(); } catch(e){ b.classList.remove('on'); }
+    if (current){
+      if (current.recorder?.state === 'recording') current.recorder.stop();
+      else if (current.recognition) { try { current.recognition.stop(); } catch { cancel(); } }
+      else cancel();
+      return;
+    }
+    if (!SR) return canRecord ? record() : show('Speech recognition and recording are unavailable in this browser.');
+    const session = begin();
+    show('Starting microphone…');
+    const fail = message => {
+      if (current !== session) return;
+      cancel(); fallback(message);
+    };
+    try {
+      const r = session.recognition = new SR();
+      r.lang = 'it-IT'; r.interimResults = false;
+      try { r.maxAlternatives = 3; } catch {}
+      r.onstart = () => { if (current === session) show('Listening… Tap the microphone to stop.'); };
+      r.onresult = e => {
+        if (current !== session || !b.isConnected) return;
+        const result = e.results[e.resultIndex || 0];
+        const heard = Array.from(result || [],a=>a.transcript).filter(Boolean);
+        if (!heard.length) return fail('No speech detected. Please try again.');
+        reset();
+        if (voiceMatch(heard,s)){ show('✓ Bravo! Perfect'); fb.className = 'micfb ok'; return; }
+        const d = voiceDiff(heard[0],s);
+        fb.className = 'micfb no';
+        fb.innerHTML = 'Riprova, ho sentito: <i class="heard"></i><span class="right">' + tf('La frase invece è') + ': ' + d.words.map((w,i)=>d.bad[i] ? '<b class="miss">'+esc(tf(w))+'</b>' : esc(tf(w))).join(' ') + '</span>';
+        playBack(heard[0],fb.querySelector('.heard'),'Riprova, ho sentito:',()=>speakStressed(d));
+      };
+      r.onerror = e => fail(/not-allowed|audio-capture/.test(e.error) ? 'Check microphone and speech recognition permissions for this browser.' : 'Speech check failed. Tap the microphone to retry.');
+      r.onend = () => fail('No speech detected. Please try again.');
+      session.timer = setTimeout(()=>fail('Speech check timed out.'),15000);
+      r.start();
+    } catch { fail('Automatic speech checks could not start.'); }
   };
 }
+window.addEventListener('pagehide',ssCancel);
+document.addEventListener('visibilitychange',()=>{ if (document.hidden) stopInput?.(); });
 function repeatAloud(id, s, done){
   const voice = canSpeak();
   app.innerHTML = '<div class="top"><span class="pill">Say it out loud</span><button class="ghost" id="back">Stop</button></div>' +
@@ -1455,7 +1557,7 @@ function repeatAloud(id, s, done){
     '<span class="stp">1) Read</span><div class="frow"><span class="flagp">' + FLAG_EN + '</span><div class="en">' + esc(s.en) + '</div></div>' +
     '<span class="stp">2) Memorize</span><div class="frow"><span class="flagp">' + FLAG_IT + '</span><div class="it">' + esc(tf(s.it)) + '</div></div>' +
     (voice ? '<span class="stp">3) Listen</span><div><button class="say" id="say" aria-label="Listen" title="Listen">' + MEGA + '</button></div>' : '') +
-    (SR ? '<span class="stp">' + (voice ? '4' : '3') + ') Repeat</span><div class="reprow">' + micBtn() + '<div id="micfb" class="micfb"></div></div>' : '') +
+    ('<span class="stp">' + (voice ? '4' : '3') + ') Repeat</span><div class="reprow">' + micBtn() + '<div id="micfb" class="micfb"></div></div>') +
     '</div><div class="row" style="margin-top:18px"><button class="go" id="ok">Next</button></div></div>';
   $('#back').onclick = () => menu(id);
   if (voice) { $('#say').onclick = () => speak(s.it); speak(s.it); }
@@ -1470,7 +1572,7 @@ function ask(id, s, frac, kind, cb, examMode, help){
     app.innerHTML = '<div class="top">' + modePill(kind) + '<button class="ghost" id="back">Stop</button></div>' +
       '<div class="bar"><i style="width:' + Math.round(frac * 100) + '%"></i></div>' +
       meAbove(id) + '<div class="panel">' + '<div class="helpit nswrap"><div class="nsrow"><span class="pair"><span class="flagp">' + FLAG_EN + '</span><span class="en">' + esc(s.en) + '</span><span></span></span>' +
-      '<span class="arr" aria-hidden="true">&rarr;</span><span class="pair"><span class="flagp">' + FLAG_IT + '</span><span class="it">' + esc(tf(s.it)) + '</span><span class="nsbtns"><button type="button" class="say" id="hsay" aria-label="Listen" title="Listen">' + MEGA + '</button>' + micBtn() + '</span></span></div></div>' + (SR ? '<div id="micfb" class="micfb"></div>' : '') +
+      '<span class="arr" aria-hidden="true">&rarr;</span><span class="pair"><span class="flagp">' + FLAG_IT + '</span><span class="it">' + esc(tf(s.it)) + '</span><span class="nsbtns"><button type="button" class="say" id="hsay" aria-label="Listen" title="Listen">' + MEGA + '</button>' + micBtn() + '</span></span></div></div>' + '<div id="micfb" role="status" class="micfb"></div>' +
       '<div class="row" style="margin-top:18px"><button class="go" id="ok">Got it!</button></div></div>';
     $('#back').onclick = () => menu(id);
     $('#hsay').onclick = () => speak(s.it); wireMic(s); if (canSpeak()) speak(s.it);
@@ -1501,7 +1603,7 @@ function ask(id, s, frac, kind, cb, examMode, help){
     else { $('#conf').innerHTML = ''; const d = diff(inp.value, tf(s.it)); $('#fb').innerHTML = '<div class="fb bad"><b>Not quite!</b>' + cmp(d) + '</div>'; }
     if (right) { /* listen and repeat on the same screen (Q15, Q33), optional */
       const voice = canSpeak();
-      $('#fb').firstChild.insertAdjacentHTML('beforeend', (voice || SR ? '<div class="reprow" style="margin-top:10px">' + (voice ? '<button type="button" class="say" id="say" aria-label="Listen" title="Listen">' + MEGA + '</button>' : '') + (SR ? micBtn() + '<div id="micfb" class="micfb"></div>' : '') + '</div>' : ''));
+      $('#fb').firstChild.insertAdjacentHTML('beforeend', ('<div class="reprow" style="margin-top:10px">' + (voice ? '<button type="button" class="say" id="say" aria-label="Listen" title="Listen">' + MEGA + '</button>' : '') + micBtn() + '<div id="micfb" class="micfb"></div></div>'));
       if (voice) { $('#say').onclick = () => speak(s.it); speak(s.it); }
       wireMic(s);
     }
@@ -1554,12 +1656,14 @@ async function finishPractice(id, total, mistakes, score){
   p.dayWeek[t] = sentLocked(p) ? p.week - 1 : p.week;
   p.days[t] = true; p.dayScore = p.dayScore || {}; p.dayScore[t] = Math.max(previous ?? 0, score ?? 1); p.updated = Math.max(Date.now(), (p.updated || 0) + 1);
   rememberDay(p, t);
-  const quizNext = !quizOk(p, t);
-  const all = !quizNext && weekAllDone(learner(id), p);
-  app.innerHTML = '<div class="panel pdone" style="text-align:center">' + (quizNext ? STAR : '') + '<h2>' + (quizNext ? 'Now the Italy questions!' : first ? 'Today is done!' : 'Practice done!') + '</h2>' + (all ? WKDONE_H : '') + (quizNext ? '' : doneBar(p, before, first && dayDone(p, t))) + '<div class="row" style="justify-content:center;margin-top:16px">' + (quizNext ? '<button class="go" id="qnext">Go</button><button class="ghost" id="ok">Back</button>' : all ? weekDoneBtns(learner(id), p) : (nextDayReady(learner(id), p) ? '<button class="go" id="nday">Go to the next day</button><button class="ghost" id="ok">Back</button>' : '<button class="go" id="ok">Back</button>')) + '</div></div>';
+  if (!quizOk(p, t)) { save(); return quizDaily(id); }
+  const all = weekAllDone(learner(id), p);
+  app.innerHTML = '<div class="panel pdone" style="text-align:center">' + '<h2>' + (first ? 'Today is done!' : 'Practice done!') + '</h2>' + (all ? WKDONE_H : '') + doneBar(p, before, first && dayDone(p,t)) +
+    '<div class="row" style="justify-content:center;margin-top:16px">' + (all ? weekDoneBtns(learner(id),p) :
+    (nextDayReady(learner(id),p) ? '<button class="go" id="nday">Go to the next day</button>' : '') + '<button class="ghost" id="ok">Back</button>') + '</div></div>';
   confetti(); chime(true); growBar();
   $('#ok').onclick = () => menu(id);
-  if ($('#qnext')) $('#qnext').onclick = () => quizDaily(id);
+
   if ($('#nday')) $('#nday').onclick = () => nextDay(id);
   wireWeekDone(id);
   await save();
@@ -1763,34 +1867,33 @@ function dumDum(el){
    and the question comes back on a later day (q.again = {question id: date it is due again}). Answered, right or wrong, counts for the day (Q40 b). */
 const tomorrow = () => { const d = parse(today()); d.setDate(d.getDate() + 1); return iso(d); };
 function qMark(q, qid, right){ q.again = q.again || {}; if (right) delete q.again[qid]; else q.again[qid] = tomorrow(); }
-/* today's next Italy question. then = where to go after it (inside the sentences); without it, Next goes to the sentences or the next question */
-function quizDaily(id, then, label){
+/* A daily quiz always ends the lesson. Only the learner can start another. */
+function quizDaily(id){
   inRun(id);
   const l = learner(id), p = prog(id), qq = qPending(p);
-  if (!qq) return then ? then() : menu(id);
-  const t = today(), k = qDoneCount(p) + 1, n = qPlanIds(p).length;
-  quizAsk(id, qq, qq.form, label || 'Italy question ' + k + ' of ' + n, (right, btn) => {
+  if (!qq) return menu(id);
+  const t = today();
+  quizAsk(id, qq, qq.form, 'Italy question', (right, btn) => {
     if (!right) { chime(false); btn.classList.add('qwrong'); app.querySelector('.qa[data-o="' + qq.item + '"]').classList.add('qright'); dumDum($('#qmsg')); }
     else { btn.classList.add('qright'); chime(true); }
     const was = dayDone(p, t), before = monthPct(p);
     qRecord(p, qq, right);
     rememberDay(p, t); save();
     const questionBox = btn.closest('.qbox');
-    const now = dayDone(p, t), more = !!qPending(p), sentNext = !sentenceDone(p, t) && practiceSet(l, p).length > 0;
-    const next = then ? 'Next' : sentNext ? 'Next' : more ? 'Next question' : '';
-    const wkAll = !next && !then && now && weekAllDone(l, p);
+    const now = dayDone(p,t), wkAll = now && weekAllDone(l,p);
     setTimeout(() => {
       if (!questionBox?.isConnected) return;
       app.innerHTML = '<div class="panel" style="text-align:center">' + factCard(qq.item) +
         '<h2 style="margin-top:14px">' + (now && !was ? 'Today is done!' : !right ? 'Now you know it!' : cheer(id)) + '</h2>' + (wkAll ? WKDONE_H : '') + (now && !was ? doneBar(p, before, true) : '') +
-        '<div class="row" style="justify-content:center;margin-top:12px">' + (wkAll ? weekDoneBtns(l, p) : '') + (wkAll ? '' : next ? '<button class="go" id="snext">' + next + '</button>' : '') + (!next && !then && now && nextDayReady(l, p) ? '<button class="go" id="nday">Go to the next day</button>' : '') + (then || wkAll ? '' : '<button class="' + (next || (now && nextDayReady(l, p)) ? 'ghost' : 'go') + '" id="ok">Back</button>') + '</div></div>';
+        '<div class="row" style="justify-content:center;margin-top:12px">' + (wkAll ? weekDoneBtns(l,p) :
+          (now && nextDayReady(l,p) ? '<button class="go" id="nday">Go to the next day</button>' : '') +
+          '<button class="ghost" id="ok">Back</button>') + '</div></div>';
       wireWeekDone(id);
       if ($('#nday')) $('#nday').onclick = () => { ssCancel(); nextDay(id); };
       if (now && !was) { confetti(); growBar(); }
       const hush = () => { ssCancel(); };
       $('#say').onclick = () => speakFact(qq.item); speakFact(qq.item, !right);
       if ($('#ok')) $('#ok').onclick = () => { hush(); menu(id); };
-      if ($('#snext')) $('#snext').onclick = () => { hush(); then ? then() : sentNext ? practice(id, true) : quizDaily(id); };
     }, right ? 500 : 2600);
   }, false);
 }
@@ -1866,7 +1969,8 @@ async function finishQuizTest(id, type, answers){
 function dayOpen(p, k){ const d = calWeek()[k - 1], n = d && lessonNumber(p, d); return !!n && (dayDone(p, d) || n <= Math.max(p.introduced || 0, p.ahead && p.ahead.week === p.week ? p.ahead.n : 0)); }
 function dayView(id, k){
   route('dayView', [id, k]);
-  const l = learner(id), p = prog(id), q = qprog(p), sw = sentLocked(p) ? p.week - 1 : p.week, qw = quizLocked(p) ? q.week - 1 : q.week, idx = weekIdx(l, sw), lesson = lessonNumber(p, calWeek()[k - 1]), si = idx[lesson - 1], qq = qWeekQs(qw).find(x => x.d === lesson);
+  const l = learner(id), p = prog(id), q = qprog(p), sw = sentLocked(p) ? p.week - 1 : p.week, qw = quizLocked(p) ? q.week - 1 : q.week, idx = weekIdx(l, sw), lesson = lessonNumber(p, calWeek()[k - 1]), si = idx[lesson - 1], date = calWeek()[k-1],
+    qq = qById(quizEntry(q,date)?.q) || (date === today() ? qToday(p) : scheduled(qw).find(x => x.d === lesson));
   if (!dayOpen(p, k)) return menu(id);
   const s = si !== undefined ? l.sentences[si] : null, it = qq ? QZ.items[qq.item] : null;
   const names = GIORNI;

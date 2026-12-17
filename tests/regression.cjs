@@ -15,6 +15,22 @@ vm.runInContext(code,ctx);
 vm.runInContext(`(async()=>{
  const t=today(), l={id:'a',name:'Test',sentences:Array.from({length:56},(_,i)=>({w:1+Math.floor(i/7),id:'s'+i}))};
  S.learners=[l];
+ for(let w=1;w<=5;w++){
+   const sample={week:w,mode:'week',weekStart:'2026-12-12',opened:'2026-12-12',introduced:0,days:{},exams:[]};
+   const quiz=qprog(sample);quiz.week=w;quiz.weekStart=sample.weekStart;
+   for(let d=1;d<=7;d++){
+     localStorage.setItem('una-frase-today','2026-12-'+(11+d));
+     assert.equal(practiceSet(l,sample).length,1);
+     assert.equal(practiceSet(l,sample)[0],(w-1)*7+d-1);
+     const item=qPending(sample);
+     if(w<=4){ assert.equal(item.w,w); assert.equal(item.d,d); }
+     assert.equal(qPlanIds(sample).length,1);
+     qRecord(sample,item,d%2===0);
+     assert(!qPending(sample));assert(quizOk(sample,today()));
+   }
+   assert(qWeekDone(sample));assert.equal(qAheadList(sample).length,0);
+ }
+ localStorage.setItem('una-frase-today',t);
  const p=prog('a');
  p.week=5; p.opened=t; p.started='2026-11-01'; p.introduced=7;
  p.exams=[{type:'month',pass:true,week:4,date:t,score:28,total:28}];
@@ -31,6 +47,8 @@ vm.runInContext(`(async()=>{
  p.week=q.week=3; p.introduced=0;
  q.days[t]={plan:[QZ.questions[0].id],ans:{[QZ.questions[0].id]:true},week:2};
  assert.equal(qPending(p).w,3);
+ q.days[t]={week:3,plan:QZ.questions.slice(0,4).map(x=>x.id),ans:{[QZ.questions[0].id]:false}};
+ assert(!qPending(p));assert(quizOk(p,t));delete q.days[t];
  assert(calWeek().every((d,i)=>dotState(p,d,t)==='w'&&!dayOpen(p,i+1)));
  p.introduced=1; assert(dayOpen(p,4));assert(!dayOpen(p,1));assert.equal(lessonNumber(p,t),1);
  p.dayWeek[t]=3; assert(!dayDone(p,t));
