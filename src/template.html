@@ -249,6 +249,7 @@ main > .top:has(.hi){flex-wrap:nowrap;align-items:flex-start}main > .top:has(.hi
 .two{display:grid;grid-template-columns:2fr 1fr;gap:16px}.two .gobig span{font-size:clamp(24px,3.4vw,38px);letter-spacing:0;line-height:1.15;text-align:left}.gobig.lazy{background:var(--red);box-shadow:0 6px 0 color-mix(in srgb,var(--red) 60%,#000)}.gobig.lazy span{text-align:center}
 @media (max-width:640px){.two{grid-template-columns:1fr}}
 @media (min-width:821px){main:has(.enjoy){max-width:70vw}main:has(.enjoy) + .copy{max-width:70vw}}
+.fake img[src$="spaghettios.png"]{object-fit:contain}
 .enjoy .fakes{grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px}.fake img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;display:block}.fake{padding:10px;font-size:18px}
 .smile{width:150px;height:150px}.wob{animation:wob 1.6s ease-in-out infinite}@keyframes wob{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg) scale(1.05)}}
 @media (prefers-reduced-motion:reduce){.wob{animation:none}}
@@ -2311,16 +2312,17 @@ function dayView(id, k){
   window.scrollTo(0, 0);
 }
 /* No (Paolo 2026-12-11): fake copies of Italian food, art and places, Enjoy! and a smiley.
-   Real photos (freely licensed, credited on the credits page); a tile shows only once its photo is in enjoy-images (S.enjoy, built from enjoy-images/credits.json).
+   Real photos (credited on the credits page); a tile shows only once its photo is in enjoy-images (S.enjoy, built from enjoy-images/credits.json).
    Removed by Paolo 2026-12-11: pepperoni pizza, Caesar salad, Mona Lisa fridge magnet, the leaning tower in Niles, Illinois. */
-const FAKES = [['pineapple-pizza', 'Pineapple pizza'], ['ketchup-spaghetti', 'Spaghetti with ketchup'], ['fettuccine-alfredo', 'Fettuccine Alfredo drowning in cream'],
+const FAKES = [['pineapple-pizza', 'Pineapple pizza'], ['ketchup-spaghetti', 'Spaghetti with ketchup'], ['spaghettios', 'SpaghettiOs in a can'],
   ['cappuccino', 'Cappuccino after dinner'], ['gondola-vegas', 'Gondola rides inside a Las Vegas hotel'], ['david-sunglasses', 'Plastic David with sunglasses']];
 const ENJOY = S.enjoy || {};
+const enjoyPhoto = key => QIMG + 'enjoy-images/' + esc(ENJOY[key].file || key + '.jpg');
 const SMILE = '<svg class="smile wob" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="62" r="52" fill="#ffc72c" stroke="#d99a00" stroke-width="4"/><circle cx="40" cy="48" r="15" fill="#fff" stroke="#5a4100" stroke-width="3"/><circle cx="46" cy="52" r="7" fill="#5a4100"/><path d="M72 50q10-10 22 0" stroke="#5a4100" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M68 34l26-6" stroke="#5a4100" stroke-width="5" stroke-linecap="round"/><path d="M26 30l22 4" stroke="#5a4100" stroke-width="5" stroke-linecap="round"/><path d="M30 74q30 34 62 0z" fill="#7a2a12" stroke="#5a4100" stroke-width="4" stroke-linejoin="round"/><path d="M50 86q12 30 26 4q-12-6-26-4z" fill="#ff6f8f" stroke="#c23d5e" stroke-width="3"/><path d="M63 88v12" stroke="#c23d5e" stroke-width="2"/><circle cx="24" cy="70" r="7" fill="#ff9d6c" opacity=".6"/><circle cx="98" cy="70" r="7" fill="#ff9d6c" opacity=".6"/></svg>';
 function fakeItaly(id){
   route('enjoy', [id]);
   app.innerHTML = '<div class="top"><div><h1>Enjoy!</h1></div><button class="ghost" id="back">Back</button></div><div class="panel enjoy" style="text-align:center">' + SMILE +
-    '<div class="fakes">' + FAKES.filter(f => ENJOY[f[0]]).map(f => '<div class="fake"><img src="' + QIMG + 'enjoy-images/' + esc(f[0]) + '.jpg" alt="' + esc(f[1]) + '"><span>' + esc(f[1]) + '</span></div>').join('') + '</div>' +
+    '<div class="fakes">' + FAKES.filter(f => ENJOY[f[0]]).map(f => '<div class="fake"><img src="' + enjoyPhoto(f[0]) + '" alt="' + esc(f[1]) + '"><span>' + esc(f[1]) + '</span></div>').join('') + '</div>' +
     '<p class="sub" style="margin-top:14px">Changed your mind?</p><div class="row" style="justify-content:center;margin-top:8px"><button class="go yes" id="yes2">Sì! Lo voglio!</button></div></div>';
   $('#back').onclick = () => menu(id); $('#yes2').onclick = () => passportYes(id); window.scrollTo(0, 0);
 }
@@ -2333,8 +2335,8 @@ function credits(){
       return '<tr><td><img src="' + esc(qimg(k)) + '" alt=""></td><td data-l="Picture">' + esc(tf(it.it)) + '</td><td data-l="Credit">' + esc(c.credit_line || '') +
         (/^https:/.test(c.page_url || '') ? ' . <a href="' + esc(c.page_url) + '" target="_blank" rel="noopener">Source</a>' : '') + (/^https:/.test(c.license_url || '') ? ' . <a href="' + esc(c.license_url) + '" target="_blank" rel="noopener">' + esc(c.license || 'License') + '</a>' : '') + '</td></tr>'; }).join('') +
     FAKES.filter(f => ENJOY[f[0]]).map(f => { const c = ENJOY[f[0]];
-      return '<tr><td><img src="' + QIMG + 'enjoy-images/' + esc(f[0]) + '.jpg" alt=""></td><td data-l="Picture">' + esc(f[1]) + '</td><td data-l="Credit">"' + esc(c.title) + '" by ' + esc(c.creator) +
-        (/^https:/.test(c.page_url || '') ? ' . <a href="' + esc(c.page_url) + '" target="_blank" rel="noopener">Source</a>' : '') + (/^https:/.test(c.license_url || '') ? ' . <a href="' + esc(c.license_url) + '" target="_blank" rel="noopener">' + esc(c.license) + '</a>' : '') + '</td></tr>'; }).join('') +
+      return '<tr><td><img src="' + enjoyPhoto(f[0]) + '" alt=""></td><td data-l="Picture">' + esc(f[1]) + '</td><td data-l="Credit">' + (c.credit ? esc(c.credit) : '"' + esc(c.title) + '" by ' + esc(c.creator) +
+        (/^https:/.test(c.page_url || '') ? ' . <a href="' + esc(c.page_url) + '" target="_blank" rel="noopener">Source</a>' : '') + (/^https:/.test(c.license_url || '') ? ' . <a href="' + esc(c.license_url) + '" target="_blank" rel="noopener">' + esc(c.license) + '</a>' : '')) + '</td></tr>'; }).join('') +
     '</tbody></table></div>';
   $('#back').onclick = back; window.scrollTo(0, 0);
 }
