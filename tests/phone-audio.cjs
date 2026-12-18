@@ -14,7 +14,17 @@ await p.addInitScript(()=>{
  window.Audio=function(){return window.testAudio=new Player()};
  window.SpeechRecognition=class {
    start(){
+     if(window.mode==='repeat'){
+       if(window.micOwned)throw Error('Previous session active');
+       window.micOwned=true;
+       this.onstart();
+       this.onresult({results:[[{transcript:'Buongiorno'}]]});
+       this.onerror({error:'aborted'});
+       return setTimeout(()=>{window.micOwned=false;this.onend()},450);
+     }
      this.onstart();
+     const result=this.onresult;
+     this.onresult=e=>{result(e);if(e.results[0].isFinal!==false)this.onend()};
      if(window.mode==='late'){
        this.onspeechend();
        return setTimeout(()=>this.onresult({results:[[{transcript:'Buongiorno'}]]}),250);
@@ -50,6 +60,13 @@ for(let i=0;i<2;i++){
  if(!await p.evaluate(()=>window.testAudio.duration>0.3 && window.testAudio.src.endsWith('hello.mp3'))) throw Error('MP3 playback failed');
 }
 if(await p.locator('audio[controls],.voiceStatus button,.recordOption').count())throw Error('Unexpected controls');
+await p.evaluate(()=>window.mode='repeat');
+for(let i=0;i<3;i++){
+ await p.locator('#mic').tap();
+ await p.locator('#mic:disabled[aria-label^="Checking"]').waitFor({timeout:1000});
+ await p.getByText(/Bravo! Perfect/).waitFor({timeout:1500});
+ if(await p.evaluate(()=>window.micOwned))throw Error('Microphone reopened before end');
+}
 for(const mode of ['silent','pause','end','late','aborted']){
  await p.evaluate(m=>window.mode=m,mode);
  await p.locator('#mic').tap();

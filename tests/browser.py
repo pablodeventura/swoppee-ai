@@ -15,7 +15,7 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
  assert 'PRIVATE_MARKER' not in html
  html=html.replace('<head>', '''<head><script>window.onerror=(msg,url,line)=>document.body.insertAdjacentHTML('beforeend','<pre>'+line+msg+'</pre>')</script>'''); html=re.sub(r'<link[^>]+>', '', html)
  html=html.replace('const SR = window.SpeechRecognition || window.webkitSpeechRecognition;', '''let SR = class {
-   start(){this.onresult({results:{0:{length:1,0:{transcript:"Italian"}}}})}
+   start(){this.onresult({results:{0:{length:1,0:{transcript:"Italian"}}}});this.onend()}
    abort(){}
  };''')
  html=html.replace('\nboot();','''

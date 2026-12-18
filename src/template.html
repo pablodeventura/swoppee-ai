@@ -1608,7 +1608,6 @@ function wireMic(s){
     current=null;
     if (stopInput===cancel) stopInput=null;
     listening(false);
-    audioMode('playback');
   }
   function cancel(){
     const session=current;
@@ -1689,7 +1688,7 @@ function wireMic(s){
         afterPause(1500);
       };
       r.onresult=e=>{
-        if (current!==session || !b.isConnected) return;
+        if (current!==session || session.heard || !b.isConnected) return;
         const result=e.results[e.resultIndex || 0];
         if (result?.isFinal===false){
           session.partial=result[0]?.transcript;
@@ -1698,7 +1697,27 @@ function wireMic(s){
         }
         const heard=Array.from(result || [],a=>a.transcript).filter(Boolean);
         if (!heard.length) return fail('No speech detected. Please try again.');
+        // A final transcript can arrive while Safari still owns the microphone.
+        session.heard=heard;
+        session.finishing=true;
+        clearTimeout(session.silence);
+        clearTimeout(session.timer);
+        phase('Checking…');
+        session.timer=setTimeout(()=>{
+          if(current!==session) return;
+          try { r.abort(); } catch {}
+          complete();
+        },1800);
+      };
+      function complete(){
+        if(current!==session) return;
+        const heard=session.heard;
         reset();
+        if(!b.isConnected) return;
+        if(!heard){
+          show(session.interrupted ? 'Listening stopped before a result arrived. Tap Speak to retry.' : 'No speech detected. Tap Speak and try again.');
+          return;
+        }
 
         if (voiceMatch(heard,s)){ show('✓ Bravo! Perfect'); fb.className = 'micfb ok'; return; }
         const d = voiceDiff(heard[0],s);
@@ -1706,16 +1725,19 @@ function wireMic(s){
         fb.innerHTML = 'Riprova, ho sentito: <i class="heard"></i><span class="right">' + tf('La frase invece è') + ': ' + d.words.map((w,i)=>d.bad[i] ? '<b class="miss">'+esc(tf(w))+'</b>' : esc(tf(w))).join(' ') + '</span>';
         fb.querySelector('.heard').textContent=heard[0];
         listen(b,s.it);
-      };
-      function acceptCompletePartial(){
-        if (!session.partial || !voiceMatch([session.partial],s)) return false;
-        reset(); show('✓ Bravo! Perfect'); fb.className='micfb ok';
-        return true;
+      }
+      function keepExactWords(){
+        if (!session.heard && session.partial && voiceMatch([session.partial],s)) session.heard=[session.partial];
       }
       r.onerror = e => {
-        if (current !== session) return;
+        if (current!==session || session.heard) return;
         if (e.error==='aborted'){
-          if (!acceptCompletePartial()) fail('Listening stopped before a result arrived. Tap Speak to retry.');
+          keepExactWords();
+          session.interrupted=true;
+          session.finishing=true;
+          clearTimeout(session.silence);
+          clearTimeout(session.timer);
+          session.timer=setTimeout(complete,1000);
           return;
         }
         if (e.error==='not-allowed'){
@@ -1735,7 +1757,9 @@ function wireMic(s){
         fail(reasons[e.error] || 'Speech check interrupted. Tap Speak to retry.');
       };
       r.onend=()=>{
-        if (current===session && !acceptCompletePartial()) fail('No speech detected. Tap Speak and try again.');
+        if (current!==session) return;
+        keepExactWords();
+        complete();
       };
       session.timer=setTimeout(()=>fail('Speech check timed out. Tap Speak to retry.'),15000);
       r.start();
