@@ -2,9 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="app-build" content="20261217230306">
+<meta name="app-build" content="20261217230925">
 <script>
-if (new URLSearchParams(location.search).get('_release') === '20261217230306') {
+if (new URLSearchParams(location.search).get('_release') === '20261217230925') {
   const clean = new URL(location.href);
   clean.searchParams.delete('_release');
   history.replaceState(history.state, '', clean);
@@ -151,7 +151,7 @@ main:has(.homegrid) .top.home{margin:0 0 10px}
 @media (max-width:520px){.steps{gap:12px 10px;padding-right:0}.stp{font-size:14px}.steps .flag-ic{width:30px;height:20px}}
 .frow{display:flex;align-items:center;gap:14px}.frow .en,.frow .it{margin:0;min-width:0}.flag-ic{width:42px;height:28px;border-radius:5px;border:2px solid var(--line);display:block;overflow:hidden}th .flag-ic{width:33px;height:22px}
 .say .mega{width:26px;height:26px;display:block}.say{display:inline-flex;align-items:center;justify-content:center;min-width:52px}
-.say.mic{margin-left:8px}.say.mic.on{background:var(--red);color:#fff}.micfb{min-height:1.4em;margin:8px 0 0;font-weight:800;color:var(--soft)}.micfb.ok{color:var(--green)}.heard .hw{opacity:.12;transition:opacity .15s}.heard .hw.on{opacity:1}.micfb.no{color:var(--red)}
+.say.mic{margin-left:8px}.micfb{min-height:1.4em;margin:8px 0 0;font-weight:800;color:var(--soft)}.micfb.ok{color:var(--green)}.heard .hw{opacity:.12;transition:opacity .15s}.heard .hw.on{opacity:1}.micfb.no{color:var(--red)}
 .tip{color:var(--soft);font-size:14px;margin:6px 0 0}
 @media (prefers-reduced-motion:reduce){.pop,.conf i{animation:none}.conf{display:none}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--soft);font-weight:800}}
@@ -281,7 +281,10 @@ main > .top:has(.hi){flex-wrap:nowrap;align-items:flex-start}main > .top:has(.hi
 /* Paolo 2026-12-12: listen, microphone and Got it! share one clickable style (solid green, white, raised) */
 .say{background:var(--green);color:#fff;box-shadow:0 4px 0 color-mix(in srgb,var(--green) 60%,#000);min-height:48px;min-width:60px;border-radius:14px}
 .say:active{transform:translateY(3px);box-shadow:0 1px 0 color-mix(in srgb,var(--green) 60%,#000)}
-.say.mic.on{background:var(--red);box-shadow:0 4px 0 color-mix(in srgb,var(--red) 60%,#000)}
+@keyframes listenPulse{50%{opacity:.4;transform:scale(.8)}}
+.say.mic.on:disabled{background:#164e80;color:white;opacity:1;cursor:default;box-shadow:none;font-size:14px;gap:4px}
+.say.mic.on svg{animation:listenPulse 1s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.say.mic.on svg{animation:none}}
 .frow.rd{flex-wrap:wrap;gap:10px 16px}.frow.rd .pair{display:inline-flex;align-items:center;gap:12px;min-width:0}.frow.rd .en,.frow.rd .it{display:block;margin:0}
 .arr{font-family:Fredoka,sans-serif;font-weight:700;font-size:30px;color:color-mix(in srgb,var(--soft) 70%,transparent);line-height:1}
 .stp2{font-family:Fredoka,sans-serif;font-weight:700;font-size:19px;color:var(--soft)}.reprow .micfb{flex-basis:100%}
@@ -1108,7 +1111,7 @@ function dotState(p, d, t){
 }
 /* Updates: phones and tablets keep pages open for days, so check for a newer version when the app comes back into view
    and reload it on the home screen only (never in the middle of a practice or exam). */
-const BUILD = '20261217230306';
+const BUILD = '20261217230925';
 let newer = '', checkingRelease = false;
 function applyUpdate(){
   if (!newer || dirty || conflicts.size || document.hidden) return false;
@@ -1568,17 +1571,20 @@ function wireMic(s){
   }
   let current=null;
   const label=document.createElement('span');
-  if (phoneAudio) b.append(label);
+  b.append(label);
   function listening(on){
-    label.textContent=on?'Stop':'Speak';
+    label.textContent=on?'Starting…':'Speak';
+    label.hidden=!on && !phoneAudio;
+    b.disabled=on;
     b.title=label.textContent;
     b.setAttribute('aria-label',b.title);
-    b.setAttribute('aria-pressed',String(on));
+    b.setAttribute('aria-busy',String(on));
     b.classList.toggle('on',on);
   }
   listening(false);
   function reset(){
     clearTimeout(current?.timer);
+    clearTimeout(current?.silence);
     current=null;
     if (stopInput===cancel) stopInput=null;
     listening(false);
@@ -1595,11 +1601,7 @@ function wireMic(s){
   });
   observer.observe(app,{childList:true,subtree:true});
   b.onclick=async()=>{
-    if (current){
-      if (!current.recognition) return cancel();
-      try { current.recognition.stop(); } catch { cancel(); }
-      return;
-    }
+    if (current) return;
     ssCancel(); audioMode('auto');
     stopInput=cancel;
     const session=current={};
@@ -1631,15 +1633,47 @@ function wireMic(s){
     }
     try {
       const r = session.recognition = new SR();
-      r.lang = 'it-IT'; r.interimResults = false;
-      try { r.maxAlternatives = 3; } catch {}
-      r.onstart = () => { if (current === session) show('Listening… Tap the microphone to stop.'); };
-      r.onresult = e => {
-        if (current !== session || !b.isConnected) return;
-        const result = e.results[e.resultIndex || 0];
-        const heard = Array.from(result || [],a=>a.transcript).filter(Boolean);
+      r.lang='it-IT'; r.continuous=false; r.interimResults=true;
+      try { r.maxAlternatives=3; } catch {}
+      const phase=text=>{
+        label.textContent=text;
+        b.title=text;
+        b.setAttribute('aria-label',text);
+        show('');
+      };
+      const finish=()=>{
+        if (current!==session || session.finishing) return;
+        session.finishing=true;
+        clearTimeout(session.timer);
+        clearTimeout(session.silence);
+        phase('Checking…');
+        session.timer=setTimeout(()=>fail('No result received. Tap Speak to retry.'),5000);
+        try { r.stop(); } catch { /* The recognizer may already be finalizing. */ }
+      };
+      const afterPause=ms=>{
+        clearTimeout(session.silence);
+        session.silence=setTimeout(finish,ms);
+      };
+      r.onstart=()=>{
+        if(current!==session) return;
+        phase('Listening…');
+        clearTimeout(session.timer);
+        session.timer=setTimeout(finish,20000);
+        afterPause(5000);
+      };
+      r.onspeechstart=()=>{ if(current===session) clearTimeout(session.silence); };
+      r.onspeechend=finish;
+      r.onresult=e=>{
+        if (current!==session || !b.isConnected) return;
+        const result=e.results[e.resultIndex || 0];
+        if (result?.isFinal===false){
+          if (!session.finishing) afterPause(2000);
+          return;
+        }
+        const heard=Array.from(result || [],a=>a.transcript).filter(Boolean);
         if (!heard.length) return fail('No speech detected. Please try again.');
         reset();
+        if (!session.finishing) try { r.stop(); } catch {}
         if (voiceMatch(heard,s)){ show('✓ Bravo! Perfect'); fb.className = 'micfb ok'; return; }
         const d = voiceDiff(heard[0],s);
         fb.className = 'micfb no';

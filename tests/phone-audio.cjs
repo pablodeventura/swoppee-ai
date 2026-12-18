@@ -15,8 +15,20 @@ await p.addInitScript(()=>{
  window.SpeechRecognition=class {
    start(){
      this.onstart();
+     if(window.mode==='silent') return;
+     if(window.mode==='pause'){
+       this.onspeechstart();
+       const part=[{transcript:'Buon'}]; part.isFinal=false;
+       this.onresult({results:[part]});
+       return;
+     }
+     if(window.mode==='end')return this.onspeechend();
      if (window.rejectSpeech) return this.onerror({error:'not-allowed'});
      this.onresult({results:[[{transcript:'Buongiorno'}]]});
+   }
+   stop(){
+     if(window.mode==='silent')return this.onend();
+     if(window.mode)this.onresult({results:[[{transcript:'Buongiorno'}]]});
    }
    abort(){}
  };
@@ -28,7 +40,16 @@ for(let i=0;i<2;i++){
  if(!await p.evaluate(()=>window.testAudio.duration>0.3 && window.testAudio.src.endsWith('hello.mp3'))) throw Error('MP3 playback failed');
 }
 if(await p.locator('audio[controls],.voiceStatus button,.recordOption').count())throw Error('Unexpected controls');
-await p.evaluate(()=>window.rejectSpeech=true);
+for(const mode of ['silent','pause','end']){
+ await p.evaluate(m=>window.mode=m,mode);
+ await p.locator('#mic').tap();
+ if(mode!=='end'){
+   await p.locator('#mic:disabled[aria-label^="Listening"]').waitFor({timeout:1500});
+ }
+ await p.getByText(mode==='silent'?/No speech detected/:/Bravo! Perfect/).waitFor({timeout:7500});
+ if(!await p.locator('#mic').isEnabled())throw Error('mic stuck');
+}
+await p.evaluate(()=>{window.mode=null;window.rejectSpeech=true});
 await p.locator('#mic').tap();
 await p.getByText(/Tap Speak again to check/).waitFor();
 await p.evaluate(()=>{
