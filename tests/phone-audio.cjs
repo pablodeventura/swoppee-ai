@@ -15,6 +15,15 @@ await p.addInitScript(()=>{
  window.SpeechRecognition=class {
    start(){
      this.onstart();
+     if(window.mode==='late'){
+       this.onspeechend();
+       return setTimeout(()=>this.onresult({results:[[{transcript:'Buongiorno'}]]}),250);
+     }
+     if(window.mode==='aborted'){
+       const part=[{transcript:'Buongiorno'}]; part.isFinal=false;
+       this.onresult({results:[part]});
+       return this.onerror({error:'aborted'});
+     }
      if(window.mode==='silent') return;
      if(window.mode==='pause'){
        this.onspeechstart();
@@ -27,6 +36,7 @@ await p.addInitScript(()=>{
      this.onresult({results:[[{transcript:'Buongiorno'}]]});
    }
    stop(){
+     if(window.mode==='late')throw Error('premature stop');
      if(window.mode==='silent')return this.onend();
      if(window.mode)this.onresult({results:[[{transcript:'Buongiorno'}]]});
    }
@@ -40,10 +50,10 @@ for(let i=0;i<2;i++){
  if(!await p.evaluate(()=>window.testAudio.duration>0.3 && window.testAudio.src.endsWith('hello.mp3'))) throw Error('MP3 playback failed');
 }
 if(await p.locator('audio[controls],.voiceStatus button,.recordOption').count())throw Error('Unexpected controls');
-for(const mode of ['silent','pause','end']){
+for(const mode of ['silent','pause','end','late','aborted']){
  await p.evaluate(m=>window.mode=m,mode);
  await p.locator('#mic').tap();
- if(mode!=='end'){
+ if(['silent','pause'].includes(mode)){
    await p.locator('#mic:disabled[aria-label^="Listening"]').waitFor({timeout:1500});
  }
  await p.getByText(mode==='silent'?/No speech detected/:/Bravo! Perfect/).waitFor({timeout:7500});

@@ -77,7 +77,15 @@ async function check(engine,width){
    await p.waitForFunction(()=>window.testSrc?.startsWith('blob:'));
  }
  await screen('audio');
- await tap('#ok');await el('#in').fill(db.sentences[0].it);await screen('typing');await tap('#chk');await screen('correct');await tap('#chk');
+ await tap('#ok');await el('#in').fill(db.sentences[0].it);await screen('typing');await tap('#chk');await screen('correct');
+ if(engine===chromium){
+   await p.setViewportSize({width:393,height:660});
+   await p.evaluate(()=>document.querySelector('#micfb').textContent='Listening stopped before a result arrived. Tap Speak to retry.');
+   await screen('feedback');
+   assert(await p.evaluate(()=>document.querySelector('#chk').getBoundingClientRect().bottom<=innerHeight && document.querySelector('.answerHead').getBoundingClientRect().top>=0));
+   await p.setViewportSize({width,height:720});
+ }
+ await tap('#chk');
  await el('.qbox:not(.qload) .qa').waitFor();await screen('quiz');
  await p.waitForFunction(()=>document.querySelectorAll('.qa').length>0);
  assert(db.progress.length);

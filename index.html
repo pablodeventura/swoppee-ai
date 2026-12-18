@@ -2,9 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="app-build" content="20261217230925">
+<meta name="app-build" content="20261217231802">
 <script>
-if (new URLSearchParams(location.search).get('_release') === '20261217230925') {
+if (new URLSearchParams(location.search).get('_release') === '20261217231802') {
   const clean = new URL(location.href);
   clean.searchParams.delete('_release');
   history.replaceState(history.state, '', clean);
@@ -381,6 +381,26 @@ main > .top:has(.hi){flex-wrap:nowrap;align-items:flex-start}main > .top:has(.hi
 .lessonAvatar{display:none}
 .voiceStatus[hidden]{display:none!important}
 .say[aria-busy=true]{box-shadow:inset 0 0 0 3px #f5cc59}
+@media(max-width:640px){
+  main:has(.answerHead){padding-top:10px}
+  body.in main > .top.answerHead{padding-right:0}
+  .answerHead .pill{max-width:calc(100% - 106px)}
+  main > .top.answerHead{margin:0 0 10px;gap:6px 10px;justify-content:flex-start}
+  .answerHead .lessonAvatar{display:flex}
+  .answerHead .topbtns{display:flex;gap:10px;flex-basis:100%}
+  .answerHead .topbtns .ghost{flex:1;padding:6px;min-height:44px;font-size:16px}
+  .answerHead + .bar{height:8px;margin:0 0 12px}
+  .answerHead + .bar + .meabove{display:none}
+  main:has(.answerHead) .panel{padding:16px;border-radius:22px}
+  .answerHead ~ .panel > .en{font-size:clamp(20px,5.6vw,24px);margin:0 0 12px}
+  .answerHead ~ .panel #in{padding:10px 12px;font-size:19px}
+  .answerHead ~ .panel .fb{margin:0;padding-top:10px;line-height:1.25}
+  .answerHead ~ .panel .fb > .it{font-size:21px;margin-top:4px}
+  .answerHead ~ .panel .reprow{gap:10px}
+  .answerHead ~ .panel .reprow .say{flex:1;gap:5px;padding:6px 4px;min-height:48px}
+  .answerHead ~ .panel .micfb:not(:empty){padding:4px;font-size:16px}
+  .answerHead ~ .panel #chk{min-height:48px;margin-top:14px;padding:8px}
+}
 </style>
 </head>
 <body>
@@ -1111,7 +1131,7 @@ function dotState(p, d, t){
 }
 /* Updates: phones and tablets keep pages open for days, so check for a newer version when the app comes back into view
    and reload it on the home screen only (never in the middle of a practice or exam). */
-const BUILD = '20261217230925';
+const BUILD = '20261217231802';
 let newer = '', checkingRelease = false;
 function applyUpdate(){
   if (!newer || dirty || conflicts.size || document.hidden) return false;
@@ -1662,18 +1682,24 @@ function wireMic(s){
         afterPause(5000);
       };
       r.onspeechstart=()=>{ if(current===session) clearTimeout(session.silence); };
-      r.onspeechend=finish;
+      // Let single-utterance recognizers deliver their final result before forcing stop.
+      r.onspeechend=()=>{
+        if (current!==session || session.finishing) return;
+        phase('Checking…');
+        afterPause(1500);
+      };
       r.onresult=e=>{
         if (current!==session || !b.isConnected) return;
         const result=e.results[e.resultIndex || 0];
         if (result?.isFinal===false){
+          session.partial=result[0]?.transcript;
           if (!session.finishing) afterPause(2000);
           return;
         }
         const heard=Array.from(result || [],a=>a.transcript).filter(Boolean);
         if (!heard.length) return fail('No speech detected. Please try again.');
         reset();
-        if (!session.finishing) try { r.stop(); } catch {}
+
         if (voiceMatch(heard,s)){ show('✓ Bravo! Perfect'); fb.className = 'micfb ok'; return; }
         const d = voiceDiff(heard[0],s);
         fb.className = 'micfb no';
@@ -1681,8 +1707,17 @@ function wireMic(s){
         fb.querySelector('.heard').textContent=heard[0];
         listen(b,s.it);
       };
+      function acceptCompletePartial(){
+        if (!session.partial || !voiceMatch([session.partial],s)) return false;
+        reset(); show('✓ Bravo! Perfect'); fb.className='micfb ok';
+        return true;
+      }
       r.onerror = e => {
         if (current !== session) return;
+        if (e.error==='aborted'){
+          if (!acceptCompletePartial()) fail('Listening stopped before a result arrived. Tap Speak to retry.');
+          return;
+        }
         if (e.error==='not-allowed'){
           checkMicFirst=true;
           if (micVerified) return fail('Microphone access works, but this browser refused speech recognition.'+
@@ -1699,7 +1734,9 @@ function wireMic(s){
         };
         fail(reasons[e.error] || 'Speech check interrupted. Tap Speak to retry.');
       };
-      r.onend=()=>fail('No speech detected. Tap Speak and try again.');
+      r.onend=()=>{
+        if (current===session && !acceptCompletePartial()) fail('No speech detected. Tap Speak and try again.');
+      };
       session.timer=setTimeout(()=>fail('Speech check timed out. Tap Speak to retry.'),15000);
       r.start();
     } catch { fail('Speech recognition could not start. Tap Speak to retry.'); }
@@ -1735,7 +1772,7 @@ function ask(id, s, frac, kind, cb, examMode, help){
     $('#ok').onclick = () => { ssCancel(); ask(id, s, frac, kind, cb, examMode, 'typed'); };
     return;
   }
-  app.innerHTML = '<div class="top">' + modePill(kind) + '<button class="ghost" id="back">Stop</button></div>' +
+  app.innerHTML = '<div class="top answerHead"><span class="lessonAvatar">' + me(id) + '</span>' + modePill(kind) + '<button class="ghost" id="back">Stop</button></div>' +
     '<div class="bar"><i style="width:' + Math.round(frac * 100) + '%"></i></div>' +
     meAbove(id) + '<div class="panel">' + '<div class="en">' + esc(s.en) + '</div>' +
     /* Paolo 2026-12-12: no prompt line above the typing box, it is obvious */
