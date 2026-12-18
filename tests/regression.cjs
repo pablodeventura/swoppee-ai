@@ -13,6 +13,11 @@ const ctx = vm.createContext({assert,console,addEventListener(){},navigator:{},l
 const code = html.slice(html.indexOf('const $ ='),html.lastIndexOf('boot();'));
 vm.runInContext(code,ctx);
 vm.runInContext(`(async()=>{
+ const winter={it:"D'inverno alle cinque è già buio"};
+ assert.equal(mark("D'inverno e' gia' buio alle cinque",winter,0),'right');
+ assert.equal(mark(winter.it,winter,0),'right');
+ assert(voiceMatch(["D'inverno è già buio alle cinque"],winter));
+ assert.equal(mark("D'inverno e' gia' buio alle sei",winter,0),'wrong');
  const t=today(), l={id:'a',name:'Test',sentences:Array.from({length:56},(_,i)=>({w:1+Math.floor(i/7),id:'s'+i}))};
  S.learners=[l];
  for(let w=1;w<=5;w++){

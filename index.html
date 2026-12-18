@@ -898,7 +898,13 @@ function norm(s){
     .replace(/[.,!?;:"«»()¡¿…–—-]/g, ' ')
     .replace(/\s*'\s*/g, "'").replace(/\s+/g, ' ').trim();
 }
-const answers = s => [s.it, ...(s.alt || [])];
+// Accept either placement of the time phrase for this lesson only.
+const winterOrders = ["D'inverno alle cinque è già buio", "D'inverno è già buio alle cinque"];
+function answers(s){
+  const list = [s.it, ...(s.alt || [])];
+  if (winterOrders.some(x => norm(x) === norm(s.it))) list.push(...winterOrders);
+  return [...new Set(list)];
+}
 /* Typed form shown on screen (Paolo 2026-12-10): no accented letters; an accent is shown and typed as ' after the vowel (tutu', c'e'). Voices still read the real spelling. */
 const tf = s => String(s).normalize('NFC').replace(/[àáèéìíòóùú]/g, c => 'aaeeiioouu'['àáèéìíòóùú'.indexOf(c)] + "'").replace(/[ÀÁÈÉÌÍÒÓÙÚ]/g, c => 'AAEEIIOOUU'['ÀÁÈÉÌÍÒÓÙÚ'.indexOf(c)] + "'");
 function lev(a, b){
@@ -1264,7 +1270,7 @@ function dotState(p, d, t){
 }
 /* Updates: phones and tablets keep pages open for days, so check for a newer version when the app comes back into view
    and reload it on the home screen only (never in the middle of a practice or exam). */
-const BUILD = '20261217195201';
+const BUILD = '20261217200805';
 let newer = false;
 async function checkUpdate(){
   if (!/^https?:/.test(location.protocol) || newer) return;
@@ -1678,7 +1684,7 @@ const MIC = '<svg class="mega" viewBox="0 0 24 24" aria-hidden="true"><rect x="9
 const canRecord = !!(navigator.mediaDevices?.getUserMedia && window.MediaRecorder);
 const micBtn = () => '<button type="button" class="say mic" id="mic" aria-label="Say it, I will check" title="Say it, I will check">' + MIC + '</button>';
 const plainWords = x => String(x).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[’']/g, ' ').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
-function voiceMatch(heard, s){ const h = heard.map(plainWords); return [s.it].concat(s.alt || []).map(plainWords).some(x => h.includes(x)); }
+function voiceMatch(heard, s){ const h = heard.map(plainWords); return answers(s).map(plainWords).some(x => h.includes(x)); }
 /* Q34 b (Paolo 2026-12-11): on Try again, the device voice reads back what it heard and the words appear one by one as they are spoken.
    Word timing comes from the voice's word events; where a voice sends none, a timer reveals the words at speaking pace. */
 function playBack(text, el, pre, then){
@@ -1704,7 +1710,7 @@ function itUtter(text, rate, pitch){ const u = new SpeechSynthesisUtterance(text
    The closest accepted sentence (main or alternative) is compared word by word with what was heard (longest common sequence of words). */
 function voiceDiff(heard, s){
   const hk = plainWords(heard).split(' ').filter(Boolean);
-  const best = [s.it].concat(s.alt || []).map(x => {
+  const best = answers(s).map(x => {
     const words = String(x).trim().split(/\s+/), tok = [];
     words.forEach((w, i) => plainWords(w).split(' ').filter(Boolean).forEach(k => tok.push({k, i})));
     const n = tok.length, m = hk.length, L = [...Array(n + 1)].map(() => new Array(m + 1).fill(0));
