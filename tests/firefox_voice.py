@@ -14,7 +14,7 @@ const timer=setInterval(()=>{
  if(a?.ended && !replayed){replayed=true;btn.click();return;}
  if(a?.ended || ++n>240){
  clearInterval(timer);
- fetch('/result?fallback='+paolaFailed+'&firefox='+firefoxAudio+'&ended='+a?.ended+'&duration='+a?.duration+'&status='+encodeURIComponent(app.textContent));
+ fetch('/result?firefox='+firefoxAudio+'&ended='+a?.ended+'&duration='+a?.duration+'&status='+encodeURIComponent(app.textContent));
  }
 },250);
 </script>"""
@@ -30,6 +30,6 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
  threading.Thread(target=server.serve_forever,daemon=True).start()
  p=subprocess.Popen([r'C:\Program Files\Mozilla Firefox\firefox.exe','-headless','-no-remote','-profile',d,'http://127.0.0.1:'+str(server.server_port)],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
  try:
-  result=q.get(timeout=70);print(result);assert 'fallback=false&firefox=true&ended=true' in result
+  result=q.get(timeout=70);print(result);assert 'firefox=true&ended=true' in result
  finally:
   p.terminate();p.wait();server.shutdown()

@@ -6,7 +6,7 @@ async function check(engine,width){
  const browser=await engine.launch(engine===webkit?{executablePath:process.env.WK}:{channel:'chrome',args:['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']});
  try{
  const p=await browser.newPage({...devices['iPhone 13'],viewport:{width,height:720},deviceScaleFactor:1,serviceWorkers:'block'});
- p.setDefaultTimeout(12000);
+ p.setDefaultTimeout(30000);
  const fs=require('fs');
  const release=fs.readFileSync('release.txt','utf8').trim();
  let stale=width===320;
@@ -52,10 +52,10 @@ async function check(engine,width){
  assert(await p.evaluate(()=>document.querySelector('#ok').offsetWidth>=document.querySelector('.nsbtns').offsetWidth-2));
  await tap('#say');
  if(await p.evaluate(()=>typeof AudioContext!=='undefined')){
-   await p.getByText(/Tap Listen to play again/).first().waitFor();
+   await p.waitForFunction(()=>document.querySelector('.voiceStatus')?.hidden && !document.querySelector('#say').hasAttribute('aria-busy'));
  }else{
    console.warn('WebKit without Web Audio: playback unverified');
-   await el('.voiceStatus audio').waitFor();
+   await el('.voiceStatus audio').waitFor({state:'attached'});
  }
  await screen('audio');
  await tap('#ok');await el('#in').fill(db.sentences[0].it);await screen('typing');await tap('#chk');await screen('correct');await tap('#chk');
@@ -71,13 +71,9 @@ async function check(engine,width){
    // Force a rejected native player to exercise the separate PCM playback path.
    await p.evaluate(()=>HTMLMediaElement.prototype.play=()=>Promise.reject(new DOMException('blocked','NotAllowedError')));
    await tap('#say');
-   await p.getByText(/Tap Listen to play again/).first().waitFor();
+   await p.waitForFunction(()=>document.querySelector('.voiceStatus')?.hidden && !document.querySelector('#say').hasAttribute('aria-busy'));
    assert.equal(await p.locator('.voiceStatus audio').count(),0);
-   await tap('.recordOption');
-   await p.getByText(/Recording for up to/).waitFor();
-   await p.waitForTimeout(800);
-   await tap('#mic');
-   await el('#micfb audio').waitFor();
+   assert.equal(await p.locator('.recordOption,.voiceStatus button,audio[controls]').count(),0);
  }
  assert.deepEqual(errors,[]);
  }catch(e){console.log(await browser.contexts()[0].pages()[0].evaluate(()=>Array.from(document.querySelectorAll("audio"),a=>[a.readyState,a.paused,a.duration,a.currentTime,a.error?.message])));console.log((await browser.contexts()[0].pages()[0].locator('body').innerText()).slice(0,280));throw e}finally{await browser.close()}

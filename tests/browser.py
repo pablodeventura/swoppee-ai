@@ -10,7 +10,6 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
  html=(d/'index.html').read_text(encoding='utf8')
  assert 'PRIVATE_MARKER' not in html
  html=html.replace('<head>', '''<head><script>window.onerror=(msg,url,line)=>document.body.insertAdjacentHTML('beforeend','<pre>'+line+msg+'</pre>')</script>'''); html=re.sub(r'<link[^>]+>', '', html)
- html=html.replace('const canRecord = !!(navigator.mediaDevices?.getUserMedia && window.MediaRecorder);','const canRecord = true;')
  html=html.replace('const SR = window.SpeechRecognition || window.webkitSpeechRecognition;', '''let SR = class {
    start(){this.onresult({results:{0:{length:1,0:{transcript:"Italian"}}}})}
    abort(){}
@@ -54,7 +53,7 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
  if (!$('#micfb').textContent.includes('Bravo'))throw Error('recognition failed');
  SR=class {start(){throw Error('unavailable')} abort(){}};
  $('#mic').click();
- if (!$('#micfb button'))throw Error('missing recording fallback');
+ if (!$('#micfb').textContent.includes('could not start') || $('#micfb button'))throw Error('speech failure');
  $('#ok').click();$('#in').value='Italian';$('#chk').click();$('#chk').click();
  if (!$('.qbox') || !sentenceDone(prog('a'),today()))throw Error('sentence then quiz failed');
  $('#back').click();$('#prac').click();

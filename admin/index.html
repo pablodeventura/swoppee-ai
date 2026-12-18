@@ -2,9 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="app-build" content="20261217223537">
+<meta name="app-build" content="20261217224622">
 <script>
-if (new URLSearchParams(location.search).get('_release') === '20261217223537') {
+if (new URLSearchParams(location.search).get('_release') === '20261217224622') {
   const clean = new URL(location.href);
   clean.searchParams.delete('_release');
   history.replaceState(history.state, '', clean);
@@ -357,7 +357,6 @@ main > .top:has(.hi){flex-wrap:nowrap;align-items:flex-start}main > .top:has(.hi
   main:has(.lessonHead) .nsbtns{border-top:1px solid var(--line);padding-top:18px;margin:0}
   main:has(.lessonHead) .panel > .row:last-child{margin-top:12px!important}
   main:has(.lessonHead) #ok{min-height:52px;font-size:20px}
-  main:has(.lessonHead) .recordOption:not([hidden]){margin-top:6px}
   main:has(.lessonHead) .micfb:empty{display:none}
   main:has(.nswrap) .top h2{flex-basis:100%;margin:0}
   main:has(.nswrap) .top{justify-content:flex-start}
@@ -371,15 +370,14 @@ main > .top:has(.hi){flex-wrap:nowrap;align-items:flex-start}main > .top:has(.hi
   .nsbtns .say .mega{width:22px;height:22px}
   .panel:has(.nswrap) #ok{width:100%}
   #f:has(#in) > #chk{width:100%;margin-top:14px}
-  .voiceStatus .say{margin-top:12px}
-  .voiceStatus audio{margin-bottom:6px}
   .micfb:empty{display:none}
   .micfb,.reprow,.voiceStatus{min-width:0;max-width:100%;overflow-wrap:anywhere}
   .micfb audio{width:100%}
   .micfb:not(:empty){padding:8px;font-size:16px;line-height:1.35;background:white;color:#192920;border-radius:12px}
 }
 .lessonAvatar{display:none}
-.recordOption:not([hidden]){display:block;margin:8px auto 0;background:transparent;color:var(--soft);text-decoration:underline;min-height:44px;box-shadow:none;font-size:15px;padding:6px}
+.voiceStatus[hidden]{display:none!important}
+.say[aria-busy=true]{box-shadow:inset 0 0 0 3px #f5cc59}
 </style>
 </head>
 <body>
@@ -533,13 +531,11 @@ function soundCheck(){
     '<p>Tap Listen. You should hear “Buongiorno”. Then tap the microphone and say it back.</p>'+
     '<div class="nswrap"><div class="nsrow"><span class="nsbtns"><button class="say" id="say" aria-label="Listen">'+MEGA+'Listen</button>'+micBtn()+'</span></div></div>'+
     '<div id="micfb" class="micfb"></div><p id="soundHelp"></p>'+
-    '<p class="small">No scores or sign-in. Recordings stay on this page. Your browser may process speech online for recognition.</p>'+
+    '<p class="small">No scores or sign-in. Your browser may process speech online for recognition.</p>'+
     '<a href="./">Return to lessons</a></div>';
   bindListen($('#say'),sample.it);
   wireMic(sample);
-  if (!canRecord && !SR) app.querySelector('.panel p').textContent='Tap Listen. You should hear “Buongiorno”.';
-  $('#soundHelp').textContent=canRecord ? 'To hear yourself, tap '+(phoneAudio && SR ? 'Record and replay' : 'the microphone')+', speak, tap Stop, then press ▶.' :
-    SR ? 'Only speech recognition is available here.' : 'This browser does not offer microphone access. Open this link directly in Safari or Chrome.';
+  $('#soundHelp').textContent=SR ? 'Speak checks your words in Italian.' : 'Speech recognition is unavailable in this browser.';
 }
 async function boot(){
   if (!ADMIN && new URLSearchParams(location.search).get('soundcheck')==='1') return soundCheck();
@@ -644,8 +640,7 @@ function endVoice(){
   if (voicePlayer){ voicePlayer.pause(); voicePlayer.remove(); voicePlayer = null; }
 
 }
-// Load fixed, integrity-checked meSpeak resources. No lesson text in network requests.
-// Firefox only. Piper Paola (it_IT), inference in a dedicated worker.
+// Italian Paola neural voice runs locally in a worker.
 // Only pinned public assets are fetched. Never cache learner text or generated audio.
 function paolaWorker(){
   const cdn='https://cdn.jsdelivr.net/npm/';
@@ -725,49 +720,13 @@ function paolaWorker(){
   };
 }
 
-let paolaFailed=false;
 async function italianEngine(){
-  if (firefoxAudio && !paolaFailed){
-    const url=URL.createObjectURL(new Blob(['('+paolaWorker.toString()+')()'],{type:'text/javascript'}));
-    try { return new Worker(url); } finally { setTimeout(()=>URL.revokeObjectURL(url),30000); }
-  }
-  const resources = [
-    ['src/ESpeak.js','jFs6bql42vkYH5WaPKzT4NCcSPtzyrUcEEQWvraK/Gs='],
-    ['src/index.js','wmHD1dgzxsk/LmBifdIDDX7/uQDUzUo71odhrxMmjPU='],
-    ['src/mespeak_config.json','MEGjopmOxuqQPUY/Y7bE2pQOUsoUiZe0aDUHTR75mDU='],
-    ['voices/it.json','7AdkfhMcXIXnYYqzUSrI58TKbGUj24q5JADWQb2jPzE=']
-  ];
-  const [engine,api,config,voice] = await Promise.all(resources.map(async ([file,hash])=>{
-    const response = await fetch('https://cdn.jsdelivr.net/npm/mespeak@2.0.2/'+file,
-      {integrity:'sha256-'+hash,credentials:'omit',referrerPolicy:'no-referrer'});
-    if (!response.ok) throw Error('Voice download failed');
-    return response.text();
-  }));
-  const code = [
-    'var module={exports:{}};',engine,
-    'var engine=module.exports; function require(){return engine;} module={exports:{}};',api,
-    'const speaker=module.exports; speaker.loadConfig('+config+');speaker.loadVoice('+voice+');',
-    'onmessage=e=>{const bytes=new Uint8Array(speaker.speak(e.data.text,{speed:145,rawdata:"array"}));postMessage({id:e.data.id,bytes},[bytes.buffer]);};'
-  ].join('\n');
-  const url = URL.createObjectURL(new Blob([code],{type:'text/javascript'}));
+  const url=URL.createObjectURL(new Blob(['('+paolaWorker.toString()+')()'],{type:'text/javascript'}));
   try { return new Worker(url); } finally { setTimeout(()=>URL.revokeObjectURL(url),30000); }
-}
-function mediaPlayer(){
-  const audio=document.createElement('audio');
-  audio.controls=true;
-  audio.preload='auto';
-  audio.muted=false;
-  audio.playsInline=true;
-  audio.onplay=()=>{
-    audioMode('playback');
-    app.querySelectorAll('audio').forEach(other=>{ if (other!==audio) other.pause(); });
-  };
-  return audio;
 }
 function prepareItalian(text){
   if (preparedVoice?.text===text) return preparedVoice;
   const clip=preparedVoice={text};
-  const neural=firefoxAudio && !paolaFailed;
   const engine=voiceWorker ||= italianEngine();
   const id=++clipId;
   clip.ready=new Promise((resolve,reject)=>{
@@ -780,14 +739,11 @@ function prepareItalian(text){
       else {
         if (preparedVoice===clip) preparedVoice=null;
         if (voiceWorker===engine) { voiceWorker=null; engine.then(w=>w.terminate(),()=>{}); }
-        if (neural){
-          paolaFailed=true;
-          resolve(prepareItalian(text).ready);
-        } else reject(Error('Voice unavailable'));
+        reject(Error('Voice unavailable'));
       }
     }
     const fail=()=>finish(null);
-    const timer=setTimeout(fail,neural ? 90000 : 18000);
+    const timer=setTimeout(fail,90000);
     function receive({data}){
       if (data.id!==id) return;
       if (data.error) { console.warn('Italian neural voice unavailable'); return fail(); }
@@ -832,7 +788,7 @@ async function playItalian(text,btn){
   status.className='micfb voiceStatus'; status.setAttribute('role','status');
   panel.querySelector('.voiceStatus')?.remove();
   (btn.closest('.nswrap,.reprow') || btn).after(status);
-  status.textContent=firefoxAudio && !paolaFailed ? 'Preparing Italian voice (81 MB on first use)…' : 'Preparing Italian audio…';
+  status.textContent='Preparing Italian audio…';
   audioMode('playback');
   // Resume during the gesture, before a cold voice download can consume user activation.
   if (phoneAudio) try {
@@ -846,36 +802,30 @@ async function playItalian(text,btn){
     if (id === speechGeneration) endVoice();
   });
   removal.observe(app,{childList:true,subtree:true});
-  function deviceVoice(){
-    if (!canSpeak() || (firefoxAudio && !italianVoice()?.localService)) return;
-    const retry=document.createElement('button');
-    retry.type='button'; retry.className='say'; retry.textContent='Use device voice';
-    retry.onclick=()=>{status.remove(); browserSpeak(text);};
-    status.append(retry);
-  }
   const fail=()=>{
     if (!active()) return;
     endVoice();
-    status.textContent='Voice unavailable. ';
-    deviceVoice();
+    status.hidden=false; btn.removeAttribute('aria-busy');
+    status.textContent='Audio could not load. Check your connection and tap Listen again.';
   };
   try {
     const clip=prepareItalian(text);
     // Keep play() inside the tap event whenever the sentence is ready.
     const src=clip.src || await clip.ready;
     if (!active()) return;
-    const audio=voicePlayer=mediaPlayer();
-    const label=document.createTextNode('Tap ▶ to listen.');
+    const audio=voicePlayer=new Audio();
+    audio.hidden=true;
+    audio.playsInline=true;
+    const label=document.createTextNode('Preparing Italian audio…');
     status.replaceChildren(label,audio);
-    deviceVoice();
-    audio.onplaying=()=>{clearTimeout(voiceTimer);label.data=firefoxAudio && !paolaFailed ? 'Playing Paola…' : 'Playing Italian…';};
-    audio.onpause=()=>{label.data='Tap ▶ to listen.';};
-    audio.onended=()=>{label.data='Tap Listen to play again.';};
+    const done=()=>{ label.data=''; status.hidden=true; btn.removeAttribute('aria-busy'); };
+    audio.onplaying=()=>{clearTimeout(voiceTimer);label.data='';status.hidden=true;btn.setAttribute('aria-busy','true');};
+    audio.onended=done;
     function stalled(){
       if (!active() || voicePlayer!==audio || audio.currentTime>0 || audio.ended) return;
       clearTimeout(voiceTimer);
       if (!clip.pcm || actx?.state!=='running'){
-        label.data='Playback did not start. Press ▶ or try another browser.';
+        fail();
         return;
       }
       try {
@@ -891,16 +841,16 @@ async function playItalian(text,btn){
         voiceSource=source;
         source.onended=()=>{
           source.disconnect();
-          if (voiceSource===source){ voiceSource=null; label.data='Tap Listen to play again.'; }
+          if (voiceSource===source){ voiceSource=null; done(); }
         };
-        source.start(); label.data='Playing Italian…';
+        source.start(); label.data='';status.hidden=true;btn.setAttribute('aria-busy','true');
       } catch { fail(); }
     }
     audio.onerror=phoneAudio ? stalled : fail;
     audio.src=src;
     if (phoneAudio) voiceTimer=setTimeout(stalled,1800);
     try { await audio.play(); }
-    catch (e) { if (phoneAudio) stalled(); else if (e.name!=='NotAllowedError' && e.name!=='AbortError') fail(); }
+    catch (e) { if (phoneAudio) stalled(); else fail(); }
   } catch { fail(); }
 }
 function listen(btn,text){
@@ -929,6 +879,7 @@ function ssCancel(){
   stopInput?.();
   endVoice();
   app.querySelector('.voiceStatus')?.remove();
+  app.querySelectorAll('.say[aria-busy]').forEach(b=>b.removeAttribute('aria-busy'));
   speechGeneration++;
   speaking.clear();
   try { if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel(); } catch {}
@@ -1368,7 +1319,7 @@ function dotState(p, d, t){
 }
 /* Updates: phones and tablets keep pages open for days, so check for a newer version when the app comes back into view
    and reload it on the home screen only (never in the middle of a practice or exam). */
-const BUILD = '20261217223537';
+const BUILD = '20261217224622';
 let newer = '', checkingRelease = false;
 function applyUpdate(){
   if (!newer || dirty || conflicts.size || document.hidden) return false;
@@ -1567,6 +1518,10 @@ function home(){
 function menu(id){
   route('menu', [id]);
   const l = learner(id), p = prog(id), set = practiceSet(l, p), t = today();
+  if (phoneAudio && p.mode==='week' && !sentenceDone(p,t)){
+    const upcoming=l.sentences[weekIdx(l,p.week)[p.introduced || 0]];
+    if (upcoming) prepareItalian(upcoming.it).ready.catch(()=>{});
+  }
   setTimeout(() => qPreWeek(p), 50); /* Preload only the current question on mobile. */
   const doneToday = dayDone(p, t), sentDone = sentenceDone(p, t);
   const label = p.mode === 'monthly' ? 'Monthly exam time' : p.mode === 'review' ? 'Review week, day ' + dayOfWeek(p) + ' of 7' : 'Week ' + p.week + ', day ' + dayOfWeek(p) + ' of 7';
@@ -1794,7 +1749,6 @@ function drill(id, queue, total, onFinish, mix, fresh){
    Nothing is stored or sent by this app; the browser maker may process the audio to recognise it. It never counts toward the stella. */
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 const MIC = '<svg class="mega" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M6 11a6 6 0 0012 0M12 17v4M8.5 21h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
-const canRecord = !!(navigator.mediaDevices?.getUserMedia && window.MediaRecorder);
 const micBtn = () => '<button type="button" class="say mic" id="mic" aria-label="Say it, I will check" title="Say it, I will check">' + MIC + '</button>';
 const plainWords = x => String(x).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[’']/g, ' ').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
 function voiceMatch(heard, s){ const h = heard.map(plainWords); return answers(s).map(plainWords).some(x => h.includes(x)); }
@@ -1842,124 +1796,58 @@ function speakStressed(d){
     runs.forEach(r => ssSpeak(r.bad ? itUtter(r.t, .55, 1.35) : itUtter(r.t, .85)));
   } catch(e){}
 }
-// Recording is an explicit, memory-only fallback when automatic recognition fails.
 function wireMic(s){
-  const b = $('#mic'), fb = $('#micfb');
+  const b=$('#mic'), fb=$('#micfb');
   if (!b || !fb) return;
-  let current = null, url = null, replay = null;
   fb.setAttribute('role','status');
-  if (phoneAudio && !SR && !canRecord){
+  const show=text=>{ fb.className='micfb'; fb.textContent=text; };
+  if (!SR){
     b.remove();
-    if (!$('#soundHelp')) fb.textContent='Microphone unavailable here. Try opening the lesson directly in Safari or Chrome.';
+    if (!$('#soundHelp')) show('Speech recognition is unavailable in this browser.');
     return;
   }
-  let option, preferRecord = !SR && canRecord;
-  const label = document.createElement('span');
+  let current=null;
+  const label=document.createElement('span');
   if (phoneAudio) b.append(label);
-  const setLabel = text => { label.textContent=text; b.title=text; b.setAttribute('aria-label',text); };
-  const idle = () => {
-    if (phoneAudio) setLabel(preferRecord ? 'Record' : 'Speak');
-    if (option){
-      option.hidden=false;
-      option.textContent=preferRecord ? 'Retry pronunciation check' : 'Record and replay';
-    }
-  };
-  const show = text => { fb.className = 'micfb'; fb.textContent = text; };
-  const release = () => {
-    replay?.pause(); replay = null;
-    if (url) URL.revokeObjectURL(url);
-    url = null;
-  };
-  const reset = () => {
-    const session = current;
-    current = null;
-    clearTimeout(session?.timer); idle();
-    session?.stream?.getTracks().forEach(track => track.stop());
-    b.classList.remove('on'); b.setAttribute('aria-pressed','false');
-    audioMode('playback');
-    if (stopInput === cancel) stopInput = null;
-  };
-  function cancel(){
-    const session = current;
-    reset(); release();
-    try { session?.recognition?.abort(); } catch {}
-    if (session) show(document.hidden ? 'Microphone interrupted. Tap again to retry.' : '');
+  function listening(on){
+    label.textContent=on?'Stop':'Speak';
+    b.title=label.textContent;
+    b.setAttribute('aria-label',b.title);
+    b.setAttribute('aria-pressed',String(on));
+    b.classList.toggle('on',on);
   }
-  const observer = new MutationObserver(() => {
-    if (!b.isConnected) { observer.disconnect(); if (current) cancel(); else release(); }
+  listening(false);
+  function reset(){
+    clearTimeout(current?.timer);
+    current=null;
+    if (stopInput===cancel) stopInput=null;
+    listening(false);
+    audioMode('playback');
+  }
+  function cancel(){
+    const session=current;
+    reset();
+    try { session?.recognition?.abort(); } catch {}
+    show('');
+  }
+  const observer=new MutationObserver(()=>{
+    if (!b.isConnected){ observer.disconnect(); if(current) cancel(); }
   });
   observer.observe(app,{childList:true,subtree:true});
-  const fallback = reason => {
-    show(reason);
-    if (!canRecord || option) return;
-    const button = document.createElement('button');
-    button.type = 'button'; button.className = 'ghost onpage'; button.textContent = 'Record and replay';
-    button.onclick = record;
-    fb.append(' ',button);
-  };
-  const begin = () => {
-    ssCancel(); release(); audioMode('auto');
-    if (phoneAudio) setLabel('Stop');
-    if (option) option.hidden=true;
-    stopInput = cancel; b.classList.add('on'); b.setAttribute('aria-pressed','true');
-    return current = {};
-  };
-  async function record(){
-    const session = begin();
-    show('Allow microphone access to record your voice on this device.');
-    fb.scrollIntoView({block:'nearest'});
-    try {
-      session.timer = setTimeout(() => { if (current === session) { cancel(); show('Microphone request timed out. Please try again.'); } },20000);
-      const stream = await navigator.mediaDevices.getUserMedia({audio:true});
-      clearTimeout(session.timer);
-      if (current !== session || !b.isConnected){ stream.getTracks().forEach(t=>t.stop()); return; }
-      session.stream = stream;
-      const recorder = session.recorder = new MediaRecorder(stream), chunks = [];
-      recorder.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
-      recorder.onerror = () => { if (current === session) { reset(); show('Recording failed. Tap the microphone to retry.'); } };
-      recorder.onstop = () => {
-        if (current !== session) return;
-        reset();
-        if (!chunks.length) return show('No sound recorded. Please try again.');
-        url = URL.createObjectURL(new Blob(chunks,{type:recorder.mimeType || chunks[0].type}));
-        replay = mediaPlayer(); replay.src = url;
-        show('Listen to your recording. No automatic score.');
-        fb.append(replay);
-        fb.scrollIntoView({block:'nearest'});
-      };
-      recorder.start();
-      session.timer = setTimeout(() => { if (recorder.state === 'recording') recorder.stop(); },10000);
-      show('Recording for up to 10 seconds. Tap the microphone to stop.');
-    } catch (error) {
-      if (current !== session) return;
-      reset();
-      const reason={
-        NotAllowedError:'Microphone access was denied. Allow microphone access in your browser settings for ticklish.ai, then retry.',
-        NotFoundError:'No microphone was found.',
-        NotReadableError:'The microphone is busy or unavailable. Close other recording apps and try again.'
-      };
-      show(reason[error.name] || 'Recording could not start. Try again.');
-    }
-  }
-  const activate = (recordOnly = false) => {
+  b.onclick=()=>{
     if (current){
-      if (current.recorder?.state === 'recording') current.recorder.stop();
-      else if (current.recognition) { try { current.recognition.stop(); } catch { cancel(); } }
-      else cancel();
+      try { current.recognition.stop(); } catch { cancel(); }
       return;
     }
-    if (recordOnly && canRecord) return record();
-    if (!SR) return canRecord ? record() : show('Speech recognition and recording are unavailable in this browser.');
-    const session = begin();
+    ssCancel(); audioMode('auto');
+    stopInput=cancel;
+    const session=current={};
+    listening(true);
     show('Starting microphone…');
     fb.scrollIntoView({block:'nearest'});
-    const fail = (message, unavailable=false) => {
-      if (current !== session) return;
-      if (unavailable && option){
-        preferRecord=true;
-        message='Speech check unavailable. Tap Record to hear yourself instead.';
-      }
-      cancel(); fallback(message);
+    const fail=message=>{
+      if(current!==session) return;
+      cancel(); show(message);
     };
     try {
       const r = session.recognition = new SR();
@@ -1971,34 +1859,35 @@ function wireMic(s){
         const result = e.results[e.resultIndex || 0];
         const heard = Array.from(result || [],a=>a.transcript).filter(Boolean);
         if (!heard.length) return fail('No speech detected. Please try again.');
-        preferRecord=false;
         reset();
         if (voiceMatch(heard,s)){ show('✓ Bravo! Perfect'); fb.className = 'micfb ok'; return; }
         const d = voiceDiff(heard[0],s);
         fb.className = 'micfb no';
         fb.innerHTML = 'Riprova, ho sentito: <i class="heard"></i><span class="right">' + tf('La frase invece è') + ': ' + d.words.map((w,i)=>d.bad[i] ? '<b class="miss">'+esc(tf(w))+'</b>' : esc(tf(w))).join(' ') + '</span>';
+        if (lessonAudio){
+          fb.querySelector('.heard').textContent=heard[0];
+          playItalian('Riprova, ho sentito: '+heard[0]+'. La frase invece è: '+s.it,b);
+          return;
+        }
         playBack(heard[0],fb.querySelector('.heard'),'Riprova, ho sentito:',()=>speakStressed(d));
       };
       r.onerror = e => {
         if (current !== session) return;
-        if (/not-allowed|audio-capture|network|language-not-supported/.test(e.error)){
-          fail(canRecord ? 'Speech recognition unavailable. Tap Record and replay to practise.' : 'Automatic pronunciation check unavailable.',true);
-        } else fail('Speech check failed. Tap the microphone to retry.');
+        const reasons={
+          'not-allowed':'Allow microphone and speech recognition access for this site, then tap Speak.',
+          'service-not-allowed':'This browser blocked speech recognition.',
+          'audio-capture':'Microphone unavailable. Close other recording apps and tap Speak.',
+          'no-speech':'No speech detected. Tap Speak and try again.',
+          'network':'Speech recognition lost its connection. Tap Speak to retry.',
+          'language-not-supported':'Italian speech recognition is unavailable on this device.'
+        };
+        fail(reasons[e.error] || 'Speech check interrupted. Tap Speak to retry.');
       };
-      r.onend = () => fail('No speech detected. Please try again.');
-      session.timer = setTimeout(()=>fail('Speech check timed out.',true),15000);
+      r.onend=()=>fail('No speech detected. Tap Speak and try again.');
+      session.timer=setTimeout(()=>fail('Speech check timed out. Tap Speak to retry.'),15000);
       r.start();
-    } catch { fail('Automatic speech checks could not start.',true); }
+    } catch { fail('Speech recognition could not start. Tap Speak to retry.'); }
   };
-  b.onclick = () => activate(preferRecord);
-  if (phoneAudio){
-    if (canRecord && SR){
-      option=document.createElement('button');
-      option.type='button'; option.className='recordOption'; option.textContent='Record and replay';
-      option.onclick=()=>activate(!preferRecord); fb.after(option);
-    }
-    idle();
-  }
 }
 window.addEventListener('pagehide',ssCancel);
 document.addEventListener('visibilitychange',()=>{ if (document.hidden) stopInput?.(); });
