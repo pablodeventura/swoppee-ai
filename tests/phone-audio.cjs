@@ -14,42 +14,15 @@ await p.addInitScript(()=>{
  window.Audio=function(){return window.testAudio=new Player()};
  window.SpeechRecognition=class {
    start(){
-     if(window.mode==='repeat'){
-       if(window.micOwned)throw Error('Previous session active');
-       window.micOwned=true;
-       this.onstart();
-       this.onresult({results:[[{transcript:'Buongiorno'}]]});
-       this.onerror({error:'aborted'});
-       return setTimeout(()=>{window.micOwned=false;this.onend()},450);
-     }
-     this.onstart();
-     const result=this.onresult;
-     this.onresult=e=>{result(e);if(e.results[0].isFinal!==false)this.onend()};
-     if(window.mode==='late'){
-       this.onspeechend();
-       return setTimeout(()=>this.onresult({results:[[{transcript:'Buongiorno'}]]}),250);
-     }
-     if(window.mode==='aborted'){
-       const part=[{transcript:'Buongiorno'}]; part.isFinal=false;
-       this.onresult({results:[part]});
-       return this.onerror({error:'aborted'});
-     }
-     if(window.mode==='silent') return;
-     if(window.mode==='pause'){
-       this.onspeechstart();
-       const part=[{transcript:'Buon'}]; part.isFinal=false;
-       this.onresult({results:[part]});
-       return;
-     }
-     if(window.mode==='end')return this.onspeechend();
-     if (window.rejectSpeech) return this.onerror({error:'not-allowed'});
-     this.onresult({results:[[{transcript:'Buongiorno'}]]});
+     if(window.micOwned || this.lang!=='it-IT' || this.interimResults!==false || this.maxAlternatives!==5 || this.onspeechend)throw Error('unexpected recognition settings');
+     window.micOwned=true;
+     if(window.rejectSpeech){window.micOwned=false;return this.onerror({error:'not-allowed'})}
+     if(window.mode==='silent') {window.micOwned=false;return this.onend()}
+     if(window.mode==='abort') this.onerror({error:'aborted'});
+     else this.onresult({results:[[{transcript:'Buongiorno',isFinal:true}]]});
+     setTimeout(()=>{window.micOwned=false;this.onend()},350);
    }
-   stop(){
-     if(window.mode==='late')throw Error('premature stop');
-     if(window.mode==='silent')return this.onend();
-     if(window.mode)this.onresult({results:[[{transcript:'Buongiorno'}]]});
-   }
+   stop(){window.forcedStop=true}
    abort(){}
  };
 });
@@ -60,21 +33,12 @@ for(let i=0;i<2;i++){
  if(!await p.evaluate(()=>window.testAudio.duration>0.3 && window.testAudio.src.endsWith('hello.mp3'))) throw Error('MP3 playback failed');
 }
 if(await p.locator('audio[controls],.voiceStatus button,.recordOption').count())throw Error('Unexpected controls');
-await p.evaluate(()=>window.mode='repeat');
-for(let i=0;i<3;i++){
- await p.locator('#mic').tap();
- await p.locator('#mic:disabled[aria-label^="Checking"]').waitFor({timeout:1000});
- await p.getByText(/Bravo! Perfect/).waitFor({timeout:1500});
- if(await p.evaluate(()=>window.micOwned))throw Error('Microphone reopened before end');
-}
-for(const mode of ['silent','pause','end','late','aborted']){
+for(const mode of ['abort','repeat','abort','repeat','repeat','repeat','silent']){
  await p.evaluate(m=>window.mode=m,mode);
  await p.locator('#mic').tap();
- if(['silent','pause'].includes(mode)){
-   await p.locator('#mic:disabled[aria-label^="Listening"]').waitFor({timeout:1500});
- }
- await p.getByText(mode==='silent'?/No speech detected/:/Bravo! Perfect/).waitFor({timeout:7500});
- if(!await p.locator('#mic').isEnabled())throw Error('mic stuck');
+ await p.getByText(mode==='silent'?/No speech detected/:mode==='abort'?/recognition was interrupted/:/Bravo! Perfect/).waitFor({timeout:2500});
+ await p.locator('#mic:enabled').waitFor({timeout:1500});
+ if(await p.evaluate(()=>window.micOwned || window.forcedStop))throw Error('Unexpected microphone state');
 }
 await p.evaluate(()=>{window.mode=null;window.rejectSpeech=true});
 await p.locator('#mic').tap();
