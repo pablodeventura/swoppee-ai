@@ -324,14 +324,34 @@ main > .top:has(.hi){flex-wrap:nowrap;align-items:flex-start}main > .top:has(.hi
 @media(max-width:400px){.wdays{padding-inline:6px}.wdays .dot{font-size:12px}}
 .micfb audio{display:block;max-width:100%;margin-top:8px}.say{touch-action:manipulation}.say svg{pointer-events:none}
 @media(max-width:640px){
-  .nsrow .nsbtns{grid-column:1/-1;justify-content:center;position:relative;z-index:1}
-  .nsbtns .say{gap:6px;min-height:52px;margin:0}
-  .nsbtns .say::after{content:"Listen"}
-  .nsbtns .say.mic::after{content:"Speak"}
-  .nsbtns .say.mic.record::after{content:"Record"}
-  .nsbtns .say.mic.on::after{content:"Stop"}
+  html{-webkit-text-size-adjust:100%}
+  .hi{font-size:clamp(20px,6vw,28px);flex-wrap:wrap;overflow-wrap:anywhere;gap:4px}
+  .hi .me.inh svg{width:32px;height:32px}
+  main > .top:has(.hi) .ghost{padding:8px 12px;min-height:44px;margin-top:0}
+  .wmap .mgrp{flex:0 0 100%;grid-template-columns:repeat(4,minmax(0,1fr));scroll-snap-align:start}
+  .mgrp .wk{padding-inline:2px;scroll-snap-align:none}
+  .mgrp .wk b{font-size:clamp(13px,3.8vw,16px)}
+  .two .gobig{padding:22px 12px;min-height:100px}
+  .two .gobig span{font-size:clamp(21px,6vw,26px)}
+  main:has(.nswrap) .top{gap:8px;margin-bottom:12px}
+  main:has(.nswrap) .top .ghost{padding:8px 12px;min-height:44px}
+  main:has(.nswrap) .meabove{margin:-58px 0 12px;pointer-events:none}
+  main:has(.nswrap) .top h2{flex-basis:100%;margin:0}
+  main:has(.nswrap) .top{justify-content:flex-start}
+  .nsrow{grid-template-columns:36px minmax(0,1fr);gap:14px 10px}
+  .nsrow .en,.nsrow .it{grid-column:2;overflow-wrap:anywhere;line-height:1.25}
+  .nsrow .flagp svg{max-width:34px}
+  .nsrow .arr{display:none}
+  .nsrow .nsbtns{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:6px 0}
+  .nsbtns .say{gap:6px;min-height:52px;margin:0;padding:6px;font-size:16px}
+  .nsbtns .say .mega{width:22px;height:22px}
+  .panel:has(.nswrap) #ok{width:100%}
+  .micfb:empty{display:none}
+  .micfb,.reprow,.voiceStatus{min-width:0;max-width:100%;overflow-wrap:anywhere}
+  .micfb audio{width:100%}
   .micfb:not(:empty){padding:8px;font-size:16px;line-height:1.35;background:white;color:#192920;border-radius:12px}
 }
+.recordOption:not([hidden]){display:block;margin:8px auto 0;background:transparent;color:var(--soft);text-decoration:underline;min-height:44px;box-shadow:none;font-size:15px;padding:6px}
 </style>
 </head>
 <body>
@@ -1735,6 +1755,17 @@ function wireMic(s){
   if (!b || !fb) return;
   let current = null, url = null, replay = null;
   fb.setAttribute('role','status');
+  let option, preferRecord = !SR && canRecord;
+  const label = document.createElement('span');
+  if (phoneAudio) b.append(label);
+  const setLabel = text => { label.textContent=text; b.title=text; b.setAttribute('aria-label',text); };
+  const idle = () => {
+    if (phoneAudio) setLabel(preferRecord ? 'Record' : 'Speak');
+    if (option){
+      option.hidden=false;
+      option.textContent=preferRecord ? 'Retry pronunciation check' : 'Record and replay';
+    }
+  };
   const show = text => { fb.className = 'micfb'; fb.textContent = text; };
   const release = () => {
     replay?.pause(); replay = null;
@@ -1744,7 +1775,7 @@ function wireMic(s){
   const reset = () => {
     const session = current;
     current = null;
-    clearTimeout(session?.timer);
+    clearTimeout(session?.timer); idle();
     session?.stream?.getTracks().forEach(track => track.stop());
     b.classList.remove('on'); b.setAttribute('aria-pressed','false');
     audioMode('playback');
@@ -1754,7 +1785,7 @@ function wireMic(s){
     const session = current;
     reset(); release();
     try { session?.recognition?.abort(); } catch {}
-    if (session) show('');
+    if (session) show(document.hidden ? 'Microphone interrupted. Tap again to retry.' : '');
   }
   const observer = new MutationObserver(() => {
     if (!b.isConnected) { observer.disconnect(); if (current) cancel(); else release(); }
@@ -1762,7 +1793,7 @@ function wireMic(s){
   observer.observe(app,{childList:true,subtree:true});
   const fallback = reason => {
     show(reason);
-    if (!canRecord) return;
+    if (!canRecord || option) return;
     const button = document.createElement('button');
     button.type = 'button'; button.className = 'ghost onpage'; button.textContent = 'Record and replay';
     button.onclick = record;
@@ -1770,6 +1801,8 @@ function wireMic(s){
   };
   const begin = () => {
     ssCancel(); release(); audioMode('auto');
+    if (phoneAudio) setLabel('Stop');
+    if (option) option.hidden=true;
     stopInput = cancel; b.classList.add('on'); b.setAttribute('aria-pressed','true');
     return current = {};
   };
@@ -1794,6 +1827,7 @@ function wireMic(s){
         replay = mediaPlayer(); replay.src = url;
         show('Listen to your recording. No automatic score.');
         fb.append(replay);
+        fb.scrollIntoView({block:'nearest'});
       };
       recorder.start();
       session.timer = setTimeout(() => { if (recorder.state === 'recording') recorder.stop(); },10000);
@@ -1802,26 +1836,31 @@ function wireMic(s){
       if (current !== session) return;
       reset();
       const reason={
-        NotAllowedError:'Microphone access was denied. Allow the microphone for this browser and ticklish.ai.',
+        NotAllowedError:'Microphone access was denied. Allow microphone access in your browser settings for ticklish.ai, then retry.',
         NotFoundError:'No microphone was found.',
         NotReadableError:'The microphone is busy or unavailable. Close other recording apps and try again.'
       };
       show(reason[error.name] || 'Recording could not start. Try again.');
     }
   }
-  const activate = (check = false) => {
+  const activate = (recordOnly = false) => {
     if (current){
       if (current.recorder?.state === 'recording') current.recorder.stop();
       else if (current.recognition) { try { current.recognition.stop(); } catch { cancel(); } }
       else cancel();
       return;
     }
-    if (phoneAudio && canRecord && !check) return record();
+    if (recordOnly && canRecord) return record();
     if (!SR) return canRecord ? record() : show('Speech recognition and recording are unavailable in this browser.');
     const session = begin();
     show('Starting microphone…');
-    const fail = message => {
+    fb.scrollIntoView({block:'nearest'});
+    const fail = (message, unavailable=false) => {
       if (current !== session) return;
+      if (unavailable && option){
+        preferRecord=true;
+        message='Speech check unavailable. Tap Record to hear yourself instead.';
+      }
       cancel(); fallback(message);
     };
     try {
@@ -1834,6 +1873,7 @@ function wireMic(s){
         const result = e.results[e.resultIndex || 0];
         const heard = Array.from(result || [],a=>a.transcript).filter(Boolean);
         if (!heard.length) return fail('No speech detected. Please try again.');
+        preferRecord=false;
         reset();
         if (voiceMatch(heard,s)){ show('✓ Bravo! Perfect'); fb.className = 'micfb ok'; return; }
         const d = voiceDiff(heard[0],s);
@@ -1843,25 +1883,23 @@ function wireMic(s){
       };
       r.onerror = e => {
         if (current !== session) return;
-        if (/not-allowed|audio-capture/.test(e.error)){
-          fail(canRecord ? 'Automatic pronunciation check unavailable. You can still try recording.' : 'Automatic pronunciation check unavailable.');
+        if (/not-allowed|audio-capture|network|language-not-supported/.test(e.error)){
+          fail(canRecord ? 'Speech recognition unavailable. Tap Record and replay to practise.' : 'Automatic pronunciation check unavailable.',true);
         } else fail('Speech check failed. Tap the microphone to retry.');
       };
       r.onend = () => fail('No speech detected. Please try again.');
-      session.timer = setTimeout(()=>fail('Speech check timed out.'),15000);
+      session.timer = setTimeout(()=>fail('Speech check timed out.',true),15000);
       r.start();
-    } catch { fail('Automatic speech checks could not start.'); }
+    } catch { fail('Automatic speech checks could not start.',true); }
   };
-  b.onclick = () => activate();
+  b.onclick = () => activate(preferRecord);
   if (phoneAudio){
-    if (canRecord) b.classList.add('record');
-    b.setAttribute('aria-label',canRecord ? 'Record or stop' : 'Check speech');
-    b.title = b.getAttribute('aria-label');
     if (canRecord && SR){
-      const check=document.createElement('button');
-      check.type='button'; check.className='say'; check.textContent='Check pronunciation';
-      check.onclick=()=>activate(true); fb.after(check);
+      option=document.createElement('button');
+      option.type='button'; option.className='recordOption'; option.textContent='Record and replay';
+      option.onclick=()=>activate(!preferRecord); fb.after(option);
     }
+    idle();
   }
 }
 window.addEventListener('pagehide',ssCancel);
