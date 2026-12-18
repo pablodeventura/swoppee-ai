@@ -2,9 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="app-build" content="20261217225927">
+<meta name="app-build" content="20261217230306">
 <script>
-if (new URLSearchParams(location.search).get('_release') === '20261217225927') {
+if (new URLSearchParams(location.search).get('_release') === '20261217230306') {
   const clean = new URL(location.href);
   clean.searchParams.delete('_release');
   history.replaceState(history.state, '', clean);
@@ -1108,7 +1108,7 @@ function dotState(p, d, t){
 }
 /* Updates: phones and tablets keep pages open for days, so check for a newer version when the app comes back into view
    and reload it on the home screen only (never in the middle of a practice or exam). */
-const BUILD = '20261217225927';
+const BUILD = '20261217230306';
 let newer = '', checkingRelease = false;
 function applyUpdate(){
   if (!newer || dirty || conflicts.size || document.hidden) return false;
@@ -1555,6 +1555,7 @@ function voiceDiff(heard, s){
   }).sort((x, y) => y.score - x.score)[0];
   return best;
 }
+let micVerified=false, checkMicFirst=/CriOS/i.test(navigator.userAgent || '');
 function wireMic(s){
   const b=$('#mic'), fb=$('#micfb');
   if (!b || !fb) return;
@@ -1593,8 +1594,9 @@ function wireMic(s){
     if (!b.isConnected){ observer.disconnect(); if(current) cancel(); }
   });
   observer.observe(app,{childList:true,subtree:true});
-  b.onclick=()=>{
+  b.onclick=async()=>{
     if (current){
+      if (!current.recognition) return cancel();
       try { current.recognition.stop(); } catch { cancel(); }
       return;
     }
@@ -1608,6 +1610,25 @@ function wireMic(s){
       if(current!==session) return;
       cancel(); show(message);
     };
+    // Chrome on iPhone may expose recognition before granting the site microphone access.
+    if (checkMicFirst && !micVerified && navigator.mediaDevices?.getUserMedia){
+      show('Requesting microphone access…');
+      session.timer=setTimeout(()=>fail('Microphone access timed out. Tap Speak to retry.'),30000);
+      try {
+        const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+        const live=stream.getAudioTracks().some(track=>track.readyState==='live');
+        stream.getTracks().forEach(track=>track.stop());
+        if (current!==session || !b.isConnected) return;
+        clearTimeout(session.timer);
+        if (!live) return fail('No active microphone was found.');
+        micVerified=true;
+        show('Starting speech recognition…');
+      } catch(error){
+        return fail(error.name==='NotAllowedError' ?
+          'Microphone access was denied. Allow this browser to use the microphone and allow ticklish.ai, then tap Speak.' :
+          'Could not open the microphone. Close other recording apps and tap Speak.');
+      }
+    }
     try {
       const r = session.recognition = new SR();
       r.lang = 'it-IT'; r.interimResults = false;
@@ -1628,8 +1649,14 @@ function wireMic(s){
       };
       r.onerror = e => {
         if (current !== session) return;
+        if (e.error==='not-allowed'){
+          checkMicFirst=true;
+          if (micVerified) return fail('Microphone access works, but this browser refused speech recognition.'+
+            (/CriOS/i.test(navigator.userAgent) ? ' Open ticklish.ai in Safari to practise speaking.' : ' Check speech recognition settings for this browser.'));
+          return fail(navigator.mediaDevices?.getUserMedia ? 'Speech recognition was blocked. Tap Speak again to check microphone access.' : 'This browser blocked speech recognition.');
+        }
+        if (e.error==='audio-capture') micVerified=false;
         const reasons={
-          'not-allowed':'Allow microphone and speech recognition access for this site, then tap Speak.',
           'service-not-allowed':'This browser blocked speech recognition.',
           'audio-capture':'Microphone unavailable. Close other recording apps and tap Speak.',
           'no-speech':'No speech detected. Tap Speak and try again.',

@@ -30,10 +30,29 @@ for(let i=0;i<2;i++){
 if(await p.locator('audio[controls],.voiceStatus button,.recordOption').count())throw Error('Unexpected controls');
 await p.evaluate(()=>window.rejectSpeech=true);
 await p.locator('#mic').tap();
-await p.getByText(/Allow microphone/).waitFor();
+await p.getByText(/Tap Speak again to check/).waitFor();
+await p.evaluate(()=>{
+ window.openMic=navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+ navigator.mediaDevices.getUserMedia=async()=>{throw new DOMException('Denied','NotAllowedError')};
+});
+await p.locator('#mic').tap();
+await p.getByText(/Microphone access was denied/).waitFor();
+await p.evaluate(()=>navigator.mediaDevices.getUserMedia=async opts=>(window.testStream=await window.openMic(opts)));
+await p.locator('#mic').tap();
+await p.getByText(/Microphone access works/).waitFor();
+if(!await p.evaluate(()=>window.testStream.getTracks().every(t=>t.readyState==='ended'))) throw Error('Microphone left active');
 await p.evaluate(()=>window.rejectSpeech=false);
 await p.locator('#mic').tap();
 await p.getByText(/Bravo! Perfect/).waitFor();
+await p.addInitScript(()=>{
+ Object.defineProperty(navigator,'userAgent',{value:'iPhone CriOS/135 Mobile/'});
+ const open=navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+ navigator.mediaDevices.getUserMedia=async opts=>(window.firstStream=await open(opts));
+});
+await p.reload();
+await p.locator('#mic').tap();
+await p.getByText(/Bravo! Perfect/).waitFor();
+if(!await p.evaluate(()=>window.firstStream.getTracks().every(t=>t.readyState==='ended'))) throw Error('Chrome iOS preflight failed');
 console.log('Static MP3, repeat playback, simulated recognition, denial and retry passed');
 }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})
