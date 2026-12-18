@@ -83,6 +83,14 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
    setTimeout(()=>{
      if(allDisabled())throw Error("retry failed");
      $('.qa').click();if(testAnswers!==1)throw Error("answer count");
+     const typed='wrong <b>answer</b>';
+     ask('a',learner('a').sentences[0],0,'Test 1',(right,value)=>{
+       if(right || value!==typed) throw Error('exam input');
+       app.innerHTML=sentenceReview(learner('a'),[{index:0,typed:value}])+quizReview([{q:qq.id,form:'N2P',right:false,picked:qq.wrong[0]}]);
+     },true);
+     $('#in').value=typed; $('#chk').click();
+     if($('.tw').textContent!==typed || !$('.tw mark') || !$('.cmp .it mark') || $('.tw b')) throw Error('sentence comparison');
+     if($('.misslist img').getAttribute('src')!==qimg(qq.wrong[0]) || $('.misslist div:last-child img').getAttribute('src')!==qimg(qq.item)) throw Error('quiz comparison');
      grown();if(!app.querySelector("table"))throw Error("admin");
      testResult.textContent="CHECKS_OK";
    },500);

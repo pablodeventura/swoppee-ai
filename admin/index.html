@@ -185,7 +185,15 @@ main:has(.qbox){max-width:820px}
 .qmsg:empty{display:none}.moaimsg{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.moai{width:64px;height:88px;flex:none;animation:moai .5s ease-in-out 2}.moai .jaw{transform-origin:40px 75px;animation:jaw .25s ease-in-out 6}.bubble{font-family:Fredoka,sans-serif;font-size:26px;font-weight:700;background:#fff;color:var(--ink);border:3px solid var(--line);border-radius:18px;padding:4px 14px}.mtxt{flex:1 1 200px}@keyframes moai{50%{transform:translateY(-6px) rotate(-3deg)}}@keyframes jaw{50%{transform:scaleY(2.2)}}@media (prefers-reduced-motion:reduce){.moai,.moai .jaw{animation:none}}.qmsg{min-height:1.4em;font-weight:800;margin:10px 0 0}.qmsg.no{color:var(--red)}
 .fact .nmrow{display:flex;gap:12px;align-items:center;justify-content:center}.fact .fx{margin:4px 0 0}.fact{display:grid;gap:8px;justify-items:center;text-align:center}.fact img{width:100%;max-width:min(420px,(100vh - 400px) * 1.333);aspect-ratio:4/3;object-fit:cover;border-radius:18px}
 .fact .fx{background:var(--wash);border-radius:16px;padding:10px 14px;color:var(--ink);font-weight:600}.fx .fxen{display:block;font-weight:800;font-size:1.1em;margin-bottom:4px}
-.misslist{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:10px;text-align:center}.misslist img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px}
+.testReview{text-align:left;margin-top:18px;overflow-wrap:anywhere}
+.reviewItem{padding:14px 0}
+.reviewItem+.reviewItem{border-top:1px dashed var(--soft)}
+.testReview .cmp .tw,.testReview .cmp .it{font-size:22px}
+@media(max-width:500px){.testReview .cmp{grid-template-columns:minmax(0,1fr)}}
+.misslist>div{color:var(--green);font-weight:800}
+.misslist>div:first-child{color:var(--red)}
+.misslist img{display:block;margin:6px auto}
+.misslist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px;text-align:center}.misslist img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px}
 .copy a{color:inherit;margin-left:10px}
 .cred td{vertical-align:top}.cred img{width:72px;height:54px;object-fit:cover;border-radius:8px}
 .wk .sc.qz{background:none;color:var(--ink)}.wk .sc.qz.ok{background:var(--green);color:#fff}.wk .sc.qz.no{background:var(--red);color:#fff}
@@ -1255,7 +1263,7 @@ function dotState(p, d, t){
 }
 /* Updates: phones and tablets keep pages open for days, so check for a newer version when the app comes back into view
    and reload it on the home screen only (never in the middle of a practice or exam). */
-const BUILD = '20261217115632';
+const BUILD = '20261217193858';
 let newer = false;
 async function checkUpdate(){
   if (!/^https?:/.test(location.protocol) || newer) return;
@@ -1897,7 +1905,7 @@ function ask(id, s, frac, kind, cb, examMode, help){
     answered = true; const res = mark(inp.value, s, allowed(id)), right = res !== 'wrong'; inp.dataset.right = right ? '1' : '0'; inp.dataset.res = res;
     /* Exams (Paolo 2026-12-10): English only, one try, no answer shown and no feedback until the end-of-exam summary */
 
-    if (examMode) return cb(right);
+    if (examMode) return cb(right, inp.value);
     inp.readOnly = true; inp.classList.add(right ? 'ok' : 'bad'); chime(right);
     if (res === 'right') { confetti(); $('#fb').innerHTML = '<div class="fb good pop"><b>' + cheer(id) + '</b><div class="it">' + esc(tf(s.it)) + '</div></div>'; }
     else if (right) { const d = diff(inp.value, tf(s.it)); $('#fb').innerHTML = '<div class="fb good pop"><b>' + cheer(id) + '</b><div class="small" style="margin:4px 0">Counted as right. Watch the spelling of the red words:</div>' + cmp(d) + '</div>'; }
@@ -1982,7 +1990,7 @@ function exam(id){
     const step = () => {
       if (k >= set.length) return finishExam(id, type, score, set.length, missed);
       const i = set[k];
-      ask(id, l.sentences[i], k / set.length, 'Exam ' + (k + 1) + ' of ' + set.length, right => { if (right) score++; else missed.push(i); k++; step(); }, true);
+      ask(id, l.sentences[i], k / set.length, 'Exam ' + (k + 1) + ' of ' + set.length, (right, typed) => { if (right) score++; else missed.push({index:i, typed}); k++; step(); }, true);
     };
     step();
   };
@@ -2017,28 +2025,44 @@ function weekTest(id){
     const step = keepEn => {
       if (k >= n) return finishWeekTest(id, parts, sScore, sMissed, answers);
       const it = items[k], label = 'Test ' + (k + 1) + ' of ' + n;
-      if ('s' in it) return ask(id, l.sentences[it.s], k / n, label, right => { if (right) sScore++; else sMissed.push(it.s); k++; step(false); }, true);
+      if ('s' in it) return ask(id, l.sentences[it.s], k / n, label, (right, typed) => { if (right) sScore++; else sMissed.push({index:it.s, typed}); k++; step(false); }, true);
       const form = Math.random() < 0.5 ? 'N2P' : 'P2N';
-      quizAsk(id, it.q, form, label, (right, btn, enShown) => { answers.push({q: it.q.id, form, right}); k++; btn.classList.add('qpick'); setTimeout(() => step(enShown()), 250); }, keepEn);
+      quizAsk(id, it.q, form, label, (right, btn, enShown) => { answers.push({q: it.q.id, form, right, picked:btn.dataset.o}); k++; btn.classList.add('qpick'); setTimeout(() => step(enShown()), 250); }, keepEn);
     };
     step(false);
   };
+}
+function sentenceReview(l, missed){
+  if (!missed.length) return '';
+  return '<section class="testReview"><h3>Sentences to practise</h3>' + missed.map(({index,typed})=>{
+    const s=l.sentences[index];
+    return '<div class="reviewItem"><div class="small">'+esc(s.en)+'</div>'+cmp(diff(typed,tf(s.it)))+'</div>';
+  }).join('')+'</section>';
+}
+function quizReview(answers){
+  const misses=answers.filter(a=>!a.right);
+  if (!misses.length) return '';
+  const choice=(key,label)=>'<div><strong>'+label+'</strong><img src="'+esc(qimg(key))+'" alt="">'+esc(tf(QZ.items[key].it))+'</div>';
+  return '<section class="testReview"><h3>Remember these</h3>'+misses.map(a=>{
+    const question=qById(a.q);
+    return '<div class="reviewItem"><div class="small">'+esc(tf((a.form==='N2P'?question.n2p:question.p2n).it))+'</div><div class="misslist">'+
+      choice(a.picked,'You chose')+choice(question.item,'Correct')+'</div></div>';
+  }).join('')+'</section>';
 }
 async function finishWeekTest(id, parts, sScore, sMissed, answers){
   const l = learner(id), p = prog(id), sn = parts.s.length, qn = answers.length, qScore = answers.filter(a => a.right).length;
   const score = sScore + qScore, total = sn + qn;
   const pass = TEST_RULE === 'one' ? score / total >= PASS() : (!sn || sScore / sn >= PASS()) && (!qn || qScore / qn >= PASS());
   const tid = Date.now();
-  const sr = sn ? applyExam(id, parts.sType, sScore, sn, sMissed, pass, tid) : null;
+  const sr = sn ? applyExam(id, parts.sType, sScore, sn, sMissed.map(m => m.index), pass, tid) : null;
   const qr = qn ? applyQuiz(id, parts.qType, answers, pass, tid) : null;
   const monthly = (parts.s.length ? parts.sType : parts.qType) === 'month';
   /* Paolo 2026-12-13: a passed test congratulates on the weekly stella (no "start today" line) and offers Back and start the next week or module now */
   const msg = pass ? (monthly ? 'Monthly test passed! You won your STELLA!' : 'Passed! You won your weekly STELLA!') : ((sr || qr).msg).replace('exam', 'test').replace('New sentences start', 'New sentences and Italy questions start');
   const nextBtn = pass && !sentLocked(p) && !quizLocked(p) && p.mode === 'week' && weekIdx(l, p.week).length ? '<button class="go" id="nextw">' + (monthly ? 'Start module ' + moduleNo(p) + ' now' : 'Start week ' + p.week + ' now') + '</button>' : '';
-  const qMissed = answers.filter(a => !a.right).map(a => a.q);
   app.innerHTML = '<div class="panel" style="text-align:center">' + (pass ? STAR : '') + '<div class="big" style="color:' + (pass ? 'var(--green)' : 'var(--red)') + '">' + Math.round(score / total * 100) + '%</div><p class="sub">' + score + ' of ' + total + ' questions right</p><h2 style="margin-top:12px">' + esc(msg) + '</h2>' +
-    (sMissed.length ? '<div style="text-align:left;margin-top:18px"><h3>Sentences to practise</h3>' + sMissed.map(i => '<p><span class="small">' + esc(l.sentences[i].en) + '</span><br><span class="it" style="font-size:22px">' + esc(tf(l.sentences[i].it)) + '</span></p>').join('') + '</div>' : '') +
-    (qMissed.length ? '<div style="text-align:left;margin-top:18px"><h3>Remember these</h3><div class="misslist">' + qMissed.map(k => { const it = QZ.items[qById(k).item]; return '<div><img src="' + esc(qimg(qById(k).item)) + '" alt=""><span class="it" style="font-size:18px">' + esc(tf(it.it)) + '</span></div>'; }).join('') + '</div></div>' : '') +
+    sentenceReview(l, sMissed) +
+    quizReview(answers) +
     '<div class="row" style="justify-content:center;margin-top:16px"><button class="' + (nextBtn ? 'ghost' : 'go') + '" id="ok">Back</button>' + nextBtn + '</div></div>';
   if (pass) confetti();
   $('#ok').onclick = () => menu(id);
@@ -2072,9 +2096,9 @@ function applyExam(id, type, score, total, missed, force, tid){
   return {pass, msg};
 }
 async function finishExam(id, type, score, total, missed){
-  const l = learner(id), {pass, msg} = applyExam(id, type, score, total, missed);
+  const l = learner(id), {pass, msg} = applyExam(id, type, score, total, missed.map(m => m.index));
   app.innerHTML = '<div class="panel" style="text-align:center">' + (pass ? STAR : '') + '<div class="big" style="color:' + (pass ? 'var(--green)' : 'var(--red)') + '">' + Math.round(score / total * 100) + '%</div><p class="sub">' + score + ' of ' + total + ' sentences right</p><h2 style="margin-top:12px">' + esc(msg) + '</h2>' +
-    (missed.length ? '<div style="text-align:left;margin-top:18px"><h3>Sentences to practise</h3>' + missed.map(i => '<p><span class="small">' + esc(l.sentences[i].en) + '</span><br><span class="it" style="font-size:22px">' + esc(tf(l.sentences[i].it)) + '</span></p>').join('') + '</div>' : '') +
+    sentenceReview(l, missed) +
     '<div class="row" style="justify-content:center;margin-top:16px"><button class="go" id="ok">Back</button></div></div>';
   if (pass) confetti();
   $('#ok').onclick = () => menu(id);
@@ -2239,7 +2263,7 @@ function quizTest(id){
     const step = keepEn => {
       if (k >= set.length) return finishQuizTest(id, type, answers);
       const qq = set[k], form = Math.random() < 0.5 ? 'N2P' : 'P2N';
-      quizAsk(id, qq, form, 'Test ' + (k + 1) + ' of ' + set.length, (right, btn, enShown) => { answers.push({q: qq.id, form, right}); k++; btn.classList.add('qpick'); setTimeout(() => step(enShown()), 250); }, keepEn);
+      quizAsk(id, qq, form, 'Test ' + (k + 1) + ' of ' + set.length, (right, btn, enShown) => { answers.push({q: qq.id, form, right, picked:btn.dataset.o}); k++; btn.classList.add('qpick'); setTimeout(() => step(enShown()), 250); }, keepEn);
     };
     step(false);
   };
@@ -2247,7 +2271,7 @@ function quizTest(id){
 function applyQuiz(id, type, answers, force, tid){
   const p = prog(id), q = qprog(p), t = today(), total = answers.length, score = answers.filter(a => a.right).length, pass = typeof force === 'boolean' ? force : score / total >= PASS();
   const missed = answers.filter(a => !a.right).map(a => a.q);
-  q.tests.push(Object.assign({type, week: q.week, date: t, score, total, missed, answers}, tid ? {tid, pass} : {}));
+  q.tests.push(Object.assign({type, week: q.week, date: t, score, total, missed, answers:answers.map(({q,form,right})=>({q,form,right}))}, tid ? {tid, pass} : {}));
   q.unlocked = false;
   let msg;
   if (pass) { q.week++; q.weekStart = satOnOrBefore(t); q.opened = t; q.mode = 'week'; q.review = []; msg = type === 'week' ? 'Passed! New Italy questions start ' + startWord(t) + '.' : 'Monthly quiz test passed! New Italy questions start ' + startWord(t) + '.'; }
@@ -2259,7 +2283,7 @@ function applyQuiz(id, type, answers, force, tid){
 async function finishQuizTest(id, type, answers){
   const {pass, msg, score, total, missed} = applyQuiz(id, type, answers);
   app.innerHTML = '<div class="panel" style="text-align:center">' + (pass ? STAR : '') + '<div class="big" style="color:' + (pass ? 'var(--green)' : 'var(--red)') + '">' + Math.round(score / total * 100) + '%</div><p class="sub">' + score + ' of ' + total + ' questions right</p><h2 style="margin-top:12px">' + esc(msg) + '</h2>' +
-    (missed.length ? '<div style="text-align:left;margin-top:18px"><h3>Remember these</h3><div class="misslist">' + missed.map(k => { const it = QZ.items[qById(k).item]; return '<div><img src="' + esc(qimg(qById(k).item)) + '" alt=""><span class="it" style="font-size:18px">' + esc(tf(it.it)) + '</span></div>'; }).join('') + '</div></div>' : '') +
+    quizReview(answers) +
     '<div class="row" style="justify-content:center;margin-top:16px"><button class="go" id="ok">Back</button></div></div>';
   if (pass) confetti();
   $('#ok').onclick = () => menu(id);
