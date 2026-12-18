@@ -343,9 +343,13 @@ main > .top:has(.hi){flex-wrap:nowrap;align-items:flex-start}main > .top:has(.hi
   .nsrow .flagp svg{max-width:34px}
   .nsrow .arr{display:none}
   .nsrow .nsbtns{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:6px 0}
+  .nsbtns .say:only-child{grid-column:1/-1}
   .nsbtns .say{gap:6px;min-height:52px;margin:0;padding:6px;font-size:16px}
   .nsbtns .say .mega{width:22px;height:22px}
   .panel:has(.nswrap) #ok{width:100%}
+  #f:has(#in) > #chk{width:100%;margin-top:14px}
+  .voiceStatus .say{margin-top:12px}
+  .voiceStatus audio{margin-bottom:6px}
   .micfb:empty{display:none}
   .micfb,.reprow,.voiceStatus{min-width:0;max-width:100%;overflow-wrap:anywhere}
   .micfb audio{width:100%}
@@ -499,7 +503,22 @@ function loadScript(src){ return new Promise((ok, no) => { const t = document.cr
    Applied once when the sentences load, so every screen, the voice and the playback use the same text. */
 const noDot = x => String(x).replace(/([^.])\.\s*$/, '$1');
 function noDots(){ (S.learners || []).forEach(l => (l.sentences || []).forEach(s => { s.en = noDot(s.en); s.it = noDot(s.it); if (s.alt) s.alt = s.alt.map(noDot); })); }
+function soundCheck(){
+  const sample={it:'Buongiorno',en:'Good morning'};
+  app.innerHTML='<h1>Sound check</h1><div class="panel"><h2 lang="it">Buongiorno</h2>'+
+    '<p>Tap Listen. You should hear “Buongiorno”. Then tap the microphone and say it back.</p>'+
+    '<div class="nswrap"><div class="nsrow"><span class="nsbtns"><button class="say" id="say" aria-label="Listen">'+MEGA+'Listen</button>'+micBtn()+'</span></div></div>'+
+    '<div id="micfb" class="micfb"></div><p id="soundHelp"></p>'+
+    '<p class="small">No scores or sign-in. Recordings stay on this page. Your browser may process speech online for recognition.</p>'+
+    '<a href="./">Return to lessons</a></div>';
+  bindListen($('#say'),sample.it);
+  wireMic(sample);
+  if (!canRecord && !SR) app.querySelector('.panel p').textContent='Tap Listen. You should hear “Buongiorno”.';
+  $('#soundHelp').textContent=canRecord ? 'To hear yourself, tap '+(phoneAudio && SR ? 'Record and replay' : 'the microphone')+', speak, tap Stop, then press ▶.' :
+    SR ? 'Only speech recognition is available here.' : 'This browser does not offer microphone access. Open this link directly in Safari or Chrome.';
+}
 async function boot(){
+  if (!ADMIN && new URLSearchParams(location.search).get('soundcheck')==='1') return soundCheck();
   if (!CFG) { noDots(); mergeLocal(); return start(); }
   try { await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js'); }
   catch(e){ app.innerHTML = '<h1>Una frase al giorno</h1><p class="sub">Cannot reach the internet right now. Try again in a moment.</p>'; return; }
@@ -593,8 +612,10 @@ const phoneAudio = /iPhone|iPad|iPod|CriOS|Mobile\//i.test(navigator.userAgent |
 // Desktop Firefox can read Italian with the default system language.
 const firefoxAudio = !phoneAudio && /Firefox\//i.test(navigator.userAgent);
 const lessonAudio = phoneAudio || firefoxAudio;
-let voiceWorker, voicePlayer, preparedVoice, clipId=0;
+let voiceWorker, voicePlayer, voiceSource, voiceTimer, preparedVoice, clipId=0;
 function endVoice(){
+  clearTimeout(voiceTimer);
+  if (voiceSource){ voiceSource.onended=null; voiceSource.stop(); voiceSource.disconnect(); voiceSource=null; }
   if (voicePlayer){ voicePlayer.pause(); voicePlayer.remove(); voicePlayer = null; }
 
 }
@@ -754,6 +775,7 @@ function prepareItalian(text){
       for (const sample of samples) peak=Math.max(peak,Math.abs(sample));
       if (!peak) return fail();
       if (peak<29000) for (let i=0;i<samples.length;i++) samples[i]*=29000/peak;
+      if (phoneAudio) clip.pcm={samples,rate:wav.getUint32(24,true)};
       // Keep the complete WAV immediately available without blob URL range requests.
       let binary='';
       for (let i=0;i<data.bytes.length;i+=8192)
@@ -787,6 +809,11 @@ async function playItalian(text,btn){
   (btn.closest('.nswrap,.reprow') || btn).after(status);
   status.textContent=firefoxAudio && !paolaFailed ? 'Preparing Italian voice (81 MB on first use)…' : 'Preparing Italian audio…';
   audioMode('playback');
+  // Resume during the gesture, before a cold voice download can consume user activation.
+  if (phoneAudio) try {
+    actx ||= new (window.AudioContext || window.webkitAudioContext)();
+    actx.resume().catch(()=>{});
+  } catch {}
   const active = () => id === speechGeneration && status.isConnected;
   const removal = new MutationObserver(()=>{
     if (status.isConnected) return;
@@ -816,13 +843,39 @@ async function playItalian(text,btn){
     const label=document.createTextNode('Tap ▶ to listen.');
     status.replaceChildren(label,audio);
     deviceVoice();
-    audio.onplaying=()=>{label.data=firefoxAudio && !paolaFailed ? 'Playing Paola…' : 'Playing Italian…';};
+    audio.onplaying=()=>{clearTimeout(voiceTimer);label.data=firefoxAudio && !paolaFailed ? 'Playing Paola…' : 'Playing Italian…';};
     audio.onpause=()=>{label.data='Tap ▶ to listen.';};
     audio.onended=()=>{label.data='Tap Listen to play again.';};
-    audio.onerror=fail;
+    function stalled(){
+      if (!active() || voicePlayer!==audio || audio.currentTime>0 || audio.ended) return;
+      clearTimeout(voiceTimer);
+      if (!clip.pcm || actx?.state!=='running'){
+        label.data='Playback did not start. Press ▶ or try another browser.';
+        return;
+      }
+      try {
+        const {samples,rate}=clip.pcm;
+        const buffer=actx.createBuffer(1,samples.length,rate);
+        const out=buffer.getChannelData(0);
+        for(let i=0;i<samples.length;i++) out[i]=samples[i]/32768;
+        const source=actx.createBufferSource();
+        source.buffer=buffer;
+        source.connect(actx.destination);
+        audio.onpause=audio.onerror=null;
+        audio.pause(); audio.remove(); voicePlayer=null;
+        voiceSource=source;
+        source.onended=()=>{
+          source.disconnect();
+          if (voiceSource===source){ voiceSource=null; label.data='Tap Listen to play again.'; }
+        };
+        source.start(); label.data='Playing Italian…';
+      } catch { fail(); }
+    }
+    audio.onerror=phoneAudio ? stalled : fail;
     audio.src=src;
+    if (phoneAudio) voiceTimer=setTimeout(stalled,1800);
     try { await audio.play(); }
-    catch (e) { if (e.name!=='NotAllowedError' && e.name!=='AbortError') fail(); }
+    catch (e) { if (phoneAudio) stalled(); else if (e.name!=='NotAllowedError' && e.name!=='AbortError') fail(); }
   } catch { fail(); }
 }
 function listen(btn,text){
@@ -1755,6 +1808,11 @@ function wireMic(s){
   if (!b || !fb) return;
   let current = null, url = null, replay = null;
   fb.setAttribute('role','status');
+  if (phoneAudio && !SR && !canRecord){
+    b.remove();
+    if (!$('#soundHelp')) fb.textContent='Microphone unavailable here. Try opening the lesson directly in Safari or Chrome.';
+    return;
+  }
   let option, preferRecord = !SR && canRecord;
   const label = document.createElement('span');
   if (phoneAudio) b.append(label);
