@@ -7,11 +7,19 @@ async function check(engine,width){
  try{
  const p=await browser.newPage({...devices['iPhone 13'],viewport:{width,height:720},deviceScaleFactor:1,serviceWorkers:'block'});
  p.setDefaultTimeout(12000);
+ const fs=require('fs');
+ const release=fs.readFileSync('release.txt','utf8').trim();
+ let stale=width===320;
  const errors=[],db={learners:['Sample','Longer name','Three','Four','Five'].map((name,i)=>({name,id:'test'+i,theme:'travel'})),progress:[],sentences:[]};
  for(const l of db.learners) for(let i=0;i<56;i++) db.sentences.push({learner_id:l.id,id:l.id+'s'+i,week:1+Math.floor(i/7),en:'Can I have a glass of water, please?',it:"Mi dai un bicchiere d'acqua, per favore?"});
  p.on('pageerror',e=>errors.push(e.message));
  await p.route('**/*',async r=>{
  const req=r.request(),u=new URL(req.url());
+ if(stale && req.isNavigationRequest() && req.url()===origin){
+   stale=false;
+   return r.fulfill({body:fs.readFileSync('index.html','utf8').replaceAll(release,'20200101000000'),contentType:'text/html'});
+ }
+ if(process.env.LOCAL && u.pathname==='/release.txt')return r.fulfill({body:release});
  if(process.env.LOCAL && req.isNavigationRequest() && u.pathname==='/' && u.origin===hostForApp)return r.fulfill({path:'index.html',contentType:'text/html'});
  if(u.origin!==host) return req.method()==='GET'?r.continue():r.abort();
  const reply=(json,headers={})=>r.fulfill({json,headers:{'access-control-allow-origin':'*','access-control-expose-headers':'Content-Range',...headers}});
@@ -32,8 +40,16 @@ async function check(engine,width){
  assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),name+' overflow');
  }
  await p.goto(origin,{waitUntil:'domcontentloaded'});
+ if(width===320){
+   await p.locator('meta[name="app-build"][content="'+release+'"]').waitFor({state:'attached'});
+   assert.equal(p.url(),origin);
+ }
  await el('#pw').fill('test-only');await screen('login');await tap('#chk');
  await el('.who').waitFor();await screen('names');await tap('.who');await screen('week');await tap('#prac');await screen('intro');
+ assert.equal(await el('#say').innerText(),'Listen');
+ assert(await el('.lessonHead').isVisible());
+ assert(await el('.lessonHead + .meabove').isHidden());
+ assert(await p.evaluate(()=>document.querySelector('#ok').offsetWidth>=document.querySelector('.nsbtns').offsetWidth-2));
  await tap('#say');
  if(await p.evaluate(()=>typeof AudioContext!=='undefined')){
    await p.getByText(/Tap Listen to play again/).first().waitFor();

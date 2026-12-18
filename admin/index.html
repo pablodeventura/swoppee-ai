@@ -2,6 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="app-build" content="20261217223537">
+<script>
+if (new URLSearchParams(location.search).get('_release') === '20261217223537') {
+  const clean = new URL(location.href);
+  clean.searchParams.delete('_release');
+  history.replaceState(history.state, '', clean);
+}
+</script>
 <script>
 if (location.protocol === 'file:' && location.pathname.endsWith('/src/template.html')) {
   location.replace('../index.html');
@@ -335,7 +343,22 @@ main > .top:has(.hi){flex-wrap:nowrap;align-items:flex-start}main > .top:has(.hi
   .two .gobig span{font-size:clamp(21px,6vw,26px)}
   main:has(.nswrap) .top{gap:8px;margin-bottom:12px}
   main:has(.nswrap) .top .ghost{padding:8px 12px;min-height:44px}
-  main:has(.nswrap) .meabove{margin:-58px 0 12px;pointer-events:none}
+  .lessonHead + .meabove{display:none}
+  main .lessonHead h2{display:flex;align-items:center;gap:10px;font-size:clamp(22px,6.4vw,28px)}
+  .lessonHead .lessonAvatar{display:flex}
+  .lessonAvatar .me{margin:0;float:none}
+  .lessonAvatar .me svg{width:38px;height:38px}
+  main:has(.lessonHead) .topbtns{display:flex;gap:10px;width:100%}
+  main:has(.lessonHead) .topbtns .ghost{flex:1;font-size:16px}
+  body.in main > .top.lessonHead{padding-right:0}
+  main:has(.lessonHead) .lessonHead h2{padding-right:48px;min-height:44px}
+  main:has(.lessonHead) .panel{padding:20px 16px;border-radius:22px}
+  main:has(.lessonHead) .nsrow{row-gap:18px}
+  main:has(.lessonHead) .nsbtns{border-top:1px solid var(--line);padding-top:18px;margin:0}
+  main:has(.lessonHead) .panel > .row:last-child{margin-top:12px!important}
+  main:has(.lessonHead) #ok{min-height:52px;font-size:20px}
+  main:has(.lessonHead) .recordOption:not([hidden]){margin-top:6px}
+  main:has(.lessonHead) .micfb:empty{display:none}
   main:has(.nswrap) .top h2{flex-basis:100%;margin:0}
   main:has(.nswrap) .top{justify-content:flex-start}
   .nsrow{grid-template-columns:36px minmax(0,1fr);gap:14px 10px}
@@ -355,6 +378,7 @@ main > .top:has(.hi){flex-wrap:nowrap;align-items:flex-start}main > .top:has(.hi
   .micfb audio{width:100%}
   .micfb:not(:empty){padding:8px;font-size:16px;line-height:1.35;background:white;color:#192920;border-radius:12px}
 }
+.lessonAvatar{display:none}
 .recordOption:not([hidden]){display:block;margin:8px auto 0;background:transparent;color:var(--soft);text-decoration:underline;min-height:44px;box-shadow:none;font-size:15px;padding:6px}
 </style>
 </head>
@@ -535,6 +559,7 @@ function loginProblem(error){
   return 'Sign-in failed (HTTP ' + Number(error.status) + '). Please try again.';
 }
 function login(err){
+  if (!err && applyUpdate()) return;
   signedOut = true; doorShow(false);
   app.innerHTML = '<h1>Una frase al giorno</h1><div class="panel"><h2>Password</h2>' +
     '<form id="f" method="post" autocomplete="on"><input type="text" hidden autocomplete="username" name="username" value="' + esc(CFG?.email || '') + '">' +
@@ -1343,14 +1368,29 @@ function dotState(p, d, t){
 }
 /* Updates: phones and tablets keep pages open for days, so check for a newer version when the app comes back into view
    and reload it on the home screen only (never in the middle of a practice or exam). */
-const BUILD = '20261217222140';
-let newer = false;
-async function checkUpdate(){
-  if (!/^https?:/.test(location.protocol) || newer) return;
-  try { const r = await fetch(location.pathname + '?v=' + Date.now(), {cache: 'no-store'}); const m = (await r.text()).match(/const BUILD = '([^']+)'/); if (m && m[1] !== BUILD) newer = true; } catch(e){}
-  if (newer && !dirty && app.querySelector('.who')) location.reload();
+const BUILD = '20261217223537';
+let newer = '', checkingRelease = false;
+function applyUpdate(){
+  if (!newer || dirty || conflicts.size || document.hidden) return false;
+  const url = new URL(location.href);
+  if (url.searchParams.get('_release')===newer) return false;
+  url.searchParams.set('_release',newer);
+  location.replace(url.href);
+  return true;
 }
-document.addEventListener('visibilitychange', () => { if (!document.hidden) checkUpdate(); });
+async function checkUpdate(){
+  if (!CFG || !/^https?:/.test(location.protocol) || checkingRelease || document.hidden) return;
+  checkingRelease=true;
+  try {
+    const r=await fetch('/release.txt?t='+Date.now(),{cache:'no-store'});
+    if (!r.ok) return;
+    const latest=(await r.text()).trim();
+    if (/^\d{14}$/.test(latest) && latest>BUILD) newer=latest;
+    if (app.querySelector('.who') || ($('#pw') && !$('#pw').value && !$('#chk').disabled)) applyUpdate();
+  } catch {} finally { checkingRelease=false; }
+}
+window.addEventListener('pageshow',checkUpdate);
+document.addEventListener('visibilitychange',checkUpdate);
 setInterval(checkUpdate, 15 * 60 * 1000);
 /* Admin dashboard lives at /admin (Paolo 2026-12-10): same family password, no Grown-ups button on the home page */
 const ADMIN = /\/admin(?:\/(?:index\.html)?)?$/.test(location.pathname) || location.hash === '#admin';
@@ -1513,7 +1553,7 @@ function wdTail(){
 window.addEventListener('resize', wdTail);
 function growBar(){ const i = $('#dbar'); if (i) setTimeout(() => { i.style.transition = 'width 1.4s ease-out'; i.style.width = i.dataset.to + '%'; }, 350); }
 function home(){
-  if (newer && !dirty) { location.reload(); return; }
+  if (applyUpdate()) return;
   route('home', []);
   app.innerHTML = '<div class="top home"><div><h1>Una frase al giorno</h1></div></div>' +
     '<div class="homegrid"><div class="cards">' + S.learners.map(l => {
@@ -1670,7 +1710,7 @@ function intro(id, queue, done, early){
   const l = learner(id), p = prog(id);
   if (!queue.length) return done();
   const i = queue[0], s = l.sentences[i]; screenIt = s.it;
-  app.innerHTML = '<div class="top"><h2>New sentence!</h2><button class="ghost" id="back">Stop</button></div>' +
+  app.innerHTML = '<div class="top lessonHead"><h2><span class="lessonAvatar">' + me(id) + '</span>New sentence!</h2><button class="ghost" id="back">Stop</button></div>' +
     /* Paolo 2026-12-12 (later): no step labels. One line: English with the megaphone, arrow, Italian with the microphone. Then Got it! */
     meAbove(id) + '<div class="panel">' + '<div class="nswrap"><div class="nsrow"><span class="pair"><span class="flagp">' + FLAG_EN + '</span><span class="en">' + esc(s.en) + '</span><span></span></span>' +
     '<span class="arr" aria-hidden="true">&rarr;</span><span class="pair"><span class="flagp">' + FLAG_IT + '</span><span class="it">' + esc(tf(s.it)) + '</span><span class="nsbtns"><button class="say" id="say" aria-label="Listen" title="Listen">' + MEGA + '</button>' + micBtn() + '</span></span></div></div>' + '<div id="micfb" role="status" class="micfb"></div>' +

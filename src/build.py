@@ -55,3 +55,6 @@ targets = [d.parent / 'index.html', d.parent / 'admin/index.html'] if web and '-
 for target in targets:
     target.write_bytes(out.encode('utf8'))
     print('wrote', target)
+
+if web and '--both' in sys.argv:
+    (d.parent / 'release.txt').write_text(build_id, encoding='ascii')
