@@ -1,26 +1,28 @@
 import http.server,threading,tempfile,pathlib,subprocess,queue
 src=pathlib.Path('index.html').read_text(encoding='utf8')
-src=src.replace("console.warn('Italian neural voice unavailable')","fetch('/result?failed='+encodeURIComponent(data.error))")
 html="""<div id="app"><button id="say">Listen</button></div><script>
-const app=document.querySelector('#app'),tts=null,$=q=>document.querySelector(q);
+const app=document.querySelector('#app'),$=q=>document.querySelector(q);
 window.onerror=m=>fetch('/result?error='+encodeURIComponent(m));
 """+src[src.index('const phoneAudio ='):src.index('/* ---------- marking')]+"""
 const btn=$('#say');
-bindListen(btn,'Buongiorno, come stai?');
+btn.onclick=()=>startAudio(btn,['/audio/hello.mp3']);
 btn.click();
 let n=0,replayed=false;
 const timer=setInterval(()=>{
- const a=$('audio');
+ const a=player;
  if(a?.ended && !replayed){replayed=true;btn.click();return;}
  if(a?.ended || ++n>240){
  clearInterval(timer);
- fetch('/result?firefox='+firefoxAudio+'&ended='+a?.ended+'&duration='+a?.duration+'&status='+encodeURIComponent(app.textContent));
+ fetch('/result?firefox=true&ended='+a?.ended+'&duration='+a?.duration+'&status='+encodeURIComponent(app.textContent));
  }
 },250);
 </script>"""
 q=queue.Queue()
 class Handler(http.server.BaseHTTPRequestHandler):
  def do_GET(self):
+  if self.path=='/audio/hello.mp3':
+   data=pathlib.Path('audio/hello.mp3').read_bytes()
+   self.send_response(200);self.send_header('Content-Type','audio/mpeg');self.send_header('Content-Length',str(len(data)));self.end_headers();self.wfile.write(data);return
   if self.path.startswith('/result?'): q.put(self.path)
   self.send_response(200);self.send_header('Content-Type','text/html;charset=utf-8');self.end_headers()
   if self.path=='/': self.wfile.write(html.encode())

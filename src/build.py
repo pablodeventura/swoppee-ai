@@ -46,6 +46,14 @@ if web:
             image = pathlib.Path(quiz['items'][item]['image'])
             if image.parts[0] != 'quiz-images' or '..' in image.parts or not (d.parent / image).is_file():
                 raise ValueError(image)
+if web:
+    # Never publish a curriculum without its matching audio bank.
+    import subprocess
+    root = d.parent
+    generator = root/'tools/package_audio.py'
+    if not generator.is_file(): raise RuntimeError('Audio packaging tools are missing')
+    interpreter = root.parent/'.voice'/('Scripts/python.exe' if sys.platform=='win32' else 'bin/python')
+    subprocess.run([str(interpreter),str(generator)],check=True)
 import time
 build_id = time.strftime('%Y%m%d%H%M%S')
 out = (d / 'template.html').read_text(encoding='utf8').replace('__BUILD__', build_id).replace('__WEEKCHOICE__', 'off' if '--noweekchoice' in sys.argv else 'on').replace('__STATE__', json.dumps(state, ensure_ascii=False).replace('<', '\\u003c'))

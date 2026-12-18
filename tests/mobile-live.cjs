@@ -10,11 +10,20 @@ async function check(engine,width){
  const fs=require('fs');
  const release=fs.readFileSync('release.txt','utf8').trim();
  let stale=width===320;
+ const crypto=require('crypto'), key=crypto.randomBytes(32);
  const errors=[],db={learners:['Sample','Longer name','Three','Four','Five'].map((name,i)=>({name,id:'test'+i,theme:'travel'})),progress:[],sentences:[]};
  for(const l of db.learners) for(let i=0;i<56;i++) db.sentences.push({learner_id:l.id,id:l.id+'s'+i,week:1+Math.floor(i/7),en:'Can I have a glass of water, please?',it:"Mi dai un bicchiere d'acqua, per favore?"});
  p.on('pageerror',e=>errors.push(e.message));
  await p.route('**/*',async r=>{
  const req=r.request(),u=new URL(req.url());
+ if(u.pathname.endsWith('.bin')){
+   const name=crypto.createHash('sha256').update(key).update(db.sentences[0].it).digest('hex');
+   assert.equal(u.pathname,'/audio/'+name+'.bin');
+   const nonce=crypto.randomBytes(12),cipher=crypto.createCipheriv('aes-256-gcm',key,nonce);
+   cipher.setAAD(Buffer.from(name));
+   return r.fulfill({body:Buffer.concat([nonce,cipher.update(fs.readFileSync('audio/hello.mp3')),cipher.final(),cipher.getAuthTag()])});
+ }
+ if(process.env.LOCAL && u.pathname==='/audio/hello.mp3')return r.fulfill({path:'audio/hello.mp3'});
  if(stale && req.isNavigationRequest() && req.url()===origin){
    stale=false;
    return r.fulfill({body:fs.readFileSync('index.html','utf8').replaceAll(release,'20200101000000'),contentType:'text/html'});
@@ -23,7 +32,7 @@ async function check(engine,width){
  if(process.env.LOCAL && req.isNavigationRequest() && u.pathname==='/' && u.origin===hostForApp)return r.fulfill({path:'index.html',contentType:'text/html'});
  if(u.origin!==host) return req.method()==='GET'?r.continue():r.abort();
  const reply=(json,headers={})=>r.fulfill({json,headers:{'access-control-allow-origin':'*','access-control-expose-headers':'Content-Range',...headers}});
- if(u.pathname==='/auth/v1/token')return reply({access_token:'fixture',refresh_token:'fixture',expires_in:3600,token_type:'bearer',user:{id:'fixture'}});
+ if(u.pathname==='/auth/v1/token')return reply({access_token:'fixture',refresh_token:'fixture',expires_in:3600,token_type:'bearer',user:{id:'fixture',user_metadata:{lesson_audio_v1:key.toString('base64')}}});
  const table=db[u.pathname.split('/').pop()];
  if(!table)return r.abort();
  if(req.method()!=='GET'){
@@ -39,6 +48,16 @@ async function check(engine,width){
  if(process.env.SHOTS)await p.screenshot({path:'../'+name+width+'.png'});
  assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),name+' overflow');
  }
+ await p.addInitScript(()=>{
+   const NativeAudio=window.Audio;
+   window.Audio=function(){
+     const audio=window.testAudio=new NativeAudio();
+     audio.addEventListener('error',()=>console.warn('Audio error',audio.error?.code));
+     const play=audio.play.bind(audio);
+     audio.play=()=>{window.testSrc=audio.src;return play()};
+     return audio;
+   };
+ });
  await p.goto(origin,{waitUntil:'domcontentloaded'});
  if(width===320){
    await p.locator('meta[name="app-build"][content="'+release+'"]').waitFor({state:'attached'});
@@ -52,10 +71,10 @@ async function check(engine,width){
  assert(await p.evaluate(()=>document.querySelector('#ok').offsetWidth>=document.querySelector('.nsbtns').offsetWidth-2));
  await tap('#say');
  if(await p.evaluate(()=>typeof AudioContext!=='undefined')){
-   await p.waitForFunction(()=>document.querySelector('.voiceStatus')?.hidden && !document.querySelector('#say').hasAttribute('aria-busy'));
+   await p.waitForFunction(()=>window.testAudio?.ended);
  }else{
    console.warn('WebKit without Web Audio: playback unverified');
-   await el('.voiceStatus audio').waitFor({state:'attached'});
+   await p.waitForFunction(()=>window.testSrc?.startsWith('blob:'));
  }
  await screen('audio');
  await tap('#ok');await el('#in').fill(db.sentences[0].it);await screen('typing');await tap('#chk');await screen('correct');await tap('#chk');
@@ -68,11 +87,8 @@ async function check(engine,width){
  await el('#soundHelp').waitFor();
  await screen('soundcheck');
  if(engine===chromium){
-   // Force a rejected native player to exercise the separate PCM playback path.
-   await p.evaluate(()=>HTMLMediaElement.prototype.play=()=>Promise.reject(new DOMException('blocked','NotAllowedError')));
    await tap('#say');
-   await p.waitForFunction(()=>document.querySelector('.voiceStatus')?.hidden && !document.querySelector('#say').hasAttribute('aria-busy'));
-   assert.equal(await p.locator('.voiceStatus audio').count(),0);
+   await p.waitForFunction(()=>window.testAudio?.ended);
    assert.equal(await p.locator('.recordOption,.voiceStatus button,audio[controls]').count(),0);
  }
  assert.deepEqual(errors,[]);

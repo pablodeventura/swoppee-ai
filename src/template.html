@@ -533,7 +533,7 @@ function soundCheck(){
     '<div id="micfb" class="micfb"></div><p id="soundHelp"></p>'+
     '<p class="small">No scores or sign-in. Your browser may process speech online for recognition.</p>'+
     '<a href="./">Return to lessons</a></div>';
-  bindListen($('#say'),sample.it);
+  $('#say').onclick=()=>startAudio($('#say'),['/audio/hello.mp3']);
   wireMic(sample);
   $('#soundHelp').textContent=SR ? 'Speak checks your words in Italian.' : 'Speech recognition is unavailable in this browser.';
 }
@@ -627,318 +627,107 @@ async function loadAll(){
   });
   noDots(); mergeLocal(); start(); if (dirty) save();
 }
-let tts = null;
-if (window.claude && window.claude.use) window.claude.use('tts').then(t => { tts = t; }).catch(() => {});
 const phoneAudio = /iPhone|iPad|iPod|CriOS|Mobile\//i.test(navigator.userAgent || '') || (navigator.maxTouchPoints>0 && window.matchMedia?.('(pointer: coarse)').matches) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-// Desktop Firefox can read Italian with the default system language.
-const firefoxAudio = !phoneAudio && /Firefox\//i.test(navigator.userAgent);
-const lessonAudio = phoneAudio || firefoxAudio;
-let voiceWorker, voicePlayer, voiceSource, voiceTimer, preparedVoice, clipId=0;
-function endVoice(){
-  clearTimeout(voiceTimer);
-  if (voiceSource){ voiceSource.onended=null; voiceSource.stop(); voiceSource.disconnect(); voiceSource=null; }
-  if (voicePlayer){ voicePlayer.pause(); voicePlayer.remove(); voicePlayer = null; }
-
-}
-// Italian Paola neural voice runs locally in a worker.
-// Only pinned public assets are fetched. Never cache learner text or generated audio.
-function paolaWorker(){
-  const cdn='https://cdn.jsdelivr.net/npm/';
-  const ortBase=cdn+'onnxruntime-web@1.17.3/dist/';
-  const model='https://huggingface.co/rhasspy/piper-voices/resolve/890beba2eedb/it/it_IT/paola/medium/it_IT-paola-medium.onnx';
-  async function asset(url,hash){
-    let cache;
-    try { cache=await caches.open('ticklish-paola-1'); } catch {}
-    const saved=await cache?.match(url).catch(()=>null);
-    const response=saved || await fetch(url,{credentials:'omit',referrerPolicy:'no-referrer'});
-    if (!response.ok) throw Error('Download failed '+response.status);
-    const bytes=await response.arrayBuffer();
-    const digest=await crypto.subtle.digest('SHA-256',bytes);
-    if (btoa(String.fromCharCode(...new Uint8Array(digest)))!==hash){
-      await cache?.delete(url).catch(()=>{});
-      throw Error('Invalid voice asset');
-    }
-    if (!saved && cache) await cache.put(url,new Response(bytes)).catch(()=>{});
-    return bytes;
-  }
-  async function load(){
-    const espeak=cdn+'espeak-phonemizer@0.2.0/dist/';
-    const [js,wasm,phonemes,config,weights]=await Promise.all([
-      asset(ortBase+'ort.wasm.min.js','ZUQ16tLYI+VtWJPsU75J9t236CcJZWGq5jUBBxRwzyM='),
-      asset(ortBase+'ort-wasm-simd.wasm','Z4P81mR84bQmpSfDFBKpxAiUVS+qYJ6ckxsyOaNDgHE='),
-      import(espeak+'espeak.mjs'),
-      asset(model+'.json','EORuhTTdLUBR8VNLplQvGJ+FRFSs6kSm1F/0ZKgyYPo='),
-      asset(model,'+bhliqjAH4KAqohIj252Q6Y5tiJagVFMQEQKAfY2SiA=')
-    ]);
-    const blob=(data,type='text/javascript')=>URL.createObjectURL(new Blob([data],{type}));
-    const runtime=blob(js),binary=blob(wasm,'application/wasm');
-    try {
-      importScripts(runtime);
-      await phonemes.initialize(espeak);
-      await phonemes.setVoice('it');
-      const phonemize=text=>phonemes.getPhonemes(text).map(part=>part.phonemes+(part.terminator || ''));
-      ort.env.wasm.numThreads=1;
-      ort.env.wasm.wasmPaths={'ort-wasm-simd.wasm':binary};
-      const session=await ort.InferenceSession.create(weights,{executionProviders:['wasm']});
-      return {session,phonemize,config:JSON.parse(new TextDecoder().decode(config))};
-    } finally { [runtime,binary].forEach(url=>URL.revokeObjectURL(url)); }
-  }
-  function wav(samples,rate){
-    const bytes=new Uint8Array(44+samples.length*2),view=new DataView(bytes.buffer);
-    bytes.set(new TextEncoder().encode('RIFF    WAVEfmt '));
-    bytes.set(new TextEncoder().encode('data'),36);
-    for(const [i,v] of [[4,bytes.length-8],[16,16],[24,rate],[28,rate*2],[40,bytes.length-44]]) view.setUint32(i,v,true);
-    for(const [i,v] of [[20,1],[22,1],[32,2],[34,16]]) view.setUint16(i,v,true);
-    let peak=0;
-    for(const v of samples) peak=Math.max(peak,Math.abs(v));
-    if (!peak) throw Error('Empty speech');
-    for(let i=0;i<samples.length;i++) view.setInt16(44+i*2,samples[i]*30000/peak,true);
-    return bytes;
-  }
-  let ready;
-  onmessage=async ({data:{id,text}})=>{
-    try {
-      const {session,phonemize,config}=await (ready ||= load());
-      const map=config.phoneme_id_map;
-      const ids=[...map['^'],...map._];
-      const sounds=phonemize(text).join(' ');
-      for(let i=0;i<sounds.length;i++){
-        const pair=sounds.slice(i,i+2);
-        const key=map[pair] ? (i++,pair) : sounds[i];
-        if(map[key]) ids.push(...map[key],...map._);
-      }
-      ids.push(...map['$']);
-      const {noise_scale,noise_w}=config.inference;
-      const result=await session.run({
-        input:new ort.Tensor('int64',BigInt64Array.from(ids,BigInt),[1,ids.length]),
-        input_lengths:new ort.Tensor('int64',BigInt64Array.of(BigInt(ids.length)),[1]),
-        scales:new ort.Tensor('float32',Float32Array.of(noise_scale,1.08,noise_w),[3])
-      });
-      const bytes=wav(result[session.outputNames[0]].data,config.audio.sample_rate);
-      postMessage({id,bytes},[bytes.buffer]);
-    } catch(e){ postMessage({id,error:String(e)}); }
-  };
-}
-
-async function italianEngine(){
-  const url=URL.createObjectURL(new Blob(['('+paolaWorker.toString()+')()'],{type:'text/javascript'}));
-  try { return new Worker(url); } finally { setTimeout(()=>URL.revokeObjectURL(url),30000); }
-}
-function prepareItalian(text){
-  if (preparedVoice?.text===text) return preparedVoice;
-  const clip=preparedVoice={text};
-  const engine=voiceWorker ||= italianEngine();
-  const id=++clipId;
-  clip.ready=new Promise((resolve,reject)=>{
-    let worker;
-    function finish(src){
-      clearTimeout(timer);
-      worker?.removeEventListener('message',receive);
-      worker?.removeEventListener('error',fail);
-      if (src) { clip.src=src; resolve(src); }
-      else {
-        if (preparedVoice===clip) preparedVoice=null;
-        if (voiceWorker===engine) { voiceWorker=null; engine.then(w=>w.terminate(),()=>{}); }
-        reject(Error('Voice unavailable'));
-      }
-    }
-    const fail=()=>finish(null);
-    const timer=setTimeout(fail,90000);
-    function receive({data}){
-      if (data.id!==id) return;
-      if (data.error) { console.warn('Italian neural voice unavailable'); return fail(); }
-      const wav=new DataView(data.bytes.buffer);
-      if (wav.byteLength<=44 || wav.getUint16(20,true)!==1 || wav.getUint16(22,true)!==1 || wav.getUint16(34,true)!==16) return fail();
-      wav.setUint32(4,wav.byteLength-8,true);
-      wav.setUint32(40,wav.byteLength-44,true);
-      const samples=new Int16Array(data.bytes.buffer,44);
-      let peak=0;
-      for (const sample of samples) peak=Math.max(peak,Math.abs(sample));
-      if (!peak) return fail();
-      if (peak<29000) for (let i=0;i<samples.length;i++) samples[i]*=29000/peak;
-      if (phoneAudio) clip.pcm={samples,rate:wav.getUint32(24,true)};
-      // Keep the complete WAV immediately available without blob URL range requests.
-      let binary='';
-      for (let i=0;i<data.bytes.length;i+=8192)
-        binary+=String.fromCharCode(...data.bytes.subarray(i,i+8192));
-      finish('data:audio/wav;base64,'+btoa(binary));
-    }
-    engine.then(w=>{
-      if (engine!==voiceWorker) return fail();
-      worker=w;
-      w.addEventListener('message',receive);
-      w.addEventListener('error',fail);
-      w.postMessage({id,text});
-    }).catch(fail);
-  });
-  return clip;
-}
-function bindListen(btn,text){
-  btn.onclick=()=>listen(btn,text);
-  if (lessonAudio){
-    if (phoneAudio && btn.querySelector('svg') && !btn.textContent.trim()) btn.append('Listen');
-    prepareItalian(text).ready.catch(()=>{});
-  }
-}
-async function playItalian(text,btn){
-  ssCancel();
-  const id = speechGeneration;
-  const panel = btn.closest('.panel') || app;
-  const status = document.createElement('div');
-  status.className='micfb voiceStatus'; status.setAttribute('role','status');
-  panel.querySelector('.voiceStatus')?.remove();
-  (btn.closest('.nswrap,.reprow') || btn).after(status);
-  status.textContent='Preparing Italian audio…';
-  audioMode('playback');
-  // Resume during the gesture, before a cold voice download can consume user activation.
-  if (phoneAudio) try {
-    actx ||= new (window.AudioContext || window.webkitAudioContext)();
-    actx.resume().catch(()=>{});
-  } catch {}
-  const active = () => id === speechGeneration && status.isConnected;
-  const removal = new MutationObserver(()=>{
-    if (status.isConnected) return;
-    removal.disconnect();
-    if (id === speechGeneration) endVoice();
-  });
-  removal.observe(app,{childList:true,subtree:true});
-  const fail=()=>{
-    if (!active()) return;
-    endVoice();
-    status.hidden=false; btn.removeAttribute('aria-busy');
-    status.textContent='Audio could not load. Check your connection and tap Listen again.';
-  };
-  try {
-    const clip=prepareItalian(text);
-    // Keep play() inside the tap event whenever the sentence is ready.
-    const src=clip.src || await clip.ready;
-    if (!active()) return;
-    const audio=voicePlayer=new Audio();
-    audio.hidden=true;
-    audio.playsInline=true;
-    const label=document.createTextNode('Preparing Italian audio…');
-    status.replaceChildren(label,audio);
-    const done=()=>{ label.data=''; status.hidden=true; btn.removeAttribute('aria-busy'); };
-    audio.onplaying=()=>{clearTimeout(voiceTimer);label.data='';status.hidden=true;btn.setAttribute('aria-busy','true');};
-    audio.onended=done;
-    function stalled(){
-      if (!active() || voicePlayer!==audio || audio.currentTime>0 || audio.ended) return;
-      clearTimeout(voiceTimer);
-      if (!clip.pcm || actx?.state!=='running'){
-        fail();
-        return;
-      }
-      try {
-        const {samples,rate}=clip.pcm;
-        const buffer=actx.createBuffer(1,samples.length,rate);
-        const out=buffer.getChannelData(0);
-        for(let i=0;i<samples.length;i++) out[i]=samples[i]/32768;
-        const source=actx.createBufferSource();
-        source.buffer=buffer;
-        source.connect(actx.destination);
-        audio.onpause=audio.onerror=null;
-        audio.pause(); audio.remove(); voicePlayer=null;
-        voiceSource=source;
-        source.onended=()=>{
-          source.disconnect();
-          if (voiceSource===source){ voiceSource=null; done(); }
-        };
-        source.start(); label.data='';status.hidden=true;btn.setAttribute('aria-busy','true');
-      } catch { fail(); }
-    }
-    audio.onerror=phoneAudio ? stalled : fail;
-    audio.src=src;
-    if (phoneAudio) voiceTimer=setTimeout(stalled,1800);
-    try { await audio.play(); }
-    catch (e) { if (phoneAudio) stalled(); else fail(); }
-  } catch { fail(); }
-}
-function listen(btn,text){
-  if (lessonAudio || !canSpeak()) return playItalian(text,btn);
-  speak(text);
-}
-function speak(text){
-  if (tts) { tts.speak(text, {language: 'it', rate: 0.85}).catch(() => browserSpeak(text)); return; }
-  browserSpeak(text);
-}
-/* voice source (Q15): device voice for now; a recorded-audio source can replace browserSpeak later */
-/* Italian voice: voices installed on the device first (they work offline and never time out), then online ones; alt = the next one, used to retry after an error */
-function italianVoices(){
-  try { const vs = speechSynthesis.getVoices().filter(v => /^it/i.test(v.lang));
-    const pref = ['Alice', 'Federica', 'Elsa', 'Google italiano', 'Luca', 'Paola'], rank = v => { const i = pref.findIndex(n => v.name.indexOf(n) >= 0); return (v.localService ? 0 : 100) + (i < 0 ? 50 : i); };
-    return vs.slice().sort((a, b) => rank(a) - rank(b)); } catch(e){ return []; }
-}
-function italianVoice(alt){ const vs = italianVoices(); return vs[alt ? 1 : 0] || null; }
-// Keep the audio request in the original tap. Do not prime with a silent utterance.
-let stopInput = null, speechGeneration = 0;
-const speaking = new Set();
+// Only the authenticated family can decrypt lesson clips. Quiz narration is public.
+let stopInput=null, player=null, audioEpoch=0, keyRequest=null;
+const clips=new Map();
 function audioMode(type){
-  try { if (navigator.audioSession) navigator.audioSession.type = type; } catch {}
+  try { if (navigator.audioSession) navigator.audioSession.type=type; } catch {}
 }
 function ssCancel(){
   stopInput?.();
-  endVoice();
+  audioEpoch++;
+  if (player){
+    player.onended=player.onerror=null;
+    player.pause(); if (player.src.startsWith('blob:')) URL.revokeObjectURL(player.src); player.removeAttribute('src'); player.load(); player=null;
+  }
   app.querySelector('.voiceStatus')?.remove();
   app.querySelectorAll('.say[aria-busy]').forEach(b=>b.removeAttribute('aria-busy'));
-  speechGeneration++;
-  speaking.clear();
-  try { if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel(); } catch {}
 }
-function speechNotice(message){
-  let box = $('#speechNotice');
-  if (!box){
-    box = document.createElement('div'); box.id = 'speechNotice'; box.className = 'micfb';
-    box.setAttribute('role','status');
-    (app.querySelector('.panel') || app).append(box);
-  }
-  box.textContent = message;
-}
-function ssSpeak(u){
-  const generation = speechGeneration;
-  const start = u.onstart, end = u.onend, error = u.onerror;
-  const first = !speaking.size;
-  speaking.add(u);
-  let timer;
-  const active = () => generation === speechGeneration && speaking.has(u);
-  u.onstart = e => {
-    if (!active()) return;
-    clearTimeout(timer);
-    $('#speechNotice')?.remove();
-    start?.(e);
-  };
-  u.onend = e => {
-    if (!active()) return;
-    clearTimeout(timer); speaking.delete(u); end?.(e);
-  };
-  u.onerror = e => {
-    if (!active()) return;
-    clearTimeout(timer); speaking.delete(u);
-    if (e.error === 'canceled' || e.error === 'interrupted') return;
-    speechNotice('Audio unavailable. Check media volume and the Italian voice, then tap Listen again.');
-    error?.(e);
-  };
-  try {
-    audioMode('playback');
-    if (speechSynthesis.paused) speechSynthesis.resume();
-    if (first) timer = setTimeout(() => {
-      if (active()) speechNotice('No sound? Turn up media volume and tap Listen again.');
-    },4000);
-    speechSynthesis.speak(u);
-  } catch { u.onerror({error:'unavailable'}); }
-}
-function canSpeak(){ return !!tts || (typeof speechSynthesis !== 'undefined' && typeof SpeechSynthesisUtterance !== 'undefined'); }
-try { speechSynthesis.getVoices(); } catch {}
-function browserSpeak(text){
+function clearAudio(){
   ssCancel();
-  try {
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'it-IT'; u.rate = .85; u.volume = 1;
-    const voice = italianVoice();
-    if (voice?.localService && !$('#speechNotice')) u.voice = voice;
-    ssSpeak(u);
-  } catch { speechNotice('Speech playback is unavailable on this device.'); }
+  keyRequest=null;
+  clips.clear();
 }
-
+async function familyKey(){
+  const {data}=await sb.auth.getSession();
+  let encoded=data.session?.user?.user_metadata?.lesson_audio_v1;
+  if (!encoded) encoded=(await sb.auth.getUser()).data.user?.user_metadata?.lesson_audio_v1;
+  if (!encoded) throw Error('Missing family key');
+  const raw=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));
+  const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
+  return {key,raw};
+}
+async function privateClip(text){
+  const {key,raw}=await (keyRequest ||= familyKey().catch(e=>{keyRequest=null;throw e;}));
+  const utf=new TextEncoder(), bytes=utf.encode(text.trim().normalize('NFC'));
+  const hash=await crypto.subtle.digest('SHA-256',new Uint8Array([...raw,...bytes]));
+  const name=Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,'0')).join('');
+  const response=await fetch('/audio/'+name+'.bin',{credentials:'omit'});
+  if (!response.ok) throw Error('Missing clip');
+  const data=new Uint8Array(await response.arrayBuffer());
+  const decoded=await crypto.subtle.decrypt({name:'AES-GCM',iv:data.slice(0,12),additionalData:utf.encode(name)},key,data.slice(12));
+  return new Blob([decoded],{type:'audio/mpeg'});
+}
+function prepareItalian(text){
+  if (!clips.has(text)){
+    const entry={};
+    entry.ready=privateClip(text).then(blob=>{entry.blob=blob;return blob;}).catch(e=>{
+      if (clips.get(text)===entry) clips.delete(text);
+      throw e;
+    });
+    if (clips.size>=8) clips.delete(clips.keys().next().value);
+    clips.set(text,entry);
+  }
+  return clips.get(text);
+}
+function startAudio(btn,sources,keep=false){
+  if (!keep || !player) ssCancel();
+  audioMode('playback');
+  const id=audioEpoch;
+  const audio=player ||= new Audio();
+  audio.playsInline=true;
+  if (keep && !audio.ended && audio.src && !audio.paused){
+    audio.onended=audio.onerror=()=>startAudio(btn,sources);
+    return;
+  }
+  if (btn) btn.setAttribute('aria-busy','true');
+  const fail=()=>{
+    if (id!==audioEpoch) return;
+    ssCancel();
+    if (!btn?.isConnected) return;
+    const msg=document.createElement('div');
+    msg.className='micfb voiceStatus'; msg.setAttribute('role','status');
+    msg.textContent='Audio could not play. Tap Listen to retry.';
+    (btn.closest('.nswrap,.reprow') || btn).after(msg);
+  };
+  const next=async()=>{
+    if (!sources.length){btn?.removeAttribute('aria-busy');return;}
+    try {
+      const entry=sources.shift();
+      const audioData=typeof entry==='string' ? entry : entry.blob || await entry.ready;
+      if (id!==audioEpoch || (btn && !btn.isConnected)) return;
+      if (typeof audioData==='string') audio.src=audioData;
+      else {
+        const url=URL.createObjectURL(audioData);
+        audio.src=url;
+        audio.addEventListener('ended',()=>URL.revokeObjectURL(url),{once:true});
+      }
+      await audio.play();
+    } catch { fail(); }
+  };
+  audio.onerror=fail;
+  audio.onended=next;
+  next();
+}
+function listen(btn,text){
+  startAudio(btn,[prepareItalian(text)]);
+}
+function bindListen(btn,text){
+  if (phoneAudio && btn.querySelector('svg') && !btn.textContent.trim()) btn.append('Listen');
+  btn.onclick=()=>listen(btn,text);
+  prepareItalian(text).ready.catch(()=>{});
+}
 /* ---------- marking (placeholder rules, Q4) ---------- */
 function norm(s){
   return String(s).normalize('NFC').toLowerCase()
@@ -1443,7 +1232,7 @@ async function signOut(){
     S.learners = []; S.progress = {}; dirty = false; conflicts.clear(); notifySync('');
   }
   try { history.replaceState(null, ''); } catch(e){}
-  login('');
+  clearAudio(); login('');
 }
 function start(){ signedOut = false; doorShow(true); return ADMIN ? grown() : home(); }
 /* labels under the day dots (Paolo 2026-12-11) replace the legend: green = check mark, yellow = Almost there, red = Practice more!, white = none */
@@ -1518,7 +1307,7 @@ function home(){
 function menu(id){
   route('menu', [id]);
   const l = learner(id), p = prog(id), set = practiceSet(l, p), t = today();
-  if (phoneAudio && p.mode==='week' && !sentenceDone(p,t)){
+  if (p.mode==='week' && !sentenceDone(p,t)){
     const upcoming=l.sentences[weekIdx(l,p.week)[p.introduced || 0]];
     if (upcoming) prepareItalian(upcoming.it).ready.catch(()=>{});
   }
@@ -1752,29 +1541,6 @@ const MIC = '<svg class="mega" viewBox="0 0 24 24" aria-hidden="true"><rect x="9
 const micBtn = () => '<button type="button" class="say mic" id="mic" aria-label="Say it, I will check" title="Say it, I will check">' + MIC + '</button>';
 const plainWords = x => String(x).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[’']/g, ' ').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
 function voiceMatch(heard, s){ const h = heard.map(plainWords); return answers(s).map(plainWords).some(x => h.includes(x)); }
-/* Q34 b (Paolo 2026-12-11): on Try again, the device voice reads back what it heard and the words appear one by one as they are spoken.
-   Word timing comes from the voice's word events; where a voice sends none, a timer reveals the words at speaking pace. */
-function playBack(text, el, pre, then){
-  const words = text.trim().split(/\s+/).filter(Boolean); if (!el || !words.length) return;
-  el.innerHTML = words.map(w => '<span class="hw">' + esc(w) + '</span>').join(' ');
-  const spans = [...el.querySelectorAll('.hw')]; let shown = 0, timer = null;
-  const show = n => { for (; shown < Math.min(n, spans.length); shown++) spans[shown].classList.add('on'); };
-  const fallback = () => { if (timer) return; timer = setInterval(() => { show(shown + 1); if (shown >= spans.length) clearInterval(timer); }, 420); };
-  if (tts || typeof SpeechSynthesisUtterance === 'undefined') { if (tts) speak((pre ? pre + ' ' : '') + text); show(1); fallback(); if (then) setTimeout(then, 900 + 420 * words.length); return; }
-  try {
-    const u = new SpeechSynthesisUtterance(text); u.lang = 'it-IT'; const v = italianVoice(); if (v) u.voice = v; u.rate = .85;
-    const starts = []; let pos = 0; words.forEach(w => { pos = text.indexOf(w, pos); starts.push(pos); pos += w.length; });
-    u.onstart = () => { show(1); setTimeout(() => { if (shown <= 1 && !gotWord) fallback(); }, 700); };
-    let gotWord = false;
-    u.onboundary = e => { if (e.name && e.name !== 'word') return; gotWord = true; show(starts.filter(x => x <= e.charIndex).length); };
-    u.onend = u.onerror = () => { if (gotWord) { if (timer) clearInterval(timer); show(spans.length); } else fallback(); if (then) { const f = then; then = null; f(); } }; /* no word events (or no voice): keep the timer pace */
-    ssCancel(); if (pre) ssSpeak(itUtter(pre, .9)); ssSpeak(u);
-    setTimeout(() => { if (!shown) { show(1); fallback(); } }, 1500); /* no voice started: still show the words */
-  } catch(e){ show(spans.length); }
-}
-function itUtter(text, rate, pitch){ const u = new SpeechSynthesisUtterance(text); u.lang = 'it-IT'; const v = italianVoice(); if (v) u.voice = v; u.rate = rate || .85; if (pitch) u.pitch = pitch; return u; }
-/* Paolo 2026-12-11: on a wrong try, say and show "Riprova, ho sentito: ... La frase invece è: ...", stressing the words that were wrong or missing.
-   The closest accepted sentence (main or alternative) is compared word by word with what was heard (longest common sequence of words). */
 function voiceDiff(heard, s){
   const hk = plainWords(heard).split(' ').filter(Boolean);
   const best = answers(s).map(x => {
@@ -1788,13 +1554,6 @@ function voiceDiff(heard, s){
     return {words, bad, score: L[0][0] / Math.max(1, n)};
   }).sort((x, y) => y.score - x.score)[0];
   return best;
-}
-function speakStressed(d){
-  try {
-    const runs = []; d.words.forEach((w, i) => { const last = runs[runs.length - 1]; if (last && last.bad === d.bad[i]) last.t += ' ' + w; else runs.push({t: w, bad: d.bad[i]}); });
-    ssSpeak(itUtter('La frase invece è:', .9));
-    runs.forEach(r => ssSpeak(r.bad ? itUtter(r.t, .55, 1.35) : itUtter(r.t, .85)));
-  } catch(e){}
 }
 function wireMic(s){
   const b=$('#mic'), fb=$('#micfb');
@@ -1864,12 +1623,8 @@ function wireMic(s){
         const d = voiceDiff(heard[0],s);
         fb.className = 'micfb no';
         fb.innerHTML = 'Riprova, ho sentito: <i class="heard"></i><span class="right">' + tf('La frase invece è') + ': ' + d.words.map((w,i)=>d.bad[i] ? '<b class="miss">'+esc(tf(w))+'</b>' : esc(tf(w))).join(' ') + '</span>';
-        if (lessonAudio){
-          fb.querySelector('.heard').textContent=heard[0];
-          playItalian('Riprova, ho sentito: '+heard[0]+'. La frase invece è: '+s.it,b);
-          return;
-        }
-        playBack(heard[0],fb.querySelector('.heard'),'Riprova, ho sentito:',()=>speakStressed(d));
+        fb.querySelector('.heard').textContent=heard[0];
+        listen(b,s.it);
       };
       r.onerror = e => {
         if (current !== session) return;
@@ -1892,16 +1647,15 @@ function wireMic(s){
 window.addEventListener('pagehide',ssCancel);
 document.addEventListener('visibilitychange',()=>{ if (document.hidden) stopInput?.(); });
 function repeatAloud(id, s, done){
-  const voice = lessonAudio || canSpeak();
   app.innerHTML = '<div class="top"><span class="pill">Say it out loud</span><button class="ghost" id="back">Stop</button></div>' +
     meAbove(id) + '<div class="panel">' + '<div class="steps">' +
     '<span class="stp">1) Read</span><div class="frow"><span class="flagp">' + FLAG_EN + '</span><div class="en">' + esc(s.en) + '</div></div>' +
     '<span class="stp">2) Memorize</span><div class="frow"><span class="flagp">' + FLAG_IT + '</span><div class="it">' + esc(tf(s.it)) + '</div></div>' +
-    (voice ? '<span class="stp">3) Listen</span><div><button class="say" id="say" aria-label="Listen" title="Listen">' + MEGA + '</button></div>' : '') +
-    ('<span class="stp">' + (voice ? '4' : '3') + ') Repeat</span><div class="reprow">' + micBtn() + '<div id="micfb" class="micfb"></div></div>') +
+    ('<span class="stp">3) Listen</span><div><button class="say" id="say" aria-label="Listen" title="Listen">' + MEGA + '</button></div>') +
+    ('<span class="stp">' + '4' + ') Repeat</span><div class="reprow">' + micBtn() + '<div id="micfb" class="micfb"></div></div>') +
     '</div><div class="row" style="margin-top:18px"><button class="go" id="ok">Next</button></div></div>';
   $('#back').onclick = () => menu(id);
-  if (voice) { bindListen($('#say'),s.it); if (firefoxAudio) listen($('#say'),s.it); else if (!phoneAudio) speak(s.it); }
+  { bindListen($('#say'),s.it); if (!phoneAudio) listen($('#say'),s.it); }
   wireMic(s);
   $('#ok').onclick = () => { ssCancel(); done(); };
 }
@@ -1916,7 +1670,7 @@ function ask(id, s, frac, kind, cb, examMode, help){
       '<span class="arr" aria-hidden="true">&rarr;</span><span class="pair"><span class="flagp">' + FLAG_IT + '</span><span class="it">' + esc(tf(s.it)) + '</span><span class="nsbtns"><button type="button" class="say" id="hsay" aria-label="Listen" title="Listen">' + MEGA + '</button>' + micBtn() + '</span></span></div></div>' + '<div id="micfb" role="status" class="micfb"></div>' +
       '<div class="row" style="margin-top:18px"><button class="go" id="ok">Got it!</button></div></div>';
     $('#back').onclick = () => menu(id);
-    bindListen($('#hsay'),s.it); wireMic(s); if (firefoxAudio) listen($('#hsay'),s.it); else if (!phoneAudio && canSpeak()) speak(s.it);
+    bindListen($('#hsay'),s.it); wireMic(s); if (!phoneAudio) listen($('#hsay'),s.it);
     $('#ok').onclick = () => { ssCancel(); ask(id, s, frac, kind, cb, examMode, 'typed'); };
     return;
   }
@@ -1943,9 +1697,8 @@ function ask(id, s, frac, kind, cb, examMode, help){
     else if (right) { const d = diff(inp.value, tf(s.it)); $('#fb').innerHTML = '<div class="fb good pop"><b>' + cheer(id) + '</b><div class="small" style="margin:4px 0">Counted as right. Watch the spelling of the red words:</div>' + cmp(d) + '</div>'; }
     else { $('#conf').innerHTML = ''; const d = diff(inp.value, tf(s.it)); $('#fb').innerHTML = '<div class="fb bad"><b>Not quite!</b>' + cmp(d) + '</div>'; }
     if (right) { /* listen and repeat on the same screen (Q15, Q33), optional */
-      const voice = lessonAudio || canSpeak();
-      $('#fb').firstChild.insertAdjacentHTML('beforeend', ('<div class="reprow" style="margin-top:10px">' + (voice ? '<button type="button" class="say" id="say" aria-label="Listen" title="Listen">' + MEGA + '</button>' : '') + micBtn() + '<div id="micfb" class="micfb"></div></div>'));
-      if (voice) { bindListen($('#say'),s.it); if (firefoxAudio) listen($('#say'),s.it); else if (!phoneAudio) speak(s.it); }
+          $('#fb').firstChild.insertAdjacentHTML('beforeend', ('<div class="reprow" style="margin-top:10px">' + ('<button type="button" class="say" id="say" aria-label="Listen" title="Listen">' + MEGA + '</button>') + micBtn() + '<div id="micfb" class="micfb"></div></div>'));
+      { bindListen($('#say'),s.it); if (!phoneAudio) listen($('#say'),s.it); }
       wireMic(s);
     }
     $('#chk').textContent = examMode || right ? 'Next' : 'Practise it 3 times';
@@ -2195,30 +1948,16 @@ function factCard(itemId){
   return '<div class="fact"><img src="' + esc(qimg(itemId)) + '" alt="' + esc(it.en) + '"><div class="nmrow"><div class="it">' + esc(tf(it.it)) + '</div><button class="say" id="say" aria-label="Listen" title="Listen">' + MEGA + '</button></div>' +
     '<p class="fx">' + (plainWords(it.en) === plainWords(it.it) ? '' : '<b class="fxen">' + esc(it.en) + '</b>') + esc(it.fact) + '</p></div>'; /* Paolo 2026-12-12: translation (bold) and fun fact in one box */
 }
-/* Q41 a (Paolo 2026-12-11): a wrong quiz answer gets our own drawn Moai saying "Gum gum!" in the device voice (Paolo 2026-12-12: was Dum dum), deep and slow.
+/* Q41 a (Paolo 2026-12-11): a wrong quiz answer gets our own drawn Moai saying "Gum gum!" in a recorded voice (Paolo 2026-12-12: was Dum dum), deep and slow.
    A nod to the film only: no film images, clips or voices. */
 const MOAI = '<svg class="moai" viewBox="0 0 80 110" aria-hidden="true"><path d="M18 30q0-26 22-27q22 1 22 27v52q0 6-6 8H24q-6-2-6-8z" fill="#8d8478" stroke="#4f4840" stroke-width="3"/><path d="M14 34h52" stroke="#4f4840" stroke-width="6" stroke-linecap="round"/><path d="M24 42h11M45 42h11" stroke="#3a342e" stroke-width="5" stroke-linecap="round"/><path d="M40 36q-4 18-7 28q7 4 14 0q-3-10-7-28z" fill="#a39a8d" stroke="#4f4840" stroke-width="2.5"/><rect class="jaw" x="29" y="72" width="22" height="6" rx="3" fill="#3a342e"/><path d="M12 92h56v14H12z" fill="#6f675d" stroke="#4f4840" stroke-width="3"/><path d="M13 40v24M67 40v24" stroke="#4f4840" stroke-width="4" stroke-linecap="round"/></svg>';
-function moaiVoice(){ try { const vs = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang));
-  for (const n of ['Daniel', 'Fred', 'Alex', 'Google UK English Male', 'Aaron', 'Arthur', 'Ralph']) { const v = vs.find(x => x.name.indexOf(n) >= 0); if (v) return v; }
-  return vs[0] || null; } catch(e){ return null; } }
-/* Paolo 2026-12-11: on a right quiz answer the device voice says the Italian name, then reads the fun fact (the facts are written in English).
-   Unit notes in brackets, such as "(years)", are shown but not read. */
-function englishVoice(){ try { const vs = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang));
-  for (const n of ['Samantha', 'Google US English', 'Karen', 'Daniel', 'Moira']) { const v = vs.find(x => x.name.indexOf(n) >= 0); if (v) return v; }
-  return vs[0] || null; } catch(e){ return null; } }
-const factSpeech = t => String(t).replace(/\s*\([^)]*\)/g, '');
-/* Paolo 2026-12-13: read the whole box, right or wrong: Italian name, then the English title (when it differs), then the fact.
-   keep = true after a wrong answer, so "Gum gum!" is not cut off. */
-function speakFact(itemId, keep){
-  const it = QZ.items[itemId]; if (!it) return;
-  try { if (!keep) ssCancel();
-    const a = new SpeechSynthesisUtterance(it.it); a.lang = 'it-IT'; const vi = italianVoice(); if (vi) a.voice = vi; a.rate = .85;
-    const b = new SpeechSynthesisUtterance((plainWords(it.en) === plainWords(it.it) ? '' : factSpeech(it.en).replace(/[.!?]*$/, '') + '. ') + factSpeech(it.fact)); b.lang = 'en-US'; const ve = englishVoice(); if (ve) b.voice = ve; b.rate = .95;
-    ssSpeak(a); ssSpeak(b); } catch(e){}
+function speakFact(itemId,keep){
+  if (!QZ.items[itemId]) return;
+  startAudio($('#say'),['/audio/'+itemId+'-it.mp3','/audio/'+itemId+'-en.mp3'],keep);
 }
 function dumDum(el){
   if (el) { el.className = 'qmsg no moaimsg'; el.innerHTML = MOAI + '<span class="bubble">Gum gum!</span><span class="mtxt">The green one is right. It will come back another day!</span>'; }
-  try { const u = new SpeechSynthesisUtterance('Gum gum!'); u.lang = 'en-US'; const v = moaiVoice(); if (v) u.voice = v; u.pitch = 0.1; u.rate = 0.62; ssCancel(); ssSpeak(u); } catch(e){}
+  startAudio(null,['/audio/gum.mp3']);
 }
 /* Quiz is for fun, not drill (Paolo 2026-12-11): one try per question. A wrong tap shows the right answer in green and the fact card,
    and the question comes back on a later day (q.again = {question id: date it is due again}). Answered, right or wrong, counts for the day (Q40 b). */
@@ -2385,7 +2124,7 @@ function grown(){
   app.querySelectorAll('[data-u]').forEach(b => b.onclick = async () => { const p = prog(b.dataset.u); if (!confirm('Open the exam now for ' + learner(b.dataset.u).name + '?')) return; p.unlocked = true; qprog(p).unlocked = true; p.updated = Math.max(Date.now(), (p.updated || 0) + 1); grown(); await save(); });
 }
 
-if (window.__UNA_TEST) window.__UNA_TEST = {weekTest, weekTestReady, testParts, exam, quizTest, passed, menu, weekAllDone, askedToday, quizAhead, nextDay, qAheadList, monthPct, sentLocked, quizLocked, qPlanIds, qPending, qAheadList, QPD, MODULES, modName, modMark, moduleNo, noDot, playBack, voiceMatch, plainWords, norm, mark, allowed, S, stellaBar, tf, dotState, fixWeek, examReady, newCount, QZ, qprog, qToday, qTestReady, qTestSet, qTestType, dayDone, examsPassedIn, prog, qSeenAll, qWeekDone, qPics, qSpread};
+if (window.__UNA_TEST) window.__UNA_TEST = {weekTest, weekTestReady, testParts, exam, quizTest, passed, menu, weekAllDone, askedToday, quizAhead, nextDay, qAheadList, monthPct, sentLocked, quizLocked, qPlanIds, qPending, qAheadList, QPD, MODULES, modName, modMark, moduleNo, noDot, voiceMatch, plainWords, norm, mark, allowed, S, stellaBar, tf, dotState, fixWeek, examReady, newCount, QZ, qprog, qToday, qTestReady, qTestSet, qTestType, dayDone, examsPassedIn, prog, qSeenAll, qWeekDone, qPics, qSpread};
 boot();
 }
 </script>
