@@ -845,7 +845,37 @@ const quizLocked = p => qprog(p).mode === 'week' && qprog(p).week > p.week;
 function practiceSet(l, p){
   const list = p.mode === 'review' ? p.review.map(k => l.sentences.findIndex(s => s.id === k)).filter(i => i >= 0)
     : weekIdx(l, sentLocked(p) ? p.week - 1 : p.week);
-  return list.length ? [list[(dayOfWeek(p) - 1) % list.length]] : [];
+  return list.length ? lessonSet(l,p,list[(dayOfWeek(p)-1)%list.length]) : [];
+}
+function lessonSet(l,p,main){
+  const week=l.sentences[main].w;
+  if (week<=1 || p.mode!=='week' || sentLocked(p)) return [main];
+  const date=today(), history=p.refreshHistory || [], key=l.sentences[main].id;
+  const fixed=history.find(h=>h.date===date && h.lesson===key);
+  const last=new Map(history.map(h=>[h.id,h.date]));
+  const pool=[];
+  let oldest=0;
+  for (let i=0;i<l.sentences.length;i++){
+    const s=l.sentences[i];
+    if (!(s.w<week) || (s.it && norm(s.it)===norm(l.sentences[main].it))) continue;
+    if (fixed && fixed.id===s.id) return [main,i];
+    const age=last.has(s.id) ? Math.min(30,daysBetween(last.get(s.id),date)) : 30;
+    if (age>oldest){ pool.length=0; oldest=age; }
+    if (age===oldest) pool.push(i);
+  }
+  if (!pool.length) return [main];
+  // Stable random draw across devices, including before the first save.
+  let seed=2166136261;
+  for (const ch of [l.id,date,key].join('|')) seed=Math.imul(seed^ch.charCodeAt(0),16777619);
+  return [main,pool[(seed>>>0)%pool.length]];
+}
+function rememberRefresh(p,lesson,id){
+  const date=today();
+  const history=(p.refreshHistory || []).filter(h=>daysBetween(h.date,date)<30);
+  if (history.some(h=>h.date===date && h.lesson===lesson)) return false;
+  p.refreshHistory=[...history,{date,lesson,id}];
+  p.updated=Math.max(Date.now(),(p.updated || 0)+1);
+  return true;
 }
 /* Practise ahead (Paolo 2026-12-10): after today's practice, a learner may learn the next sentences of the current week, one at a time.
    It never marks a day done (no stella progress) and never adds to the daily practice: each day still asks for the sentences up to that day. */
@@ -857,16 +887,16 @@ function weekMap(l, p){
   const weeks = [...Array(2 * WPM())].map((_, k) => first + k);
   const box = w => {
     const fails = (p.exams || []).filter(e => e.type === 'week' && e.week === w && !passed(e)).length;
-    const last = myTests(p).filter(e => e.week === w && e.k !== 'Italy quiz').pop();
+    const last = studentTests(p).filter(e => e.week === w && e.k !== 'Italy quiz').pop();
     const score = last ? '<span class="sc ' + (passed(last) ? 'ok' : 'no') + '"><span class="lx">Last exam </span>' + Math.round(last.score / last.total * 100) + '%</span>' : '';
     const st = w < p.week ? 'done' : w === p.week && !sentLocked(p) ? 'now' : 'next';
     /* stella corner (Paolo 2026-12-11): this week's exam passed in a calendar week with all 7 practice days done = the stella was earned */
     const won = (p.exams || []).some(e => e.week === w && passed(e)); /* Q37 (Paolo 2026-12-13): a stella next to every week whose test was passed */
     const qt = qprog(p).tests.filter(e => e.week === w), ql = qt[qt.length - 1], qfails = qt.filter(e => e.type === 'week' && !passed(e)).length;
-    const qscore = ql ? '<span class="sc qz ' + (passed(ql) ? 'ok' : 'no') + '">Quiz ' + Math.round(ql.score / ql.total * 100) + '%</span>' : '';
+    const qscore = ql && !won ? '<span class="sc qz ' + (passed(ql) ? 'ok' : 'no') + '">Quiz ' + Math.round(ql.score / ql.total * 100) + '%</span>' : '';
     const sub = st === 'done' ? 'Completata' : st === 'now' ? (p.mode === 'monthly' ? 'Monthly exam' : p.mode === 'review' ? 'Review' : '') : '';
     if (st === 'next') return '<button type="button" class="wk next locked" data-w="' + w + '" aria-label="Settimana ' + w + ', locked"><b>' + WKN + w + '</b><span class="lk" aria-hidden="true">&#128274;</span></button>';
-    return '<button type="button" class="wk ' + st + '" data-w="' + w + '"' + (have.has(w) ? '' : ' disabled') + '>' + (won ? MINISTAR : '') + score + '<b>' + WKN + w + '</b>' + (sub ? '<span class="wsub">' + sub + '</span>' : '') + qscore + (fails ? '<span class="rep">Repeated ' + fails + (fails > 1 ? ' times' : ' time') + '</span>' : '') + (qfails ? '<span class="rep">Quiz repeated ' + qfails + (qfails > 1 ? ' times' : ' time') + '</span>' : '') + '</button>';
+    return '<button type="button" class="wk ' + st + '" data-w="' + w + '"' + (have.has(w) ? '' : ' disabled') + '>' + (won ? MINISTAR : '') + score + '<b>' + WKN + w + '</b>' + (sub ? '<span class="wsub">' + sub + '</span>' : '') + qscore + (!won && fails ? '<span class="rep">Repeated ' + fails + (fails > 1 ? ' times' : ' time') + '</span>' : '') + (!won && qfails ? '<span class="rep">Quiz repeated ' + qfails + (qfails > 1 ? ' times' : ' time') + '</span>' : '') + '</button>';
   };
   /* Paolo 2026-12-11: each Modulo visually brackets its 4 weeks, then an arrow to more modules (not clickable yet) */
   const mods = [0, 1].map(k => weeks.slice(k * WPM(), (k + 1) * WPM()));
@@ -1178,7 +1208,7 @@ function route(r, a){
 /* mode badge, top left of exercise screens (Paolo 2026-12-12): Week N learning (green), Week N test practice (blue), Week N test (red) */
 let runLabel = null;
 function modePill(kind){
-  if (!runLabel) return '<span class="pill">' + esc(kind) + '</span>';
+  if (!runLabel || kind==='Refresh sentence') return '<span class="pill">' + esc(kind) + '</span>';
   const n = runLabel.c === 'test' && /\d+ of \d+/.exec(kind);
   return '<span class="pill mode m' + runLabel.c + '">' + esc(runLabel.t + (n ? ', ' + n[0] : '')) + '</span>';
 }
@@ -1355,7 +1385,7 @@ function menu(id){
     '</div>' +
     (p.exams.length || qprog(p).tests.length ? '<div class="panel myex"><h3>Le mie stelle</h3>' +
       /* Paolo 2026-12-13: playful, plain rows: 13 December 2026 / Week 1 / 100% Passed (no table lines, a star on each pass) */
-      myTests(p).sort((a, b) => a.date < b.date ? -1 : 1).slice(-6).reverse().map(e => { const ok = passed(e), pc = Math.round(e.score / e.total * 100);
+      studentTests(p).slice(-6).reverse().map(e => { const ok = passed(e), pc = Math.round(e.score / e.total * 100);
         return '<div class="exrow ' + (ok ? 'yes' : 'no') + '"><span class="exic">' + (ok ? MINISTAR : '') + '</span><span class="exd">' + esc(longDate(e.date)) + '</span><span class="exw">' + esc(e.type === 'week' ? 'Settimana ' + e.week : 'Settimane ' + Math.max(1, e.week - WPM() + 1) + '-' + e.week) + '</span><span class="exs"><b>' + pc + '%</b> ' + (ok ? 'Superato' : 'Riprova') + '</span></div>'; }).join('') + '</div>' : '');
   $('#back').onclick = home;
   /* Paolo 2026-12-12: once the week's learning is done, the passport button shows the Week box options (Learn, Practice test, Take test) */
@@ -1457,7 +1487,10 @@ function nextDay(id){
   };
   const quiz = () => qs.length ? askAhead(id, qs, done) : done();
   if (k < 0) quiz();
-  else drill(id, [wk[k]], 1, quiz, null, {set: new Set([wk[k]]), early: true});
+  else {
+    const set=lessonSet(l,p,wk[k]);
+    drill(id,set,set.length,quiz,null,{set:new Set([wk[k]]),early:true,refresh:set[1],lesson:l.sentences[wk[k]].id});
+  }
 }
 function ahead(id){
   const l = learner(id), p = prog(id), k = aheadNext(l, p);
@@ -1493,7 +1526,7 @@ function practice(id){
   const l = learner(id), p = prog(id), set = practiceSet(l,p);
   if (!set.length) return menu(id);
   const fresh = weekIdx(l,p.week).indexOf(set[0]) >= p.introduced && p.mode === 'week';
-  drill(id,set,1,null,null,{set:new Set(fresh ? set : []),early:false});
+  drill(id,set,set.length,null,null,{set:new Set(fresh ? [set[0]] : []),early:false,refresh:set[1],lesson:l.sentences[set[0]].id});
 }
 function passportYes(id){
   const l = learner(id), p = prog(id), t = today();
@@ -1539,7 +1572,7 @@ function drill(id, queue, total, onFinish, mix, fresh){
     const ql = mx ? mx.left() : 0;
     /* Paolo 2026-12-12: a sentence just shown on the New sentence screen is typed right away, never after an Italy question */
     const js = queue.findIndex(x => justShown.has(x));
-    if (js > 0) queue.unshift(queue.splice(js, 1)[0]);
+    if (js > 0 && queue[js] !== fresh?.refresh) queue.unshift(queue.splice(js, 1)[0]);
     const isNew = fresh && queue.length && fresh.set.has(queue[0]);
     if (js < 0 && ql && (!queue.length || gaps[queue.length] > 0)) {
       gaps[queue.length]--; pos++; return mx.ask(step);
@@ -1547,7 +1580,9 @@ function drill(id, queue, total, onFinish, mix, fresh){
     if (isNew) { const i = queue[0]; fresh.set.delete(i); return intro(id, [i], step, fresh.early); } /* New sentence screen, then it is typed right away (justShown) */
     if (!queue.length) return onFinish ? onFinish() : finishPractice(id, total, mistakes, total ? (total - missed.size) / total : 1);
     n++; pos++;
-    ask(id, l.sentences[queue[0]], Math.min(1, (pos - 1) / Math.max(1, all)), 'Practice', (right, res) => {
+    const refresh=queue[0]===fresh?.refresh;
+    if (refresh && rememberRefresh(p,fresh.lesson,l.sentences[queue[0]].id)) save();
+    ask(id, l.sentences[queue[0]], Math.min(1, (pos - 1) / Math.max(1, all)), refresh ? 'Refresh sentence' : 'Practice', (right, res) => {
       if (res === 'close') missed.add(queue[0]); /* only reachable if slips are forgiven again (Q32 c sets none) */
       const i = queue.shift();
       if (fresh) { const a = askedToday(p), k = l.sentences[i].id || String(i); if (!a.s.includes(k)) a.s.push(k); p.updated = Math.max(Date.now(), (p.updated || 0) + 1); }
@@ -1653,20 +1688,41 @@ function wireMic(s){
     }
     try {
       const r = session.recognition = new SR();
-      // Handover behaviour: one utterance, final results only. Let the browser end capture.
       r.lang='it-IT';
-      r.interimResults=false;
+      r.interimResults=true;
       try { r.maxAlternatives=5; } catch {}
-      label.textContent='Listening…';
-      b.title=label.textContent;
-      b.setAttribute('aria-label',b.title);
-      show('');
+      r.onaudiostart=r.onstart=()=>{
+        if(current!==session || session.ready || session.heard) return;
+        session.ready=true;
+        label.textContent='Listening…';
+        b.title=label.textContent;
+        b.setAttribute('aria-label',b.title);
+        show('');
+      };
+      const minWords=Math.min(...answers(s).map(x=>plainWords(x).split(' ').length));
       r.onresult=e=>{
         if(current!==session || !b.isConnected || session.heard) return;
         const result=e.results[0];
-        if (result?.isFinal===false) return;
-        const heard=Array.from(result || [],a=>a.transcript).filter(Boolean);
+        const heard=Array.from(result || [],a=>a.transcript.trim()).filter(Boolean);
+        clearTimeout(session.timer);
+        session.partial=heard;
         if (!heard.length) return;
+        if (result.isFinal===false){
+          // Never cut off a short fragment. Ask for a final transcript after a stable sentence.
+          const match=voiceMatch([heard[0]],s);
+          if (match || plainWords(heard[0]).split(' ').length>=minWords){
+            session.timer=setTimeout(()=>{
+              if(current!==session || session.heard || session.stopping || !b.isConnected) return;
+              session.stopping=true;
+              show('Checking…');
+              try { r.stop(); } catch {}
+            },match ? 350 : 950);
+          }
+          return;
+        }
+        grade(heard);
+      };
+      function grade(heard){
         session.heard=true;
         if (voiceMatch(heard,s)){ show('✓ Bravo! Perfect'); fb.className = 'micfb ok'; return; }
         const d = voiceDiff(heard[0],s);
@@ -1674,9 +1730,10 @@ function wireMic(s){
         fb.innerHTML = 'Riprova, ho sentito: <i class="heard"></i><span class="right">' + tf('La frase invece è') + ': ' + d.words.map((w,i)=>d.bad[i] ? '<b class="miss">'+esc(tf(w))+'</b>' : esc(tf(w))).join(' ') + '</span>';
         fb.querySelector('.heard').textContent=heard[0];
         session.correctAgain=true;
-      };
+      }
       r.onerror=e=>{
         if(current!==session || session.heard) return;
+        clearTimeout(session.timer);
         if (e.error==='aborted'){
           session.interrupted=true;
           return;
@@ -1699,6 +1756,7 @@ function wireMic(s){
       };
       r.onend=()=>{
         if(current!==session) return;
+        if (b.isConnected && !session.heard && !session.interrupted && session.partial?.length && voiceMatch([session.partial[0]],s)) grade(session.partial);
         reset();
         if (!b.isConnected) return;
         if (session.correctAgain) listen(b,s.it);
@@ -1919,6 +1977,12 @@ async function finishWeekTest(id, parts, sScore, sMissed, answers){
   await save();
 }
 /* My exams table: a merged weekly test (same tid) is one row with the combined score (Paolo 2026-12-12) */
+function studentTests(p){
+  const rows=myTests(p).sort((a,b)=>a.date.localeCompare(b.date));
+  const wins=new Map();
+  for (const e of rows) if (e.type==='week' && passed(e)) wins.set(e.week,e);
+  return rows.filter(e=>e.type!=='week' || !wins.has(e.week) || wins.get(e.week)===e);
+}
 function myTests(p){
   const rows = p.exams.map(e => Object.assign({u: 'sentences', k: 'Sentences'}, e)).concat(qprog(p).tests.map(e => Object.assign({u: 'questions', k: 'Italy quiz'}, e)));
   const out = [], by = {};

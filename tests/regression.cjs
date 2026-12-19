@@ -25,7 +25,15 @@ vm.runInContext(`(async()=>{
    const quiz=qprog(sample);quiz.week=w;quiz.weekStart=sample.weekStart;
    for(let d=1;d<=7;d++){
      localStorage.setItem('una-frase-today','2026-12-'+(11+d));
-     assert.equal(practiceSet(l,sample).length,1);
+     const set=practiceSet(l,sample);
+     assert.equal(set.length,w===1?1:2);
+     if(w>1){
+       const old=l.sentences[set[1]];
+       assert(old.w<w);
+       assert(!sample.refreshHistory?.some(h=>h.id===old.id));
+       assert(rememberRefresh(sample,l.sentences[set[0]].id,old.id));
+       assert.deepEqual(practiceSet(l,JSON.parse(JSON.stringify(sample))),set);
+     }
      assert.equal(practiceSet(l,sample)[0],(w-1)*7+d-1);
      const item=qPending(sample);
      if(w<=4){ assert.equal(item.w,w); assert.equal(item.d,d); }
@@ -36,6 +44,26 @@ vm.runInContext(`(async()=>{
    assert(qWeekDone(sample));assert.equal(qAheadList(sample).length,0);
  }
  localStorage.setItem('una-frase-today',t);
+ for(const week of [2,7]){
+   const progress={week,mode:'week'};
+   qprog(progress).week=week;
+   const seen=new Map();
+   for(let d=0;d<80;d++){
+     localStorage.setItem('una-frase-today',new Date(Date.UTC(2026,0,d+1)).toISOString().slice(0,10));
+     const [main,i]=lessonSet(l,progress,(week-1)*7+d%7);
+     assert(i<(week-1)*7);
+     if(seen.has(i)) assert(d-seen.get(i)>=(week===2?7:30));
+     seen.set(i,d);
+     assert(rememberRefresh(progress,l.sentences[main].id,l.sentences[i].id));
+     assert(!rememberRefresh(progress,l.sentences[main].id,l.sentences[i].id));
+   }
+ }
+ localStorage.setItem('una-frase-today',t);
+ const track={exams:[false,true,true].map((pass,i)=>({date:t,week:1,type:'week',pass,score:i,total:2}))};
+ track.exams.push({date:t,week:2,type:'week',pass:false},{date:t,week:1,type:'month',pass:false});
+ assert.equal(studentTests(track).length,3);
+ assert.equal(studentTests(track)[0].score,2);
+ assert.equal(track.exams.length,5);
  const p=prog('a');
  p.week=5; p.opened=t; p.started='2026-11-01'; p.introduced=7;
  p.exams=[{type:'month',pass:true,week:4,date:t,score:28,total:28}];
@@ -87,5 +115,15 @@ vm.runInContext(`(async()=>{
  assert(conflicts.has('a'));assert.equal(server.data.updated,remoteVersion);
  sb={from:()=>({select(){return this},order(){return this},range(i){return {data:[i],count:3}}})};
  assert.equal((await readPages('sentences',['id'])).data.length,3);
+ const daily=S.progress.a={week:2,weekStart:t,started:t,mode:'week',introduced:0,days:{},exams:[]};
+ qprog(daily).week=2;
+ const events=[];
+ inRun=()=>{}; save=()=>{};
+ intro=(id,[i],done)=>{events.push('intro');justShown.add(i);done()};
+ ask=(id,s,frac,kind,next)=>{events.push(kind);assert.equal(s.w,kind==='Practice'?2:1);next(true)};
+ finishPractice=(id,total,missed,score)=>{assert.equal(total,2);assert.equal(score,1);events.push('done')};
+ practice('a');
+ assert.deepEqual(events,['intro','Practice','Refresh sentence','done']);
+ assert.equal(daily.refreshHistory.length,1);
  console.log('Build, week transitions, quiz, scores, save queue, offline, conflict and pagination checks passed');
 })()`,ctx).catch(e=>{console.error(e);process.exitCode=1});
