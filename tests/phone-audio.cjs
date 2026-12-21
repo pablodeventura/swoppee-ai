@@ -14,28 +14,24 @@ await p.addInitScript(()=>{
  window.Audio=function(){return window.testAudio=new Player()};
  window.SpeechRecognition=class {
    start(){
-     if(window.micOwned || this.lang!=='it-IT' || this.interimResults!==true || this.maxAlternatives!==5 || this.onspeechend)throw Error('unexpected recognition settings');
+     if(window.micOwned || this.lang!=='it-IT' || this.interimResults!==false || this.maxAlternatives!==5 || this.onspeechend)throw Error('unexpected recognition settings');
      window.micOwned=true;
-     this.onaudiostart();
-     if(document.querySelector('#mic').title!=='Listening…') throw Error('Missing ready signal');
-     if(window.mode==='early' || window.mode==='partial' || window.mode==='changed'){
-       const interim=text=>this.onresult({results:[Object.assign([{transcript:text}],{isFinal:false})]});
-       interim('Buongiorno');
-       if(window.mode==='partial'){ window.micOwned=false; this.onend() }
-       if(window.mode==='changed') setTimeout(()=>interim('Buonasera'),100);
-       return;
-     }
      if(window.rejectSpeech){window.micOwned=false;return this.onerror({error:'not-allowed'})}
      if(window.mode==='silent') {window.micOwned=false;return this.onend()}
+     if(window.mode==='delayed'){
+       this.onresult({results:[Object.assign([{transcript:'Buona'}],{isFinal:false})]});
+       setTimeout(()=>{
+         this.onresult({results:[Object.assign([{transcript:'Buongiorno'}],{isFinal:true})]});
+         window.micOwned=false;
+         this.onend();
+       },1200);
+       return;
+     }
      if(window.mode==='abort') this.onerror({error:'aborted'});
      else this.onresult({results:[[{transcript:'Buongiorno',isFinal:true}]]});
      setTimeout(()=>{window.micOwned=false;this.onend()},350);
    }
-   stop(){
-     window.forcedStop=true;
-     this.onresult({results:[Object.assign([{transcript:window.mode==='changed'?'Buonasera':'Buongiorno'}],{isFinal:true})]});
-     window.micOwned=false; this.onend();
-   }
+   stop(){window.forcedStop=true}
    abort(){}
  };
 });
@@ -46,18 +42,12 @@ for(let i=0;i<2;i++){
  if(!await p.evaluate(()=>window.testAudio.duration>0.3 && window.testAudio.src.endsWith('hello.mp3'))) throw Error('MP3 playback failed');
 }
 if(await p.locator('audio[controls],.voiceStatus button,.recordOption').count())throw Error('Unexpected controls');
-for(const mode of ['abort','repeat','abort','repeat','repeat','repeat','silent']){
+for(const mode of ['abort','repeat','abort','repeat','repeat','repeat','silent','delayed','repeat']){
  await p.evaluate(m=>window.mode=m,mode);
  await p.locator('#mic').tap();
  await p.getByText(mode==='silent'?/No speech detected/:mode==='abort'?/recognition was interrupted/:/Bravo! Perfect/).waitFor({timeout:2500});
  await p.locator('#mic:enabled').waitFor({timeout:1500});
  if(await p.evaluate(()=>window.micOwned || window.forcedStop))throw Error('Unexpected microphone state');
-}
-for(const mode of ['partial','early','changed']){
- await p.evaluate(m=>{window.mode=m;window.forcedStop=false},mode);
- await p.locator('#mic').tap();
- await p.getByText(mode==='changed'?/Riprova/:/Bravo! Perfect/).waitFor({timeout:2200});
- if(await p.evaluate(()=>window.micOwned || window.forcedStop!==(window.mode!=='partial'))) throw Error('Bad early endpoint');
 }
 await p.evaluate(()=>{window.mode=null;window.rejectSpeech=true});
 await p.locator('#mic').tap();

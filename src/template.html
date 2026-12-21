@@ -625,6 +625,18 @@ async function readPages(name, order){
     }
   } catch(error){ return {error}; }
 }
+// Keep the original learner and sentence IDs so saved progress still matches.
+function correctLearnerName(l){
+  if (l.id!=='zaia') return l;
+  const correct=text=>text.replace(/\bZaia\b/g,'Zaya');
+  l.name=correct(l.name);
+  for (const s of l.sentences){
+    s.en=correct(s.en);
+    s.it=correct(s.it);
+    s.alt=s.alt.map(correct);
+  }
+  return l;
+}
 async function loadAll(){
   app.innerHTML = '<h1>Una frase al giorno</h1><p class="sub">' + SPIN + '</p>';
   const [l, s, p] = await Promise.all([
@@ -640,7 +652,7 @@ async function loadAll(){
     if (!groups.has(r.learner_id)) groups.set(r.learner_id,[]);
     groups.get(r.learner_id).push({id:r.id,w:r.week,en:r.en,it:r.it,alt:r.alt || []});
   }
-  S.learners = l.data.map(x => ({id:x.id,name:x.name,theme:x.theme,strictness:x.strictness || undefined,sentences:groups.get(x.id) || []}));
+  S.learners = l.data.map(x => ({id:x.id,name:x.name,theme:x.theme,strictness:x.strictness || undefined,sentences:groups.get(x.id) || []})).map(correctLearnerName);
   S.progress = {}; conflicts.clear(); dirty = false;
   for (const map of [savedAt,revisions]) for (const key of Object.keys(map)) delete map[key];
   p.data.forEach(r => {
@@ -1688,41 +1700,20 @@ function wireMic(s){
     }
     try {
       const r = session.recognition = new SR();
+      // Handover behaviour: one utterance, final results only. Let the browser end capture.
       r.lang='it-IT';
-      r.interimResults=true;
+      r.interimResults=false;
       try { r.maxAlternatives=5; } catch {}
-      r.onaudiostart=r.onstart=()=>{
-        if(current!==session || session.ready || session.heard) return;
-        session.ready=true;
-        label.textContent='Listening…';
-        b.title=label.textContent;
-        b.setAttribute('aria-label',b.title);
-        show('');
-      };
-      const minWords=Math.min(...answers(s).map(x=>plainWords(x).split(' ').length));
+      label.textContent='Listening…';
+      b.title=label.textContent;
+      b.setAttribute('aria-label',b.title);
+      show('');
       r.onresult=e=>{
         if(current!==session || !b.isConnected || session.heard) return;
         const result=e.results[0];
-        const heard=Array.from(result || [],a=>a.transcript.trim()).filter(Boolean);
-        clearTimeout(session.timer);
-        session.partial=heard;
+        if (result?.isFinal===false) return;
+        const heard=Array.from(result || [],a=>a.transcript).filter(Boolean);
         if (!heard.length) return;
-        if (result.isFinal===false){
-          // Never cut off a short fragment. Ask for a final transcript after a stable sentence.
-          const match=voiceMatch([heard[0]],s);
-          if (match || plainWords(heard[0]).split(' ').length>=minWords){
-            session.timer=setTimeout(()=>{
-              if(current!==session || session.heard || session.stopping || !b.isConnected) return;
-              session.stopping=true;
-              show('Checking…');
-              try { r.stop(); } catch {}
-            },match ? 350 : 950);
-          }
-          return;
-        }
-        grade(heard);
-      };
-      function grade(heard){
         session.heard=true;
         if (voiceMatch(heard,s)){ show('✓ Bravo! Perfect'); fb.className = 'micfb ok'; return; }
         const d = voiceDiff(heard[0],s);
@@ -1730,10 +1721,9 @@ function wireMic(s){
         fb.innerHTML = 'Riprova, ho sentito: <i class="heard"></i><span class="right">' + tf('La frase invece è') + ': ' + d.words.map((w,i)=>d.bad[i] ? '<b class="miss">'+esc(tf(w))+'</b>' : esc(tf(w))).join(' ') + '</span>';
         fb.querySelector('.heard').textContent=heard[0];
         session.correctAgain=true;
-      }
+      };
       r.onerror=e=>{
         if(current!==session || session.heard) return;
-        clearTimeout(session.timer);
         if (e.error==='aborted'){
           session.interrupted=true;
           return;
@@ -1756,7 +1746,6 @@ function wireMic(s){
       };
       r.onend=()=>{
         if(current!==session) return;
-        if (b.isConnected && !session.heard && !session.interrupted && session.partial?.length && voiceMatch([session.partial[0]],s)) grade(session.partial);
         reset();
         if (!b.isConnected) return;
         if (session.correctAgain) listen(b,s.it);
