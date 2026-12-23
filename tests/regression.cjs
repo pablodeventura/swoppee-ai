@@ -13,6 +13,8 @@ const ctx = vm.createContext({assert,console,addEventListener(){},navigator:{},l
 const code = html.slice(html.indexOf('const $ ='),html.lastIndexOf('boot();'));
 vm.runInContext(code,ctx);
 vm.runInContext(`(async()=>{
+ assert(voiceMatch(['Ho 12 anni'],{it:'Ho dodici anni'}));
+ assert(!voiceMatch(['Ho 13 anni'],{it:'Ho dodici anni'}));
  const winter={it:"D'inverno alle cinque è già buio"};
  assert.equal(mark("D'inverno e' gia' buio alle cinque",winter,0),'right');
  assert.equal(mark(winter.it,winter,0),'right');

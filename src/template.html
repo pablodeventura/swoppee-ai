@@ -1612,7 +1612,13 @@ const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 const MIC = '<svg class="mega" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M6 11a6 6 0 0012 0M12 17v4M8.5 21h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 const micBtn = () => '<button type="button" class="say mic" id="mic" aria-label="Say it, I will check" title="Say it, I will check">' + MIC + '</button>';
 const plainWords = x => String(x).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[’']/g, ' ').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
-function voiceMatch(heard, s){ const h = heard.map(plainWords); return answers(s).map(plainWords).some(x => h.includes(x)); }
+// Dictation can return digits for spoken Italian numbers.
+const spokenNumbers='zero uno due tre quattro cinque sei sette otto nove dieci undici dodici tredici quattordici quindici sedici diciassette diciotto diciannove venti'.split(' ');
+function voiceMatch(heard, s){
+  const spoken=x=>plainWords(x).replace(/\b(?:[0-9]|1[0-9]|20)\b/g,n=>spokenNumbers[Number(n)]);
+  const h=heard.map(spoken);
+  return answers(s).some(x=>h.includes(spoken(x)));
+ }
 function voiceDiff(heard, s){
   const hk = plainWords(heard).split(' ').filter(Boolean);
   const best = answers(s).map(x => {
@@ -1653,6 +1659,7 @@ function wireMic(s){
   listening(false);
   function reset(){
     clearTimeout(current?.timer);
+    clearTimeout(current?.endTimer);
     current=null;
     if (stopInput===cancel) stopInput=null;
     listening(false);
@@ -1704,17 +1711,53 @@ function wireMic(s){
       r.lang='it-IT';
       r.interimResults=false;
       try { r.maxAlternatives=5; } catch {}
-      label.textContent='Listening…';
-      b.title=label.textContent;
-      b.setAttribute('aria-label',b.title);
-      show('');
+      const limit=Math.min(18000,Math.max(8000,4000+plainWords(s.it).split(' ').length*1000));
+      const active=()=>current===session && b.isConnected;
+      function finish(){
+        if (!active()) return;
+        reset();
+        if (session.correctAgain) listen(b,s.it);
+        if (!session.heard) show(session.interrupted ? 'Speech recognition was interrupted. Tap Speak to retry.' : 'No speech detected. Tap Speak and try again.');
+      }
+      function timeout(){
+        if (!active()) return;
+        session.stopping=true;
+        if (!session.heard) show('Checking…');
+        session.timer=setTimeout(()=>{
+          if (!active()) return;
+          if (!session.heard) return fail('Could not hear a clear sentence. Tap Speak to retry.');
+          try { r.abort(); } catch {}
+          finish();
+        },2000);
+        try { r.stop(); } catch {}
+      }
+      // Allow ordinary browser endpoint detection. Bound noisy or stalled sessions only.
+      r.onstart=r.onaudiostart=()=>{
+        if (!active() || session.ready || session.ended || session.heard) return;
+        session.ready=true;
+        clearTimeout(session.timer);
+        session.timer=setTimeout(timeout,limit);
+        label.textContent='Listening…';
+        b.title=label.textContent;
+        b.setAttribute('aria-label',b.title);
+        show('');
+      };
       r.onresult=e=>{
-        if(current!==session || !b.isConnected || session.heard) return;
-        const result=e.results[0];
-        if (result?.isFinal===false) return;
-        const heard=Array.from(result || [],a=>a.transcript).filter(Boolean);
-        if (!heard.length) return;
+        if (!active() || session.heard) return;
+        const finals=Array.from(e.results).filter(result=>result.isFinal!==false);
+        if (!finals.length) return;
+        // Combine consecutive final segments, retaining the browser's alternatives.
+        let heard=[''];
+        for (const result of finals){
+          const words=Array.from(result,a=>a.transcript.trim()).filter(Boolean);
+          if (words.length) heard=heard.flatMap(prefix=>words.map(w=>(prefix+' '+w).trim())).slice(0,25);
+        }
+        if (!heard[0]) return;
         session.heard=true;
+        if (!session.ended && !session.stopping){
+          clearTimeout(session.timer);
+          session.timer=setTimeout(timeout,1500);
+        }
         if (voiceMatch(heard,s)){ show('✓ Bravo! Perfect'); fb.className = 'micfb ok'; return; }
         const d = voiceDiff(heard[0],s);
         fb.className = 'micfb no';
@@ -1745,12 +1788,14 @@ function wireMic(s){
         fail(reasons[e.error] || 'Speech check interrupted. Tap Speak to retry.');
       };
       r.onend=()=>{
-        if(current!==session) return;
-        reset();
-        if (!b.isConnected) return;
-        if (session.correctAgain) listen(b,s.it);
-        if (!session.heard) show(session.interrupted ? 'Speech recognition was interrupted. Tap Speak to retry.' : 'No speech detected. Tap Speak and try again.');
+        if (!active() || session.ended) return;
+        session.ended=true;
+        clearTimeout(session.timer);
+        if (session.heard || session.interrupted) return finish();
+        // A final transcript may be queued behind the end event.
+        session.endTimer=setTimeout(finish,400);
       };
+      session.timer=setTimeout(()=>fail('Speech recognition did not start. Tap Speak to retry.'),20000);
       r.start();
     } catch { fail('Speech recognition could not start. Tap Speak to retry.'); }
   };
@@ -1797,7 +1842,7 @@ function ask(id, s, frac, kind, cb, examMode, help){
   let answered = false;
   $('#f').onsubmit = e => {
     e.preventDefault();
-    if (answered) return cb(inp.dataset.right === '1', inp.dataset.res);
+    if (answered) { ssCancel(); return cb(inp.dataset.right === '1', inp.dataset.res); }
     if (!inp.value.trim()) return;
     answered = true; const res = mark(inp.value, s, allowed(id)), right = res !== 'wrong'; inp.dataset.right = right ? '1' : '0'; inp.dataset.res = res;
     /* Exams (Paolo 2026-12-10): English only, one try, no answer shown and no feedback until the end-of-exam summary */

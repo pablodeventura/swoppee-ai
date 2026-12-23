@@ -17,6 +17,14 @@ await p.addInitScript(()=>{
      if(window.micOwned || this.lang!=='it-IT' || this.interimResults!==false || this.maxAlternatives!==5 || this.onspeechend)throw Error('unexpected recognition settings');
      window.micOwned=true;
      if(window.rejectSpeech){window.micOwned=false;return this.onerror({error:'not-allowed'})}
+     this.onaudiostart();
+     if(window.mode==='noise' || window.mode==='stalled') return;
+     if(window.mode==='late'){
+       window.micOwned=false;
+       this.onend();
+       setTimeout(()=>this.onresult({results:[[{transcript:'Buongiorno'}]]}),200);
+       return;
+     }
      if(window.mode==='silent') {window.micOwned=false;return this.onend()}
      if(window.mode==='delayed'){
        this.onresult({results:[Object.assign([{transcript:'Buona'}],{isFinal:false})]});
@@ -31,8 +39,15 @@ await p.addInitScript(()=>{
      else this.onresult({results:[[{transcript:'Buongiorno',isFinal:true}]]});
      setTimeout(()=>{window.micOwned=false;this.onend()},350);
    }
-   stop(){window.forcedStop=true}
-   abort(){}
+   stop(){
+     window.forcedStop=true;
+     if(window.mode==='noise'){
+       this.onresult({results:[[{transcript:'Buongiorno'}]]});
+       window.micOwned=false;
+       this.onend();
+     }
+   }
+   abort(){window.micOwned=false}
  };
 });
 await p.goto('https://ticklish.test/?soundcheck=1');
@@ -42,12 +57,19 @@ for(let i=0;i<2;i++){
  if(!await p.evaluate(()=>window.testAudio.duration>0.3 && window.testAudio.src.endsWith('hello.mp3'))) throw Error('MP3 playback failed');
 }
 if(await p.locator('audio[controls],.voiceStatus button,.recordOption').count())throw Error('Unexpected controls');
-for(const mode of ['abort','repeat','abort','repeat','repeat','repeat','silent','delayed','repeat']){
+for(const mode of ['abort','repeat','abort','repeat','repeat','repeat','silent','delayed','late','repeat']){
  await p.evaluate(m=>window.mode=m,mode);
  await p.locator('#mic').tap();
  await p.getByText(mode==='silent'?/No speech detected/:mode==='abort'?/recognition was interrupted/:/Bravo! Perfect/).waitFor({timeout:2500});
  await p.locator('#mic:enabled').waitFor({timeout:1500});
  if(await p.evaluate(()=>window.micOwned || window.forcedStop))throw Error('Unexpected microphone state');
+}
+for(const mode of ['noise','stalled','repeat']){
+ await p.evaluate(m=>{window.mode=m;window.forcedStop=false},mode);
+ await p.locator('#mic').tap();
+ await p.locator('#mic:enabled').waitFor({timeout:12500});
+ if(!await p.evaluate(()=>!window.micOwned && window.forcedStop===(window.mode!=='repeat'))) throw Error('Bad timeout recovery');
+ await p.getByText(mode==='stalled'?/clear sentence/:/Bravo! Perfect/).waitFor({timeout:500});
 }
 await p.evaluate(()=>{window.mode=null;window.rejectSpeech=true});
 await p.locator('#mic').tap();
